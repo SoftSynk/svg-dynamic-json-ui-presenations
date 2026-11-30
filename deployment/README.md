@@ -1,7 +1,23 @@
 # Build and deployment
 
-Prerequisite Node 22 or newer. Offline playground requires only a modern browser. Root `npm run preview` starts loopback static file server; not a production HTTP server. Serve `playground/` with its sibling modules and examples or distribute `playground/offline.html` only. To ship production React app: `cd frontend && npm install && npm run build`, then host `frontend/dist/` on a static HTTPS host. Vite base is relative for subpath deployment. `npm run preview` inside frontend tests built output locally. Lock dependency versions and audit before release. No backend environment variables, tokens, API calls or private credentials.
+From the project root, run `npm --prefix frontend ci` and `npm --prefix frontend run build` with Node 22.12 or newer. Publish the contents of `frontend/dist/` on a static HTTPS host. Set the mount to end with a slash when deploying under a subpath, such as `/studio/`. The React build uses relative asset URLs and needs no runtime environment variables.
 
-Recommended production security headers: Content-Security-Policy `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: no-referrer`. Confirm actual production Vite chunks, CSS and blob PNG work under CSP. The offline single-file page necessarily contains trusted inline JS/CSS; do not use that CSP unchanged for it. It is not a browser extension or executable download.
+Configure these response headers on the host that serves the React build.
 
-Verify published artifact checksums, correct MIME types for .svg/.js/.json, no broken relative references, offline behavior, and data not sent externally. Maintain schema version and fixture manifest. Update browser compatibility matrix at each release.
+```text
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+```
+
+Serve JavaScript, CSS and SVG assets with their normal MIME types. The style allowance supports React's dynamic preview dimensions and theme variables. Blob image access is used for local PNG export. The loopback acceptance harness serves the same policy at `/studio/`.
+
+```sh
+node testing/serve-production.mjs
+```
+
+Open `http://127.0.0.1:4178/studio/`. Check the first render, reference images, clipboard and SVG, PNG and JSON downloads on the final HTTPS origin before publishing its URL.
+
+Distribute `playground/offline.html` separately when a single-file experience is needed. It embeds a hash-based policy for its script and stylesheet. From the project root, `npm run preview` serves the portable source interface on loopback.
+
+After building and verifying the release, run `python3 scripts/package-release.py`. It refreshes the file manifest and writes a versioned ZIP and its detached SHA-256 in the adjacent `release/` directory. The ZIP includes the source and the built `frontend/dist/`.

@@ -1,3 +1,77 @@
-import {createServer} from 'node:http';import{readFile,stat}from'node:fs/promises';import{resolve,extname,sep}from'node:path';import{fileURLToPath}from'node:url';
-const root=fileURLToPath(new URL('../',import.meta.url));const port=Number(process.env.PORT||4173);const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml; charset=utf-8','.md':'text/plain; charset=utf-8'};
-createServer(async(req,res)=>{try{if(!['GET','HEAD'].includes(req.method)){res.writeHead(405).end();return;}let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(path==='/'){res.writeHead(302,{Location:'/playground/'}).end();return;}if(path.endsWith('/'))path+='index.html';const file=resolve(root,'.'+path);if(!file.startsWith(root.endsWith(sep)?root:root+sep)){res.writeHead(403).end();return;}if(!(await stat(file)).isFile()){res.writeHead(404).end();return;}const bytes=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','X-Content-Type-Options':'nosniff','Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:bytes);}catch{res.writeHead(404).end();}}).listen(port,'127.0.0.1',()=>console.log(`Visual Studio: http://127.0.0.1:${port}`));
+import { createServer } from 'node:http';
+import { readFile, realpath, stat } from 'node:fs/promises';
+import { extname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
+const host = '127.0.0.1';
+const port = Number(process.env.PORT ?? 4173);
+const mime = {
+  '.html': 'text/html; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml; charset=utf-8',
+};
+const publicFiles = new Set([
+  '/playground/index.html',
+  '/playground/offline.html',
+  '/playground/app.mjs',
+  '/playground/markup.mjs',
+  '/playground/shared.mjs',
+  '/playground/source.mjs',
+  '/playground/style.css',
+  '/templates/registry.json',
+]);
+const publicAssets = [
+  /^\/rendering-engine\/[a-z0-9.-]+\.mjs$/,
+  /^\/examples\/json\/[a-z0-9-]+\.json$/,
+  /^\/examples\/svg\/[a-z0-9-]+\.svg$/,
+];
+const headers = {
+  'Cache-Control': 'no-store',
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+};
+
+const server = createServer(async (request, response) => {
+  const boundPort = server.address().port;
+  if (![host + ':' + boundPort, 'localhost:' + boundPort].includes(request.headers.host)) {
+    response.writeHead(400, headers).end();
+    return;
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    response.writeHead(405, { ...headers, Allow: 'GET, HEAD' }).end();
+    return;
+  }
+
+  try {
+    let path = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
+    if (path === '/') {
+      response.writeHead(302, { ...headers, Location: '/playground/' }).end();
+      return;
+    }
+    if (path === '/playground/') path += 'index.html';
+    if (!publicFiles.has(path) && !publicAssets.some(pattern => pattern.test(path))) {
+      response.writeHead(404, headers).end();
+      return;
+    }
+
+    const expected = resolve(root, '.' + path);
+    const file = await realpath(expected);
+    if (file !== expected || !(await stat(file)).isFile()) {
+      response.writeHead(404, headers).end();
+      return;
+    }
+    const body = await readFile(file);
+    response.writeHead(200, { ...headers, 'Content-Type': mime[extname(file)], 'Content-Length': body.length });
+    response.end(request.method === 'HEAD' ? undefined : body);
+  } catch {
+    response.writeHead(404, headers).end();
+  }
+});
+
+server.listen(port, host, () => {
+  console.log('Visual Studio: http://' + host + ':' + server.address().port);
+});

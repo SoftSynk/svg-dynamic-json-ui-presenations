@@ -3,674 +3,139 @@
 > node scripts/check-contract.mjs && node --test testing/*.test.mjs
 
 Contract verified: 24 components, 40 icons
-TAP version 13
-# Subtest: fixture examples/svg/analytics--s1--840--light.svg
-ok 1 - fixture examples/svg/analytics--s1--840--light.svg
-  ---
-  duration_ms: 20.903989
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/analytics--s1--360--light.svg
-ok 2 - fixture examples/svg/analytics--s1--360--light.svg
-  ---
-  duration_ms: 3.228486
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/analytics--s1--840--dark.svg
-ok 3 - fixture examples/svg/analytics--s1--840--dark.svg
-  ---
-  duration_ms: 3.268767
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/architecture--s1--840--light.svg
-ok 4 - fixture examples/svg/architecture--s1--840--light.svg
-  ---
-  duration_ms: 4.391289
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/architecture--s1--360--light.svg
-ok 5 - fixture examples/svg/architecture--s1--360--light.svg
-  ---
-  duration_ms: 6.825909
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/architecture--s1--840--dark.svg
-ok 6 - fixture examples/svg/architecture--s1--840--dark.svg
-  ---
-  duration_ms: 2.953121
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/bindings--s1--840--light.svg
-ok 7 - fixture examples/svg/bindings--s1--840--light.svg
-  ---
-  duration_ms: 2.960903
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/bindings--s1--360--light.svg
-ok 8 - fixture examples/svg/bindings--s1--360--light.svg
-  ---
-  duration_ms: 2.695033
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/bindings--s1--840--dark.svg
-ok 9 - fixture examples/svg/bindings--s1--840--dark.svg
-  ---
-  duration_ms: 2.668422
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/comparison--s1--840--light.svg
-ok 10 - fixture examples/svg/comparison--s1--840--light.svg
-  ---
-  duration_ms: 3.939368
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/comparison--s1--360--light.svg
-ok 11 - fixture examples/svg/comparison--s1--360--light.svg
-  ---
-  duration_ms: 3.454988
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/comparison--s1--840--dark.svg
-ok 12 - fixture examples/svg/comparison--s1--840--dark.svg
-  ---
-  duration_ms: 2.87244
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-arrow--s1--840--light.svg
-ok 13 - fixture examples/svg/component-arrow--s1--840--light.svg
-  ---
-  duration_ms: 1.784249
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-arrow--s1--360--light.svg
-ok 14 - fixture examples/svg/component-arrow--s1--360--light.svg
-  ---
-  duration_ms: 0.986788
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-badge--s1--840--light.svg
-ok 15 - fixture examples/svg/component-badge--s1--840--light.svg
-  ---
-  duration_ms: 1.115932
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-badge--s1--360--light.svg
-ok 16 - fixture examples/svg/component-badge--s1--360--light.svg
-  ---
-  duration_ms: 0.917132
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-callout--s1--840--light.svg
-ok 17 - fixture examples/svg/component-callout--s1--840--light.svg
-  ---
-  duration_ms: 1.006907
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-callout--s1--360--light.svg
-ok 18 - fixture examples/svg/component-callout--s1--360--light.svg
-  ---
-  duration_ms: 0.999667
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-card--s1--840--light.svg
-ok 19 - fixture examples/svg/component-card--s1--840--light.svg
-  ---
-  duration_ms: 2.432977
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-card--s1--360--light.svg
-ok 20 - fixture examples/svg/component-card--s1--360--light.svg
-  ---
-  duration_ms: 1.043073
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-chart--s1--840--light.svg
-ok 21 - fixture examples/svg/component-chart--s1--840--light.svg
-  ---
-  duration_ms: 0.944173
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-chart--s1--360--light.svg
-ok 22 - fixture examples/svg/component-chart--s1--360--light.svg
-  ---
-  duration_ms: 0.901729
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-code--s1--840--light.svg
-ok 23 - fixture examples/svg/component-code--s1--840--light.svg
-  ---
-  duration_ms: 0.900978
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-code--s1--360--light.svg
-ok 24 - fixture examples/svg/component-code--s1--360--light.svg
-  ---
-  duration_ms: 0.751993
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-comparison--s1--840--light.svg
-ok 25 - fixture examples/svg/component-comparison--s1--840--light.svg
-  ---
-  duration_ms: 1.677749
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-comparison--s1--360--light.svg
-ok 26 - fixture examples/svg/component-comparison--s1--360--light.svg
-  ---
-  duration_ms: 0.822059
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-connector--s1--840--light.svg
-ok 27 - fixture examples/svg/component-connector--s1--840--light.svg
-  ---
-  duration_ms: 0.901949
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-connector--s1--360--light.svg
-ok 28 - fixture examples/svg/component-connector--s1--360--light.svg
-  ---
-  duration_ms: 0.827267
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-divider--s1--840--light.svg
-ok 29 - fixture examples/svg/component-divider--s1--840--light.svg
-  ---
-  duration_ms: 0.720596
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-divider--s1--360--light.svg
-ok 30 - fixture examples/svg/component-divider--s1--360--light.svg
-  ---
-  duration_ms: 0.727406
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-flow--s1--840--light.svg
-ok 31 - fixture examples/svg/component-flow--s1--840--light.svg
-  ---
-  duration_ms: 1.086548
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-flow--s1--360--light.svg
-ok 32 - fixture examples/svg/component-flow--s1--360--light.svg
-  ---
-  duration_ms: 1.833183
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-grid--s1--840--light.svg
-ok 33 - fixture examples/svg/component-grid--s1--840--light.svg
-  ---
-  duration_ms: 2.021897
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-grid--s1--360--light.svg
-ok 34 - fixture examples/svg/component-grid--s1--360--light.svg
-  ---
-  duration_ms: 1.040188
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-hero--s1--840--light.svg
-ok 35 - fixture examples/svg/component-hero--s1--840--light.svg
-  ---
-  duration_ms: 0.939806
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-hero--s1--360--light.svg
-ok 36 - fixture examples/svg/component-hero--s1--360--light.svg
-  ---
-  duration_ms: 0.721157
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-icon--s1--840--light.svg
-ok 37 - fixture examples/svg/component-icon--s1--840--light.svg
-  ---
-  duration_ms: 0.706565
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-icon--s1--360--light.svg
-ok 38 - fixture examples/svg/component-icon--s1--360--light.svg
-  ---
-  duration_ms: 1.171145
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-list--s1--840--light.svg
-ok 39 - fixture examples/svg/component-list--s1--840--light.svg
-  ---
-  duration_ms: 2.146655
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-list--s1--360--light.svg
-ok 40 - fixture examples/svg/component-list--s1--360--light.svg
-  ---
-  duration_ms: 0.695117
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-markdown--s1--840--light.svg
-ok 41 - fixture examples/svg/component-markdown--s1--840--light.svg
-  ---
-  duration_ms: 1.060318
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-markdown--s1--360--light.svg
-ok 42 - fixture examples/svg/component-markdown--s1--360--light.svg
-  ---
-  duration_ms: 0.846817
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-metric--s1--840--light.svg
-ok 43 - fixture examples/svg/component-metric--s1--840--light.svg
-  ---
-  duration_ms: 0.722619
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-metric--s1--360--light.svg
-ok 44 - fixture examples/svg/component-metric--s1--360--light.svg
-  ---
-  duration_ms: 1.161851
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-progress--s1--840--light.svg
-ok 45 - fixture examples/svg/component-progress--s1--840--light.svg
-  ---
-  duration_ms: 0.798082
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-progress--s1--360--light.svg
-ok 46 - fixture examples/svg/component-progress--s1--360--light.svg
-  ---
-  duration_ms: 0.686675
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-row--s1--840--light.svg
-ok 47 - fixture examples/svg/component-row--s1--840--light.svg
-  ---
-  duration_ms: 0.91545
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-row--s1--360--light.svg
-ok 48 - fixture examples/svg/component-row--s1--360--light.svg
-  ---
-  duration_ms: 1.942989
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-section--s1--840--light.svg
-ok 49 - fixture examples/svg/component-section--s1--840--light.svg
-  ---
-  duration_ms: 0.851965
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-section--s1--360--light.svg
-ok 50 - fixture examples/svg/component-section--s1--360--light.svg
-  ---
-  duration_ms: 1.171015
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-stack--s1--840--light.svg
-ok 51 - fixture examples/svg/component-stack--s1--840--light.svg
-  ---
-  duration_ms: 0.742139
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-stack--s1--360--light.svg
-ok 52 - fixture examples/svg/component-stack--s1--360--light.svg
-  ---
-  duration_ms: 0.717792
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-table--s1--840--light.svg
-ok 53 - fixture examples/svg/component-table--s1--840--light.svg
-  ---
-  duration_ms: 0.732293
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-table--s1--360--light.svg
-ok 54 - fixture examples/svg/component-table--s1--360--light.svg
-  ---
-  duration_ms: 0.701488
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-text--s1--840--light.svg
-ok 55 - fixture examples/svg/component-text--s1--840--light.svg
-  ---
-  duration_ms: 0.767507
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-text--s1--360--light.svg
-ok 56 - fixture examples/svg/component-text--s1--360--light.svg
-  ---
-  duration_ms: 1.177685
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-timeline--s1--840--light.svg
-ok 57 - fixture examples/svg/component-timeline--s1--840--light.svg
-  ---
-  duration_ms: 1.073799
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-timeline--s1--360--light.svg
-ok 58 - fixture examples/svg/component-timeline--s1--360--light.svg
-  ---
-  duration_ms: 1.504107
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-tree--s1--840--light.svg
-ok 59 - fixture examples/svg/component-tree--s1--840--light.svg
-  ---
-  duration_ms: 1.315242
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/component-tree--s1--360--light.svg
-ok 60 - fixture examples/svg/component-tree--s1--360--light.svg
-  ---
-  duration_ms: 1.101961
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/composition--s1--840--light.svg
-ok 61 - fixture examples/svg/composition--s1--840--light.svg
-  ---
-  duration_ms: 6.954923
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/composition--s1--360--light.svg
-ok 62 - fixture examples/svg/composition--s1--360--light.svg
-  ---
-  duration_ms: 1.626772
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/composition--s1--840--dark.svg
-ok 63 - fixture examples/svg/composition--s1--840--dark.svg
-  ---
-  duration_ms: 1.531969
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/dashboard--s1--840--light.svg
-ok 64 - fixture examples/svg/dashboard--s1--840--light.svg
-  ---
-  duration_ms: 2.066635
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/dashboard--s1--360--light.svg
-ok 65 - fixture examples/svg/dashboard--s1--360--light.svg
-  ---
-  duration_ms: 2.48787
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/dashboard--s1--840--dark.svg
-ok 66 - fixture examples/svg/dashboard--s1--840--dark.svg
-  ---
-  duration_ms: 1.644309
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/deck--s1--840--light.svg
-ok 67 - fixture examples/svg/deck--s1--840--light.svg
-  ---
-  duration_ms: 3.077719
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/deck--s1--360--light.svg
-ok 68 - fixture examples/svg/deck--s1--360--light.svg
-  ---
-  duration_ms: 2.85917
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/deck--s1--840--dark.svg
-ok 69 - fixture examples/svg/deck--s1--840--dark.svg
-  ---
-  duration_ms: 1.968407
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/deck--s2--840--light.svg
-ok 70 - fixture examples/svg/deck--s2--840--light.svg
-  ---
-  duration_ms: 2.236852
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/deck--s2--360--light.svg
-ok 71 - fixture examples/svg/deck--s2--360--light.svg
-  ---
-  duration_ms: 2.098824
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/deck--s2--840--dark.svg
-ok 72 - fixture examples/svg/deck--s2--840--dark.svg
-  ---
-  duration_ms: 2.376382
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/deck--s3--840--light.svg
-ok 73 - fixture examples/svg/deck--s3--840--light.svg
-  ---
-  duration_ms: 2.298474
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/deck--s3--360--light.svg
-ok 74 - fixture examples/svg/deck--s3--360--light.svg
-  ---
-  duration_ms: 2.417344
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/deck--s3--840--dark.svg
-ok 75 - fixture examples/svg/deck--s3--840--dark.svg
-  ---
-  duration_ms: 1.808606
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/editorial--s1--840--light.svg
-ok 76 - fixture examples/svg/editorial--s1--840--light.svg
-  ---
-  duration_ms: 1.516366
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/editorial--s1--360--light.svg
-ok 77 - fixture examples/svg/editorial--s1--360--light.svg
-  ---
-  duration_ms: 1.169373
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/editorial--s1--840--dark.svg
-ok 78 - fixture examples/svg/editorial--s1--840--dark.svg
-  ---
-  duration_ms: 1.619862
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/executive--s1--840--light.svg
-ok 79 - fixture examples/svg/executive--s1--840--light.svg
-  ---
-  duration_ms: 1.45307
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/executive--s1--360--light.svg
-ok 80 - fixture examples/svg/executive--s1--360--light.svg
-  ---
-  duration_ms: 1.354432
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/executive--s1--840--dark.svg
-ok 81 - fixture examples/svg/executive--s1--840--dark.svg
-  ---
-  duration_ms: 1.467012
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/features--s1--840--light.svg
-ok 82 - fixture examples/svg/features--s1--840--light.svg
-  ---
-  duration_ms: 1.290195
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/features--s1--360--light.svg
-ok 83 - fixture examples/svg/features--s1--360--light.svg
-  ---
-  duration_ms: 1.146458
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/features--s1--840--dark.svg
-ok 84 - fixture examples/svg/features--s1--840--dark.svg
-  ---
-  duration_ms: 1.394812
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/hierarchy--s1--840--light.svg
-ok 85 - fixture examples/svg/hierarchy--s1--840--light.svg
-  ---
-  duration_ms: 1.666091
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/hierarchy--s1--360--light.svg
-ok 86 - fixture examples/svg/hierarchy--s1--360--light.svg
-  ---
-  duration_ms: 1.445418
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/hierarchy--s1--840--dark.svg
-ok 87 - fixture examples/svg/hierarchy--s1--840--dark.svg
-  ---
-  duration_ms: 2.058212
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/roadmap--s1--840--light.svg
-ok 88 - fixture examples/svg/roadmap--s1--840--light.svg
-  ---
-  duration_ms: 1.506681
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/roadmap--s1--360--light.svg
-ok 89 - fixture examples/svg/roadmap--s1--360--light.svg
-  ---
-  duration_ms: 1.02861
-  type: 'test'
-  ...
-# Subtest: fixture examples/svg/roadmap--s1--840--dark.svg
-ok 90 - fixture examples/svg/roadmap--s1--840--dark.svg
-  ---
-  duration_ms: 1.627203
-  type: 'test'
-  ...
-# Subtest: reject bad-pie.json
-ok 91 - reject bad-pie.json
-  ---
-  duration_ms: 1.26733
-  type: 'test'
-  ...
-# Subtest: reject bad-table.json
-ok 92 - reject bad-table.json
-  ---
-  duration_ms: 0.71697
-  type: 'test'
-  ...
-# Subtest: reject bad-tree.json
-ok 93 - reject bad-tree.json
-  ---
-  duration_ms: 0.69016
-  type: 'test'
-  ...
-# Subtest: reject binding-missing.json
-ok 94 - reject binding-missing.json
-  ---
-  duration_ms: 0.661537
-  type: 'test'
-  ...
-# Subtest: reject binding-wrong-type.json
-ok 95 - reject binding-wrong-type.json
-  ---
-  duration_ms: 0.941069
-  type: 'test'
-  ...
-# Subtest: reject chart-mismatch.json
-ok 96 - reject chart-mismatch.json
-  ---
-  duration_ms: 0.704311
-  type: 'test'
-  ...
-# Subtest: reject contrast.json
-ok 97 - reject contrast.json
-  ---
-  duration_ms: 0.682619
-  type: 'test'
-  ...
-# Subtest: reject cycle.json
-ok 98 - reject cycle.json
-  ---
-  duration_ms: 0.601717
-  type: 'test'
-  ...
-# Subtest: reject duplicate-component.json
-ok 99 - reject duplicate-component.json
-  ---
-  duration_ms: 0.600985
-  type: 'test'
-  ...
-# Subtest: reject missing-edge.json
-ok 100 - reject missing-edge.json
-  ---
-  duration_ms: 0.677842
-  type: 'test'
-  ...
-# Subtest: reject unknown-component.json
-ok 101 - reject unknown-component.json
-  ---
-  duration_ms: 1.26731
-  type: 'test'
-  ...
-# Subtest: reject unknown-property.json
-ok 102 - reject unknown-property.json
-  ---
-  duration_ms: 0.871153
-  type: 'test'
-  ...
-# Subtest: reject version.json
-ok 103 - reject version.json
-  ---
-  duration_ms: 0.670811
-  type: 'test'
-  ...
-# Subtest: all component fixtures exist
-ok 104 - all component fixtures exist
-  ---
-  duration_ms: 0.362947
-  type: 'test'
-  ...
-# Subtest: escaped untrusted text and code
-ok 105 - escaped untrusted text and code
-  ---
-  duration_ms: 0.350759
-  type: 'test'
-  ...
-# Subtest: prototype keys, lone surrogate, oversized and deep JSON rejected
-ok 106 - prototype keys, lone surrogate, oversized and deep JSON rejected
-  ---
-  duration_ms: 0.395166
-  type: 'test'
-  ...
-# Subtest: binding changes data not structure
-ok 107 - binding changes data not structure
-  ---
-  duration_ms: 1.489044
-  type: 'test'
-  ...
-# Subtest: theme palettes meet body contrast
-ok 108 - theme palettes meet body contrast
-  ---
-  duration_ms: 0.37157
-  type: 'test'
-  ...
-# Subtest: slide dimensions, text transcript, and bounds
-ok 109 - slide dimensions, text transcript, and bounds
-  ---
-  duration_ms: 3.13801
-  type: 'test'
-  ...
-# Subtest: layout benchmark: representative warm renders
-ok 110 - layout benchmark: representative warm renders
-  ---
-  duration_ms: 37.297334
-  type: 'test'
-  ...
-# p50=0.51 ms; p95=1.12 ms (Node, this host)
-1..110
-# tests 110
-# suites 0
-# pass 110
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 297.246998
+✔ fixture examples/svg/analytics--s1--840--light.svg (8.047334ms)
+✔ fixture examples/svg/analytics--s1--360--light.svg (1.328083ms)
+✔ fixture examples/svg/analytics--s1--840--dark.svg (1.162ms)
+✔ fixture examples/svg/architecture--s1--840--light.svg (1.771708ms)
+✔ fixture examples/svg/architecture--s1--360--light.svg (1.712ms)
+✔ fixture examples/svg/architecture--s1--840--dark.svg (0.976834ms)
+✔ fixture examples/svg/bindings--s1--840--light.svg (0.918792ms)
+✔ fixture examples/svg/bindings--s1--360--light.svg (0.639375ms)
+✔ fixture examples/svg/bindings--s1--840--dark.svg (0.620625ms)
+✔ fixture examples/svg/comparison--s1--840--light.svg (1.136125ms)
+✔ fixture examples/svg/comparison--s1--360--light.svg (0.956791ms)
+✔ fixture examples/svg/comparison--s1--840--dark.svg (0.882625ms)
+✔ fixture examples/svg/component-arrow--s1--840--light.svg (0.322208ms)
+✔ fixture examples/svg/component-arrow--s1--360--light.svg (0.304709ms)
+✔ fixture examples/svg/component-badge--s1--840--light.svg (0.3605ms)
+✔ fixture examples/svg/component-badge--s1--360--light.svg (0.384083ms)
+✔ fixture examples/svg/component-callout--s1--840--light.svg (0.267375ms)
+✔ fixture examples/svg/component-callout--s1--360--light.svg (0.2245ms)
+✔ fixture examples/svg/component-card--s1--840--light.svg (0.292792ms)
+✔ fixture examples/svg/component-card--s1--360--light.svg (0.287625ms)
+✔ fixture examples/svg/component-chart--s1--840--light.svg (0.295958ms)
+✔ fixture examples/svg/component-chart--s1--360--light.svg (0.388417ms)
+✔ fixture examples/svg/component-code--s1--840--light.svg (0.362583ms)
+✔ fixture examples/svg/component-code--s1--360--light.svg (0.217125ms)
+✔ fixture examples/svg/component-comparison--s1--840--light.svg (0.2425ms)
+✔ fixture examples/svg/component-comparison--s1--360--light.svg (0.217334ms)
+✔ fixture examples/svg/component-connector--s1--840--light.svg (0.317334ms)
+✔ fixture examples/svg/component-connector--s1--360--light.svg (0.243834ms)
+✔ fixture examples/svg/component-divider--s1--840--light.svg (0.190208ms)
+✔ fixture examples/svg/component-divider--s1--360--light.svg (0.157416ms)
+✔ fixture examples/svg/component-flow--s1--840--light.svg (0.334208ms)
+✔ fixture examples/svg/component-flow--s1--360--light.svg (0.334041ms)
+✔ fixture examples/svg/component-grid--s1--840--light.svg (0.346167ms)
+✔ fixture examples/svg/component-grid--s1--360--light.svg (0.536042ms)
+✔ fixture examples/svg/component-hero--s1--840--light.svg (0.449459ms)
+✔ fixture examples/svg/component-hero--s1--360--light.svg (0.350583ms)
+✔ fixture examples/svg/component-icon--s1--840--light.svg (0.216917ms)
+✔ fixture examples/svg/component-icon--s1--360--light.svg (0.170208ms)
+✔ fixture examples/svg/component-list--s1--840--light.svg (0.233584ms)
+✔ fixture examples/svg/component-list--s1--360--light.svg (0.250291ms)
+✔ fixture examples/svg/component-markdown--s1--840--light.svg (0.530583ms)
+✔ fixture examples/svg/component-markdown--s1--360--light.svg (0.467708ms)
+✔ fixture examples/svg/component-metric--s1--840--light.svg (0.278625ms)
+✔ fixture examples/svg/component-metric--s1--360--light.svg (0.236417ms)
+✔ fixture examples/svg/component-progress--s1--840--light.svg (0.244ms)
+✔ fixture examples/svg/component-progress--s1--360--light.svg (0.165209ms)
+✔ fixture examples/svg/component-row--s1--840--light.svg (0.385291ms)
+✔ fixture examples/svg/component-row--s1--360--light.svg (0.275792ms)
+✔ fixture examples/svg/component-section--s1--840--light.svg (0.278542ms)
+✔ fixture examples/svg/component-section--s1--360--light.svg (0.289708ms)
+✔ fixture examples/svg/component-stack--s1--840--light.svg (0.203375ms)
+✔ fixture examples/svg/component-stack--s1--360--light.svg (0.306541ms)
+✔ fixture examples/svg/component-table--s1--840--light.svg (0.197875ms)
+✔ fixture examples/svg/component-table--s1--360--light.svg (0.214417ms)
+✔ fixture examples/svg/component-text--s1--840--light.svg (0.204875ms)
+✔ fixture examples/svg/component-text--s1--360--light.svg (0.188791ms)
+✔ fixture examples/svg/component-timeline--s1--840--light.svg (0.329042ms)
+✔ fixture examples/svg/component-timeline--s1--360--light.svg (0.389166ms)
+✔ fixture examples/svg/component-tree--s1--840--light.svg (0.581917ms)
+✔ fixture examples/svg/component-tree--s1--360--light.svg (0.414167ms)
+✔ fixture examples/svg/composition--s1--840--light.svg (0.5945ms)
+✔ fixture examples/svg/composition--s1--360--light.svg (0.639417ms)
+✔ fixture examples/svg/composition--s1--840--dark.svg (0.4875ms)
+✔ fixture examples/svg/dashboard--s1--840--light.svg (0.792334ms)
+✔ fixture examples/svg/dashboard--s1--360--light.svg (0.750375ms)
+✔ fixture examples/svg/dashboard--s1--840--dark.svg (0.647709ms)
+✔ fixture examples/svg/deck--s1--840--light.svg (0.95125ms)
+✔ fixture examples/svg/deck--s1--360--light.svg (0.883042ms)
+✔ fixture examples/svg/deck--s1--840--dark.svg (0.891375ms)
+✔ fixture examples/svg/deck--s2--840--light.svg (0.901708ms)
+✔ fixture examples/svg/deck--s2--360--light.svg (1.057959ms)
+✔ fixture examples/svg/deck--s2--840--dark.svg (1.046375ms)
+✔ fixture examples/svg/deck--s3--840--light.svg (0.918917ms)
+✔ fixture examples/svg/deck--s3--360--light.svg (0.74725ms)
+✔ fixture examples/svg/deck--s3--840--dark.svg (0.788916ms)
+✔ fixture examples/svg/editorial--s1--840--light.svg (0.585042ms)
+✔ fixture examples/svg/editorial--s1--360--light.svg (0.747625ms)
+✔ fixture examples/svg/editorial--s1--840--dark.svg (0.54925ms)
+✔ fixture examples/svg/executive--s1--840--light.svg (0.619167ms)
+✔ fixture examples/svg/executive--s1--360--light.svg (0.753292ms)
+✔ fixture examples/svg/executive--s1--840--dark.svg (0.496125ms)
+✔ fixture examples/svg/features--s1--840--light.svg (0.472417ms)
+✔ fixture examples/svg/features--s1--360--light.svg (0.438083ms)
+✔ fixture examples/svg/features--s1--840--dark.svg (0.546958ms)
+✔ fixture examples/svg/hierarchy--s1--840--light.svg (0.539583ms)
+✔ fixture examples/svg/hierarchy--s1--360--light.svg (0.534ms)
+✔ fixture examples/svg/hierarchy--s1--840--dark.svg (0.483667ms)
+✔ fixture examples/svg/roadmap--s1--840--light.svg (0.756416ms)
+✔ fixture examples/svg/roadmap--s1--360--light.svg (0.498042ms)
+✔ fixture examples/svg/roadmap--s1--840--dark.svg (0.464458ms)
+✔ reject bad-pie.json (1.064333ms)
+✔ reject bad-table.json (0.255959ms)
+✔ reject bad-tree.json (0.390167ms)
+✔ reject binding-missing.json (0.172917ms)
+✔ reject binding-wrong-type.json (0.165125ms)
+✔ reject chart-mismatch.json (0.202708ms)
+✔ reject contrast.json (0.175459ms)
+✔ reject cycle.json (0.22825ms)
+✔ reject duplicate-component.json (0.209417ms)
+✔ reject missing-edge.json (0.233958ms)
+✔ reject unknown-component.json (0.224583ms)
+✔ reject unknown-property.json (0.216417ms)
+✔ reject version.json (0.172375ms)
+✔ all component fixtures exist (0.146583ms)
+✔ escaped untrusted text and code (0.155209ms)
+✔ prototype keys, lone surrogate, oversized and deep JSON rejected (0.116875ms)
+✔ binding changes data not structure (0.63025ms)
+✔ theme palettes meet body contrast (0.0685ms)
+✔ slide dimensions, text transcript, and bounds (1.308375ms)
+✔ layout benchmark: representative warm renders (11.919166ms)
+ℹ p50=0.18 ms; p95=0.29 ms (Node, this host)
+✔ the object API rejects accessors before reading their values (0.320791ms)
+✔ the object API rejects sparse arrays before JSON schema validation (0.064125ms)
+✔ bindings accept array indices and cannot read array implementation properties (0.233875ms)
+✔ a grid reflows when a nested chart is wider than the default column (0.344667ms)
+✔ ordered list preserves two-digit numbering as a single text span (0.14825ms)
+✔ render options reject non-integer slide indices and unrecognized theme values (0.09575ms)
+✔ chart axis labels distinguish quarter ticks for large values (0.087542ms)
+✔ maximum-density bars remain distinct at the minimum chart width (2.192167ms)
+✔ a standalone glyph has a name in the slide transcript (0.138584ms)
+✔ an unknown component identifies its type field in the validation error (0.072333ms)
+✔ layout benchmark: full component budget and long text (51.791791ms)
+ℹ p95=4.04 ms (200 nodes, 10 slides, Node, this host)
+✔ preview aspect overrides leave a reusable normalized document unchanged (5.455375ms)
+✔ readImport preserves valid UTF-8 and refuses replacement of invalid bytes (0.542916ms)
+✔ PNG rejects invalid raster dimensions before creating browser resources (0.168666ms)
+✔ formatting preserves exact number and string lexemes (0.688625ms)
+✔ editing a token preserves text outside the effective override (0.515958ms)
+ℹ tests 126
+ℹ suites 0
+ℹ pass 126
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 206.7155

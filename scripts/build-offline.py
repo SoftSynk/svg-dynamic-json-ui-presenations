@@ -1,30 +1,135 @@
-"""Bundle this project's small, fixed ESM dependency graph into an offline HTML reference.
-No general JS transpilation; reject unsupported import syntax. React build uses Vite instead.
+"""Bundle the project's fixed ESM dependency graph into an offline HTML reference.
+
+The browser runs this source directly. Vite independently builds the React studio.
 """
+import argparse
+from base64 import b64encode
+from hashlib import sha256
+import json
 from pathlib import Path
-import json,re
-root=Path(__file__).resolve().parents[1]
-modules=['rendering-engine/contract.generated.mjs','rendering-engine/icons.mjs','rendering-engine/validate.mjs','rendering-engine/primitives.mjs','rendering-engine/components.mjs','rendering-engine/index.mjs','rendering-engine/transcript.mjs','playground/shared.mjs','playground/app.mjs']
-known={};body=[]
-for i,name in enumerate(modules):
- path=root/name; src=path.read_text();names=[]
- def imp(m):
-  target=(path.parent/m.group(2)).resolve(); assert target in known,target
-  return f'const {{{m.group(1)}}}={known[target]};'
- src=re.sub(r"^import\s*\{([^}]+)\}\s*from\s*['\"]([^'\"]+)['\"];?",imp,src,flags=re.M)
- def exp(m):names.extend(x.strip() for x in m.group(1).split(',') if x.strip());return ''
- src=re.sub(r'^export\s*\{([^}]+)\};?',exp,src,flags=re.M)
- def decl(m):names.append(m.group(2));return f'{m.group(1)} {m.group(2)}'
- src=re.sub(r'^export\s+(const|class|function|async function)\s+(\w+)',decl,src,flags=re.M)
- assert not re.search(r'^(import|export)\s',src,re.M),name
- var=f'__studioModule{i}';known[path.resolve()]=var
- body.append(f'const {var}=(()=>{{\n{src}\nreturn {{{",".join(names)}}};\n}})();')
-assets={}
-for p in [root/'templates/registry.json',*sorted((root/'examples/json').glob('*.json'))]:assets[p.relative_to(root).as_posix()]=json.loads(p.read_text())
-for p in sorted((root/'examples/svg').glob('*--840--light.svg')):assets[p.relative_to(root).as_posix()]=p.read_text()
-script='globalThis.__studioAssets='+json.dumps(assets,ensure_ascii=True,separators=(',',':')).replace('<','\\u003c')+';\n'+'\n'.join(body)
-# Escaping closing tag sequences is necessary inside HTML script elements.
-script=script.replace('</script','<\\/script')
-html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual Studio · Offline</title><style>'+ (root/'playground/style.css').read_text()+'</style></head><body><div id="studio"></div><script>'+script+'</script></body></html>'
-(root/'playground/offline.html').write_text(html)
-print('Offline HTML bytes:',len(html.encode()))
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULES = [
+    "rendering-engine/contract.generated.mjs",
+    "rendering-engine/icons.mjs",
+    "rendering-engine/validate.mjs",
+    "rendering-engine/primitives.mjs",
+    "rendering-engine/components.mjs",
+    "rendering-engine/index.mjs",
+    "rendering-engine/transcript.mjs",
+    "playground/shared.mjs",
+    "playground/source.mjs",
+    "playground/markup.mjs",
+    "playground/app.mjs",
+]
+
+
+def bundle_modules():
+    module_names = {}
+    body = []
+    for index, name in enumerate(MODULES):
+        path = ROOT / name
+        source = path.read_text(encoding="utf-8")
+        exports = []
+
+        def replace_import(match):
+            target = (path.parent / match.group(2)).resolve()
+            if target not in module_names:
+                raise ValueError(f"{name} imports {target} before it is bundled")
+            return f"const {{{match.group(1)}}}={module_names[target]};"
+
+        def replace_export_list(match):
+            exports.extend(value.strip() for value in match.group(1).split(",") if value.strip())
+            return ""
+
+        def replace_export_declaration(match):
+            exports.append(match.group(2))
+            return f"{match.group(1)} {match.group(2)}"
+
+        source = re.sub(
+            r"""^import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"];?""",
+            replace_import,
+            source,
+            flags=re.M,
+        )
+        source = re.sub(r"^export\s*\{([^}]+)\};?", replace_export_list, source, flags=re.M)
+        source = re.sub(
+            r"^export\s+(const|class|function|async function)\s+(\w+)",
+            replace_export_declaration,
+            source,
+            flags=re.M,
+        )
+        if re.search(r"^(import|export)\s", source, re.M):
+            raise ValueError(f"Unsupported ESM syntax in {name}")
+
+        identifier = f"__studioModule{index}"
+        module_names[path.resolve()] = identifier
+        body.append(f"const {identifier}=(()=>{{\n{source}\nreturn {{{','.join(exports)}}};\n}})();")
+    return "\n".join(body)
+
+
+def embed_assets():
+    assets = {}
+    json_paths = [ROOT / "templates/registry.json", *sorted((ROOT / "examples/json").glob("*.json"))]
+    for path in json_paths:
+        assets[path.relative_to(ROOT).as_posix()] = json.loads(path.read_text(encoding="utf-8"))
+    for path in sorted((ROOT / "examples/svg").glob("*--840--light.svg")):
+        assets[path.relative_to(ROOT).as_posix()] = path.read_text(encoding="utf-8")
+    return json.dumps(assets, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def csp_hash(source):
+    digest = b64encode(sha256(source.encode("utf-8")).digest()).decode("ascii")
+    return f"'sha256-{digest}'"
+
+
+def build_offline():
+    script = f"globalThis.__studioAssets={embed_assets()};\n{bundle_modules()}"
+    # Escaping literal closing tags protects the surrounding HTML raw text element.
+    script = re.sub(r"</(?=script)", lambda _: r"<\/", script, flags=re.I)
+    style = (ROOT / "playground/style.css").read_text(encoding="utf-8")
+    if re.search(r"</style", style, re.I):
+        raise ValueError("Style source contains an HTML style end tag")
+
+    csp = (
+        "default-src 'none'; "
+        f"script-src {csp_hash(script)}; "
+        f"style-src {csp_hash(style)}; "
+        "img-src data: blob:; connect-src blob:; base-uri 'none'; form-action 'none'"
+    )
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="{csp}">
+  <title>Visual Studio · Offline</title>
+  <style>{style}</style>
+</head>
+<body>
+  <div id="studio"></div>
+  <script>{script}</script>
+</body>
+</html>
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify the packaged file is current")
+    arguments = parser.parse_args()
+    output = ROOT / "playground/offline.html"
+    encoded = build_offline().encode("utf-8")
+    if arguments.check:
+        if not output.is_file() or output.read_bytes() != encoded:
+            parser.exit(1, "Offline HTML is out of date. Run python scripts/build-offline.py.\n")
+        print(f"Offline HTML is current ({len(encoded)} bytes)")
+        return
+
+    output.write_bytes(encoded)
+    print(f"Offline HTML bytes: {len(encoded)}")
+
+
+if __name__ == "__main__":
+    main()

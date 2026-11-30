@@ -1,18 +1,62 @@
-import React,{useState,useEffect,useRef,useMemo} from 'react';
-import {Layers,Download,Upload,SunMoon,Code2} from 'lucide-react';
-import {evaluate,saveDraft,loadDraft,resetDraft,download,exportPng,readImport,highlightJson} from '../../playground/shared.mjs';
-import {tokens,contracts} from '../../rendering-engine/contract.generated.mjs';
-import templates from '../../templates/registry.json';
-const jsonModules=import.meta.glob('../../examples/json/*.json',{eager:true,import:'default'});
-const svgModules=import.meta.glob('../../examples/svg/*--840--light.svg',{eager:true,query:'?url',import:'default'});
-const catalog=[...templates,...Object.keys(contracts).map(k=>({id:'component-'+k,title:k,source:`examples/json/component-${k}.json`,reference:`examples/svg/component-${k}--s1--840--light.svg`,slides:1}))];
-const example=id=>JSON.stringify(jsonModules['../../'+catalog.find(x=>x.id===id).source],null,2);
-const colorKeys=['canvas','surface','border','text','muted','success','warning','danger','info'];
-function Button({children,...props}){return <button {...props} className={`inline-flex items-center gap-2 ${props.className||''}`}>{children}</button>}
-export default function App(){const [selected,setSelected]=useState(catalog[0].id),[raw,setRaw]=useState(()=>example(catalog[0].id)),[width,setWidth]=useState(840),[theme,setTheme]=useState('document'),[aspect,setAspect]=useState('document'),[slide,setSlide]=useState(0),[comparison,setComparison]=useState(false),[debug,setDebug]=useState(false),[dark,setDark]=useState(false),[last,setLast]=useState(null),[error,setError]=useState(''),[inspection,setInspection]=useState('Select a visible SVG node.'),[notice,setNotice]=useState('');const stored=useRef(loadDraft());const highlight=useRef(null);const input=useRef(null);const highlighted=useMemo(()=>raw.length>262144?[['plain',raw]]:highlightJson(raw+'\n'),[raw]);
-useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light'},[dark]);
-useEffect(()=>{const id=setTimeout(()=>{try{const result=evaluate(raw,{width,theme:theme==='document'?undefined:theme,slideIndex:slide,aspect});setLast(result);setError('');if(slide!==result.slideIndex)setSlide(result.slideIndex);saveDraft(raw);}catch(e){setError(e.message)}},160);return()=>clearTimeout(id)},[raw,width,theme,slide,aspect]);
-function changeExample(id){setSelected(id);setSlide(0);setRaw(example(id));}
-async function attempt(fn){try{await fn();setNotice('');}catch(e){setNotice(e.message)}}
-const reference=last&&catalog.find(x=>x.id===selected);const referencePath=reference&&last.slideIndex<reference.slides?svgModules['../../'+reference.reference.replace('--s1--',`--s${last.slideIndex+1}--`)]:null;const effectiveTheme=theme==='document'?(last?.doc.theme||'light'):theme;
-return <><header className="top"><div className="brand"><div className="mark"><Layers size={20}/></div><div><strong>Visual Studio</strong><small>JSON → SVG · React + Tailwind</small></div></div><div className="actions"><Button onClick={()=>setDark(x=>!x)}><SunMoon size={16}/>{dark?'Light':'Dark'} mode</Button><Button onClick={()=>stored.current?setRaw(stored.current):setNotice('No earlier saved draft')}>Restore draft</Button><Button onClick={()=>{resetDraft();changeExample(selected)}}>Reset example</Button></div></header><main className="workspace"><aside className="editor"><div className="section-head"><div><small>01 / INPUT</small><h1>Presentation JSON</h1></div><span className="chip" role="status" data-state={error?'invalid':last?'valid':''}>{error?'Invalid · last valid':last?'Valid':'Loading'}</span></div><label htmlFor="examples">Template / component</label><select id="examples" value={selected} onChange={e=>changeExample(e.target.value)}><optgroup label="Presentations">{templates.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</optgroup><optgroup label="Components">{catalog.slice(templates.length).map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</optgroup></select><div className="editor-wrap"><pre ref={highlight} aria-hidden="true">{highlighted.map(([kind,value],i)=><span key={i} className={kind}>{value}</span>)}</pre><textarea aria-label="Presentation JSON" spellCheck={false} autoCapitalize="off" autoComplete="off" wrap="off" value={raw} onChange={e=>setRaw(e.target.value)} onScroll={e=>{highlight.current.scrollTop=e.target.scrollTop;highlight.current.scrollLeft=e.target.scrollLeft}}/></div><div className="actions"><Button onClick={()=>input.current.click()}><Upload size={14}/>Import</Button><input ref={input} type="file" accept="application/json,.json" hidden onChange={e=>attempt(async()=>{setRaw(await readImport(e.target.files[0]));e.target.value=''})}/><Button onClick={()=>download(raw,'presentation.json','application/json')}>Export JSON</Button><Button onClick={()=>attempt(()=>setRaw(JSON.stringify(JSON.parse(raw),null,2)))}>Format</Button></div>{error&&<p role="alert" className="error">{error}</p>}<details><summary>Theme tokens</summary><p className="muted">Validated colors; update the JSON directly to change all overrides atomically.</p><div className="grid grid-cols-2 gap-2">{colorKeys.map(key=><label className="flex items-center justify-between text-xs" key={key}>{key}<input aria-label={`${key} color`} type="color" value={last?.doc.tokens?.[key]||tokens[effectiveTheme][key]} onChange={e=>attempt(()=>{const data=JSON.parse(raw);data.tokens={...data.tokens,[key]:e.target.value};setRaw(JSON.stringify(data,null,2))})}/></label>)}</div></details></aside><section className="preview"><div className="section-head"><div><small>02 / OUTPUT</small><h2>Live SVG preview</h2></div><span className="chip">{last?`${last.output.width} × ${last.output.height} · SVG`:'—'}</span></div><div className="toolbar"><label>Width <select value={width} onChange={e=>setWidth(+e.target.value)}>{[360,768,840,1280].map(n=><option key={n} value={n}>{n}px</option>)}</select></label><label>Theme <select value={theme} onChange={e=>setTheme(e.target.value)}>{['document','light','dark'].map(x=><option key={x}>{x}</option>)}</select></label><label>Aspect <select value={aspect} onChange={e=>setAspect(e.target.value)}>{['document','auto','16:9','4:3','1:1'].map(x=><option key={x}>{x}</option>)}</select></label><label>Slide <select value={slide} onChange={e=>setSlide(+e.target.value)}>{last?.doc.slides.map((s,i)=><option key={s.id} value={i}>{s.title||`Slide ${i+1}`}</option>)}</select></label><label><input type="checkbox" checked={comparison} onChange={e=>setComparison(e.target.checked)}/>Reference</label><label><input type="checkbox" checked={debug} onChange={e=>setDebug(e.target.checked)}/>Inspect</label></div><div className={`preview-grid ${comparison&&referencePath?'compare':''}`}><div className="preview-col"><small>RENDERED</small>{last&&<div className={`canvas ${debug?'inspect':''}`} style={{width:last.output.width}} onClick={e=>{if(debug){const n=e.target.closest('[data-node]');if(n){const b=n.getBBox();setInspection(JSON.stringify({id:n.dataset.node,type:n.dataset.type,bounds:{x:b.x,y:b.y,width:b.width,height:b.height}},null,2))}}}} dangerouslySetInnerHTML={{__html:last.output.svg}}/>}</div>{comparison&&referencePath&&<div className="preview-col"><small>BASELINE · 840px / light</small><img src={referencePath} alt="Reference SVG"/></div>}</div><div className="actions export-actions"><Button className="primary" disabled={!last} onClick={()=>download(last.output.svg,'presentation.svg','image/svg+xml')}><Download size={15}/>Export SVG</Button><Button disabled={!last} onClick={()=>attempt(()=>exportPng(last.output.svg,last.output.width,last.output.height))}>Export PNG</Button><Button disabled={!last} onClick={()=>attempt(()=>navigator.clipboard.writeText(last.output.svg))}>Copy SVG</Button></div>{notice&&<p role="status" className="muted">{notice}</p>}<details><summary><Code2 size={15} className="inline mr-1"/>SVG source</summary><pre className="source">{last?.output.svg}</pre></details><details><summary>Accessible text / data</summary><pre className="source">{last?.transcript}</pre></details><details open={debug||undefined}><summary>Layout inspection</summary><pre className="source">{inspection}</pre></details></section></main><footer>Native SVG · Local files only · No AI or backend</footer></>}
+// @ts-check
+import { useEffect, useState } from 'react';
+import { Layers, Moon, RotateCcw, Sun } from 'lucide-react';
+import { tokens } from '../../rendering-engine/contract.generated.mjs';
+import Editor from './Editor.jsx';
+import Preview from './Preview.jsx';
+import { Button } from './ui.jsx';
+import { useStudio } from './useStudio.js';
+
+/** @param {typeof tokens.light} palette */
+function shellColors(palette) {
+  return /** @type {import('react').CSSProperties} */ ({
+    '--canvas': palette.canvas,
+    '--surface': palette.surface,
+    '--border': palette.border,
+    '--text': palette.text,
+    '--muted': palette.muted,
+    '--success': palette.success,
+    '--warning': palette.warning,
+    '--danger': palette.danger,
+    '--info': palette.info,
+  });
+}
+
+export default function App() {
+  const studio = useStudio();
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  }, [dark]);
+
+  return (
+    <div className="studio" data-theme={dark ? 'dark' : 'light'} style={shellColors(dark ? tokens.dark : tokens.light)}>
+      <a className="skip-link" href="#workspace">Skip to workspace</a>
+      <header className="topbar">
+        <div className="topbar-content">
+          <div className="brand">
+            <span className="brand-mark"><Layers size={19} strokeWidth={1.75} aria-hidden="true" /></span>
+            <h1>Visual Studio</h1>
+          </div>
+          <div className="topbar-actions flex flex-wrap gap-2">
+            <Button onClick={studio.restore} disabled={!studio.canRestore}>Restore draft</Button>
+            <Button onClick={studio.reset}><RotateCcw size={14} aria-hidden="true" />Reset example</Button>
+            <Button className="theme-button" aria-label={dark ? 'Light interface' : 'Dark interface'}
+              title={dark ? 'Light interface' : 'Dark interface'} onClick={() => setDark(current => !current)}>
+              {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+            </Button>
+          </div>
+        </div>
+      </header>
+      <main id="workspace" className="workspace" tabIndex={-1}>
+        {studio.notice && (
+          <p className="workspace-notice message" role={studio.notice.kind === 'error' ? 'alert' : 'status'}
+            data-kind={studio.notice.kind}>{studio.notice.message}</p>
+        )}
+        <Editor studio={studio} />
+        <Preview studio={studio} />
+      </main>
+    </div>
+  );
+}

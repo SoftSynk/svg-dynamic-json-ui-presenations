@@ -1,0 +1,51 @@
+
+> visual-studio-react@1.0.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1830 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                  0.55 kB │ gzip:  0.33 kB
+dist/assets/component-divider--s1--840--light-CbJ2fmzO.svg       0.72 kB │ gzip:  0.40 kB
+dist/assets/component-text--s1--840--light-xRhS0SZF.svg          0.75 kB │ gzip:  0.39 kB
+dist/assets/component-row--s1--840--light-BR7Z5-li.svg           0.81 kB │ gzip:  0.39 kB
+dist/assets/component-grid--s1--840--light-DICfU0ot.svg          0.81 kB │ gzip:  0.39 kB
+dist/assets/component-stack--s1--840--light-C1nn5OYz.svg         0.82 kB │ gzip:  0.39 kB
+dist/assets/component-arrow--s1--840--light-CrE4ogDq.svg         0.83 kB │ gzip:  0.43 kB
+dist/assets/component-icon--s1--840--light-JeEbJwHD.svg          0.85 kB │ gzip:  0.44 kB
+dist/assets/component-badge--s1--840--light-D3FELyXA.svg         0.87 kB │ gzip:  0.41 kB
+dist/assets/component-progress--s1--840--light-BecYFDG2.svg      0.95 kB │ gzip:  0.43 kB
+dist/assets/component-callout--s1--840--light-Cyx4LT6v.svg       1.10 kB │ gzip:  0.44 kB
+dist/assets/component-code--s1--840--light-BZfgIUXb.svg          1.10 kB │ gzip:  0.45 kB
+dist/assets/component-connector--s1--840--light-CFKSlFje.svg     1.13 kB │ gzip:  0.45 kB
+dist/assets/component-section--s1--840--light-VxFmy-0x.svg       1.17 kB │ gzip:  0.45 kB
+dist/assets/component-metric--s1--840--light-C4mthdEv.svg        1.22 kB │ gzip:  0.45 kB
+dist/assets/component-list--s1--840--light-DynngLHJ.svg          1.31 kB │ gzip:  0.43 kB
+dist/assets/component-tree--s1--840--light-BolzF8kA.svg          1.41 kB │ gzip:  0.52 kB
+dist/assets/component-hero--s1--840--light-ChE50dY0.svg          1.41 kB │ gzip:  0.56 kB
+dist/assets/component-timeline--s1--840--light-Be6q5_Kh.svg      1.52 kB │ gzip:  0.49 kB
+dist/assets/component-markdown--s1--840--light-CFaruonf.svg      1.57 kB │ gzip:  0.47 kB
+dist/assets/component-card--s1--840--light-Dq_igUVg.svg          1.61 kB │ gzip:  0.59 kB
+dist/assets/component-comparison--s1--840--light-DebL8k8_.svg    2.06 kB │ gzip:  0.50 kB
+dist/assets/component-flow--s1--840--light-CMEtcT3Q.svg          2.08 kB │ gzip:  0.61 kB
+dist/assets/component-table--s1--840--light-my-A0ThA.svg         2.19 kB │ gzip:  0.56 kB
+dist/assets/component-chart--s1--840--light-DdhhluXG.svg         3.04 kB │ gzip:  0.69 kB
+dist/assets/roadmap--s1--840--light-CkSaVl5Y.svg                 4.76 kB │ gzip:  0.96 kB
+dist/assets/deck--s3--840--light-DSmm_SME.svg                    4.76 kB │ gzip:  0.96 kB
+dist/assets/bindings--s1--840--light-Cg_ancNG.svg                4.85 kB │ gzip:  0.92 kB
+dist/assets/executive--s1--840--light-DcZvbAiZ.svg               5.58 kB │ gzip:  1.12 kB
+dist/assets/deck--s1--840--light-lDebewuO.svg                    5.58 kB │ gzip:  1.12 kB
+dist/assets/hierarchy--s1--840--light-TAXiSuYy.svg               5.73 kB │ gzip:  0.95 kB
+dist/assets/composition--s1--840--light-DuRqlqQh.svg             5.86 kB │ gzip:  1.14 kB
+dist/assets/editorial--s1--840--light-Lh5fP2e6.svg               6.05 kB │ gzip:  1.18 kB
+dist/assets/features--s1--840--light-BPo2pw8i.svg                7.21 kB │ gzip:  1.25 kB
+dist/assets/dashboard--s1--840--light-BETW1nMj.svg               8.11 kB │ gzip:  1.35 kB
+dist/assets/comparison--s1--840--light-Bp0yQB3c.svg              8.15 kB │ gzip:  1.19 kB
+dist/assets/deck--s2--840--light-BWH0jB18.svg                    8.15 kB │ gzip:  1.20 kB
+dist/assets/architecture--s1--840--light-D-rzXPdX.svg            8.70 kB │ gzip:  1.38 kB
+dist/assets/analytics--s1--840--light-BZ_VuuAR.svg              10.44 kB │ gzip:  1.49 kB
+dist/assets/index-Bnjur97B.css                                  12.91 kB │ gzip:  3.72 kB
+dist/assets/index-BevGyC-c.js                                  330.32 kB │ gzip: 97.68 kB
+✓ built in 682ms

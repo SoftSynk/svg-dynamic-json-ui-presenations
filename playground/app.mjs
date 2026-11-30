@@ -1,23 +1,396 @@
-import { evaluate,saveDraft,loadDraft,resetDraft,download,exportPng,readImport,fetchJson,highlightJson } from './shared.mjs';
-import { tokens,contracts } from '../rendering-engine/contract.generated.mjs';
-// All markup here is trusted static UI, not user input. The SVG injection boundary is evaluate().
-const markup=`<header class="top"><div class="brand"><div class="mark">V</div><div><strong>Visual Studio</strong><small>JSON → SVG · deterministic renderer</small></div></div><div class="actions"><button id="themeToggle" aria-label="Toggle editor theme">Dark mode</button><button id="restore">Restore draft</button><button id="reset">Reset example</button></div></header><main class="workspace"><aside class="editor"><div class="section-head"><div><small>01 / INPUT</small><h1>Presentation JSON</h1></div><span class="chip" id="status" role="status">Loading</span></div><label for="examples">Template / component</label><select id="examples"></select><div class="editor-wrap"><pre id="highlight" aria-hidden="true"></pre><textarea id="json" aria-label="Presentation JSON" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div><div class="actions"><button id="importButton">Import JSON</button><input type="file" id="import" accept="application/json,.json" hidden><button id="exportJson">Export JSON</button><button id="format">Format</button></div><div id="error" role="alert" class="error" hidden></div><details><summary>Theme tokens</summary><p class="muted">Edit validated color overrides. Contrast checks protect readable output.</p><div id="tokenControls"></div></details></aside><section class="preview"><div class="section-head"><div><small>02 / OUTPUT</small><h2>Live SVG preview</h2></div><span class="chip" id="dimensions">—</span></div><div class="toolbar"><label>Width <select id="width"><option value="360">360 · mobile</option><option value="768">768 · tablet</option><option value="840" selected>840 · default</option><option value="1280">1280 · wide</option></select></label><label>Theme <select id="theme"><option value="document">Document</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Aspect <select id="aspect"><option value="document">Document</option><option value="auto">Auto</option><option value="16:9">16:9</option><option value="4:3">4:3</option><option value="1:1">1:1</option></select></label><label>Slide <select id="slide"></select></label><label class="checkbox"><input id="compare" type="checkbox">Reference</label><label class="checkbox"><input id="debug" type="checkbox">Inspect</label></div><div class="preview-grid" id="previewGrid"><div class="preview-col"><small>RENDERED</small><div id="canvas" class="canvas"></div></div><div class="preview-col" id="referenceCol" hidden><small>BASELINE · 840px / light</small><img id="reference" alt="Expected reference SVG for selected template"></div></div><div class="actions export-actions"><button id="exportSvg" class="primary">Export SVG</button><button id="exportPng">Export PNG</button><button id="copySvg">Copy SVG</button></div><details><summary>SVG source</summary><pre id="svgSource" class="source"></pre></details><details><summary>Accessible text / data</summary><pre id="transcript" class="source"></pre></details><details id="inspectDetails"><summary>Layout inspection</summary><pre id="inspection" class="source">Select a visible SVG element in Inspect mode.</pre></details></section></main><footer>Native SVG · Local files only · No AI or backend</footer>`;
-export function mountStudio(root,{assetBase='../'}={}){root.innerHTML=markup;const $=id=>root.querySelector('#'+id);const editor=$('json'),err=$('error'),status=$('status'),canvas=$('canvas');let last=null,manifest=[],exampleRaw='',timer,storedDraft=loadDraft(),loading=0,disposed=false;
-const options=()=>({width:Number($('width').value),theme:$('theme').value==='document'?undefined:$('theme').value,slideIndex:Number($('slide').value)||0,aspect:$('aspect').value});
-function error(message){err.hidden=false;err.textContent=message;status.textContent='Invalid · last valid preview';status.dataset.state='invalid';}
-function syncHighlight(){const pre=$('highlight');pre.replaceChildren();if(editor.value.length<=262144){for(const [kind,value] of highlightJson(editor.value+'\n')){const s=document.createElement('span');s.className=kind;s.textContent=value;pre.append(s);}}else pre.textContent=editor.value;pre.scrollTop=editor.scrollTop;pre.scrollLeft=editor.scrollLeft;}
-function refreshTokens(doc){const out=$('tokenControls');out.replaceChildren();const theme=$('theme').value==='document'?(doc.theme||'light'):$('theme').value;for(const key of ['canvas','surface','border','text','muted','success','warning','danger','info']){const label=document.createElement('label'),inp=document.createElement('input');label.textContent=key;inp.type='color';inp.value=doc.tokens?.[key]||tokens[theme][key];inp.setAttribute('aria-label',key+' color');inp.addEventListener('change',()=>{try{const data=JSON.parse(editor.value);data.tokens={...data.tokens,[key]:inp.value};setRaw(JSON.stringify(data,null,2));}catch(e){error(e.message)}});label.append(inp);out.append(label)}}
-function updateReference(){const selected=manifest.find(x=>x.id===$('examples').value);const slide=(last?.slideIndex||0)+1;const show=$('compare').checked&&selected&&slide<=(selected.slides||1);$('referenceCol').hidden=!show;$('previewGrid').classList.toggle('compare',!!show);if(show){const key=selected.reference.replace('--s1--','--s'+slide+'--');$('reference').src=assetBase==='embedded:'?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(globalThis.__studioAssets[key]):assetBase+key;}}
-function render(){if(disposed)return;try{last=evaluate(editor.value,options());canvas.innerHTML=last.output.svg;canvas.style.width=last.output.width+'px';canvas.classList.toggle('inspect',$('debug').checked);$('svgSource').textContent=last.output.svg;$('transcript').textContent=last.transcript;$('dimensions').textContent=`${last.output.width} × ${last.output.height} · SVG`;$('slide').replaceChildren(...last.doc.slides.map((s,i)=>new Option(s.title||`Slide ${i+1}`,String(i))));$('slide').value=String(last.slideIndex);err.hidden=true;status.dataset.state='valid';status.textContent='Valid';refreshTokens(last.doc);saveDraft(editor.value);updateReference();}catch(e){error(e.message)}}
-function setRaw(raw){clearTimeout(timer);editor.value=raw;syncHighlight();render();}
-async function selectExample(){const revision=++loading;const selected=manifest.find(x=>x.id===$('examples').value);if(!selected)return;try{const data=await fetchJson(assetBase+selected.source);if(disposed||revision!==loading)return;exampleRaw=JSON.stringify(data,null,2);$('slide').value='0';setRaw(exampleRaw);}catch(e){if(!disposed)error(e.message)}}
-function requireLast(fn){return async()=>{if(!last)return error('No valid preview to export');try{await fn(last);}catch(e){error(e.message)}}}
-editor.addEventListener('input',()=>{loading++;syncHighlight();clearTimeout(timer);timer=setTimeout(render,160)});editor.addEventListener('scroll',()=>{$('highlight').scrollTop=editor.scrollTop;$('highlight').scrollLeft=editor.scrollLeft});
-$('examples').onchange=selectExample;for(const id of ['width','theme','slide','aspect'])$(id).onchange=render;$('compare').onchange=updateReference;$('debug').onchange=()=>{canvas.classList.toggle('inspect',$('debug').checked);$('inspectDetails').open=$('debug').checked};
-canvas.addEventListener('click',e=>{if(!$('debug').checked)return;const node=e.target.closest('[data-node]');if(node){const b=node.getBBox();$('inspection').textContent=JSON.stringify({id:node.dataset.node,type:node.dataset.type,localBounds:{x:b.x,y:b.y,width:b.width,height:b.height}},null,2);$('inspectDetails').open=true;}});
-$('format').onclick=()=>{try{setRaw(JSON.stringify(JSON.parse(editor.value),null,2));}catch(e){error(e.message)}};$('importButton').onclick=()=>$('import').click();$('import').onchange=async e=>{try{const revision=++loading;const raw=await readImport(e.target.files[0]);if(!disposed&&revision===loading)setRaw(raw);}catch(x){error(x.message)}finally{e.target.value=''}};
-$('exportJson').onclick=()=>download(editor.value,'presentation.json','application/json');$('exportSvg').onclick=requireLast(x=>download(x.output.svg,'presentation.svg','image/svg+xml'));$('exportPng').onclick=requireLast(x=>exportPng(x.output.svg,x.output.width,x.output.height));$('copySvg').onclick=requireLast(async x=>{await navigator.clipboard.writeText(x.output.svg);$('copySvg').textContent='Copied SVG';setTimeout(()=>{if(!disposed)$('copySvg').textContent='Copy SVG'},1200)});
-$('themeToggle').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';$('themeToggle').textContent=dark?'Light mode':'Dark mode'};$('reset').onclick=()=>{resetDraft();$('slide').value='0';setRaw(exampleRaw)};$('restore').onclick=()=>{if(storedDraft)setRaw(storedDraft);else error('No earlier saved draft')};
-(async()=>{try{manifest=await fetchJson(assetBase+'templates/registry.json');if(disposed)return;const exampleGroup=document.createElement('optgroup');exampleGroup.label='Presentations';for(const m of manifest)exampleGroup.append(new Option(m.title,m.id));$('examples').append(exampleGroup);const group=document.createElement('optgroup');group.label='Component catalog';for(const key of Object.keys(contracts)){const m={id:'component-'+key,title:key,source:`examples/json/component-${key}.json`,reference:`examples/svg/component-${key}--s1--840--light.svg`};manifest.push(m);group.append(new Option(key,m.id));}$('examples').append(group);await selectExample();}catch(e){if(!disposed)error(e.message)}})();
-return ()=>{disposed=true;clearTimeout(timer);root.replaceChildren()};}
-if(document.getElementById('studio'))mountStudio(document.getElementById('studio'),{assetBase:globalThis.__studioAssets?'embedded:':'../'});
+import {
+  renderDraft, saveDraft, loadDraft, resetDraft, download, exportPng, readImport, fetchJson, highlightJson,
+} from './shared.mjs';
+import { tokens, contracts } from '../rendering-engine/contract.generated.mjs';
+import { parsePresentation } from '../rendering-engine/index.mjs';
+import { markup } from './markup.mjs';
+import { formatJson, setThemeToken } from './source.mjs';
+
+const tokenNames = ['canvas', 'surface', 'border', 'text', 'muted', 'success', 'warning', 'danger', 'info'];
+const inspectorPrompt = 'Select a component or click the preview.';
+
+export function mountStudio(root, { assetBase = '../' } = {}) {
+  root.innerHTML = markup;
+  const byId = id => root.querySelector('#' + id);
+  const editor = byId('json');
+  const editorWrap = editor.parentElement;
+  const highlight = byId('highlight');
+  const validationAlert = byId('error');
+  const status = byId('status');
+  const notice = byId('notice');
+  const canvas = byId('canvas');
+  const catalog = byId('examples');
+  const slide = byId('slide');
+  const fileInput = byId('import');
+  const restore = byId('restore');
+  const inspector = byId('inspectNode');
+  const inspectDetails = byId('inspectDetails');
+  const debug = byId('debug');
+  const reference = byId('reference');
+  const tokenInputs = new Map();
+
+  let manifest = [];
+  let activeExample;
+  let last;
+  let previewedRaw;
+  let parsedSource;
+  let savedDraft = loadDraft();
+  let needsSave = false;
+  let renderTimer;
+  let sourceRevision = 0;
+  let disposed = false;
+  let inspectable = new Map();
+  let selectedNode;
+
+  restore.disabled = savedDraft === null;
+
+  function options() {
+    return {
+      width: Number(byId('width').value),
+      theme: byId('theme').value === 'document' ? undefined : byId('theme').value,
+      slideIndex: Number(slide.value),
+      aspect: byId('aspect').value,
+    };
+  }
+
+  function showValidation(message = '') {
+    if (message) {
+      editor.setAttribute('aria-invalid', 'true');
+      editor.setAttribute('aria-describedby', 'error');
+    } else {
+      editor.removeAttribute('aria-invalid');
+      editor.removeAttribute('aria-describedby');
+    }
+    validationAlert.textContent = message;
+    validationAlert.hidden = !message;
+    const nextStatus = message ? (last ? 'Invalid · last valid preview' : 'Invalid') : 'Valid';
+    if (status.textContent !== nextStatus) status.textContent = nextStatus;
+    status.dataset.state = message ? 'invalid' : 'valid';
+  }
+
+  function syncScroll() {
+    highlight.scrollTop = editor.scrollTop;
+    highlight.scrollLeft = editor.scrollLeft;
+  }
+
+  function syncHighlight() {
+    const pieces = editor.value.length <= 65_536 ? highlightJson(editor.value + '\n') : [];
+    const useHighlight = pieces.length > 0 && pieces.length <= 4000;
+    editorWrap.classList.toggle('is-plaintext', !useHighlight);
+    if (!useHighlight) {
+      highlight.replaceChildren();
+    } else {
+      const fragment = document.createDocumentFragment();
+      for (const [kind, value] of pieces) {
+        if (kind === 'plain') {
+          fragment.append(value);
+        } else {
+          const span = document.createElement('span');
+          span.className = kind;
+          span.textContent = value;
+          fragment.append(span);
+        }
+      }
+      highlight.replaceChildren(fragment);
+    }
+    syncScroll();
+  }
+
+  function updateReference() {
+    const slideNumber = (last?.slideIndex ?? 0) + 1;
+    const show = Boolean(last && activeExample && byId('compare').checked
+      && slideNumber <= (activeExample.slides ?? 1));
+    byId('referenceCol').hidden = !show;
+    byId('previewGrid').classList.toggle('compare', show);
+    if (!show) return;
+
+    const key = activeExample.reference.replace('--s1--', '--s' + slideNumber + '--');
+    const url = assetBase === 'embedded:'
+      ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(globalThis.__studioAssets[key])
+      : assetBase + key;
+    if (reference.getAttribute('src') !== url) reference.setAttribute('src', url);
+  }
+
+  function showBounds(node) {
+    selectedNode?.removeAttribute('data-inspected');
+    selectedNode = node;
+    inspector.value = node?.dataset.node ?? '';
+    const result = byId('inspection');
+    if (!node) {
+      result.textContent = inspectorPrompt;
+      return;
+    }
+    node.setAttribute('data-inspected', '');
+    const { x, y, width, height } = node.getBBox();
+    result.textContent = JSON.stringify({
+      id: node.dataset.node,
+      type: node.dataset.type,
+      localBounds: { x, y, width, height },
+    }, null, 2);
+  }
+
+  function refreshInspector() {
+    const previouslySelected = selectedNode?.dataset.node;
+    inspectable = new Map();
+    if (debug.checked) {
+      for (const node of canvas.querySelectorAll('[data-node]')) {
+        inspectable.set(node.dataset.node, node);
+      }
+    }
+    inspector.replaceChildren(new Option('Select a component', ''), ...Array.from(
+      inspectable, ([id, node]) => new Option(node.dataset.type + ' · ' + id, id),
+    ));
+    inspector.disabled = inspectable.size === 0;
+    showBounds(inspectable.get(previouslySelected));
+  }
+
+  function parseSource(raw) {
+    if (parsedSource?.raw !== raw) {
+      try {
+        parsedSource = { raw, doc: parsePresentation(raw) };
+      } catch (error) {
+        parsedSource = { raw, error };
+      }
+    }
+    if (parsedSource.error) throw parsedSource.error;
+    return parsedSource.doc;
+  }
+
+  function render() {
+    clearTimeout(renderTimer);
+    if (disposed) return;
+    const raw = editor.value;
+    let next;
+    try {
+      const doc = parseSource(raw);
+      if (needsSave) {
+        saveDraft(raw);
+        savedDraft = raw;
+        restore.disabled = false;
+        needsSave = false;
+      }
+      next = renderDraft(doc, options());
+    } catch (error) {
+      showValidation(error.message);
+      return;
+    }
+
+    const refreshSlideOptions = previewedRaw !== raw;
+    const svgChanged = next.output.svg !== last?.output.svg;
+    last = next;
+    previewedRaw = raw;
+    if (svgChanged) {
+      // This is the sole insertion boundary for the engine's validated SVG.
+      canvas.innerHTML = next.output.svg;
+      canvas.style.width = next.output.width + 'px';
+      byId('svgSource').textContent = next.output.svg;
+      byId('dimensions').textContent = next.output.width + ' × ' + next.output.height + ' · SVG';
+      if (debug.checked) refreshInspector();
+    }
+    byId('transcript').textContent = next.transcript;
+    if (refreshSlideOptions) {
+      slide.replaceChildren(...next.doc.slides.map((entry, index) => (
+        new Option(entry.title || 'Slide ' + (index + 1), String(index))
+      )));
+    }
+    slide.value = String(next.slideIndex);
+    slide.disabled = next.doc.slides.length < 2;
+    for (const id of ['exportSvg', 'exportPng', 'copySvg']) byId(id).disabled = false;
+    const theme = options().theme ?? next.doc.theme;
+    for (const [key, input] of tokenInputs) {
+      input.value = next.doc.tokens[key] ?? tokens[theme][key];
+      input.disabled = false;
+    }
+    showValidation();
+    updateReference();
+  }
+
+  function setRaw(raw, { persist = true, firstSlide = false } = {}) {
+    sourceRevision++;
+    notice.textContent = '';
+    needsSave = persist;
+    if (firstSlide) slide.value = '0';
+    editor.value = raw;
+    syncHighlight();
+    render();
+  }
+
+  async function selectExample({ clearDraft = false } = {}) {
+    const selected = manifest.find(entry => entry.id === catalog.value);
+    if (!selected) return;
+    const revision = ++sourceRevision;
+    try {
+      const data = await fetchJson(assetBase + selected.source);
+      if (disposed || revision !== sourceRevision) return;
+      if (clearDraft) {
+        resetDraft();
+        savedDraft = null;
+        restore.disabled = true;
+      }
+      activeExample = selected;
+      setRaw(JSON.stringify(data, null, 2), { persist: false, firstSlide: true });
+    } catch (error) {
+      if (!disposed && revision === sourceRevision) {
+        notice.textContent = error.message;
+        if (!last && !editor.value) status.textContent = 'Waiting for JSON';
+      }
+    }
+  }
+
+  function onTokenChanged(key, value) {
+    try {
+      setRaw(setThemeToken(editor.value, key, value));
+    } catch (error) {
+      showValidation(error.message);
+    }
+  }
+
+  for (const key of tokenNames) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.disabled = true;
+    input.setAttribute('aria-label', key + ' color');
+    input.addEventListener('change', () => onTokenChanged(key, input.value));
+    label.append(key, input);
+    byId('tokenControls').append(label);
+    tokenInputs.set(key, input);
+  }
+
+  function onEdit() {
+    sourceRevision++;
+    notice.textContent = '';
+    needsSave = true;
+    syncHighlight();
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(render, 160);
+  }
+
+  editor.addEventListener('input', onEdit);
+  editor.addEventListener('scroll', syncScroll);
+  catalog.addEventListener('change', () => { void selectExample(); });
+  for (const id of ['width', 'theme', 'slide', 'aspect']) byId(id).addEventListener('change', render);
+  byId('compare').addEventListener('change', updateReference);
+  debug.addEventListener('change', () => {
+    canvas.classList.toggle('inspect', debug.checked);
+    inspectDetails.hidden = !debug.checked;
+    inspectDetails.open = debug.checked;
+    refreshInspector();
+  });
+  inspector.addEventListener('change', () => showBounds(inspectable.get(inspector.value)));
+  canvas.addEventListener('click', event => {
+    if (!debug.checked || !(event.target instanceof Element)) return;
+    const node = event.target.closest('[data-node]');
+    if (node) {
+      showBounds(node);
+      inspectDetails.open = true;
+    }
+  });
+
+  byId('importButton').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = '';
+    if (!file) return;
+    const revision = ++sourceRevision;
+    notice.textContent = '';
+    try {
+      const raw = await readImport(file);
+      if (!disposed && revision === sourceRevision) setRaw(raw, { firstSlide: true });
+    } catch (error) {
+      if (!disposed && revision === sourceRevision) notice.textContent = error.message;
+    }
+  });
+  byId('format').addEventListener('click', () => {
+    try {
+      setRaw(formatJson(editor.value));
+    } catch (error) {
+      showValidation(error.message);
+    }
+  });
+
+  const runAction = action => async () => {
+    notice.textContent = '';
+    try {
+      await action();
+    } catch (error) {
+      if (!disposed) notice.textContent = error.message;
+    }
+  };
+  byId('exportJson').addEventListener('click', runAction(() => (
+    download(editor.value, 'presentation.json', 'application/json')
+  )));
+  byId('exportSvg').addEventListener('click', runAction(() => (
+    download(last.output.svg, 'presentation.svg', 'image/svg+xml')
+  )));
+  const pngButton = byId('exportPng');
+  pngButton.addEventListener('click', runAction(async () => {
+    if (pngButton.getAttribute('aria-busy') === 'true') return;
+    const { svg, width, height } = last.output;
+    pngButton.setAttribute('aria-busy', 'true');
+    try {
+      await exportPng(svg, width, height);
+    } finally {
+      pngButton.removeAttribute('aria-busy');
+    }
+  }));
+  byId('copySvg').addEventListener('click', runAction(async () => {
+    try {
+      await navigator.clipboard.writeText(last.output.svg);
+      if (!disposed) notice.textContent = 'SVG copied';
+    } catch {
+      throw new Error('Clipboard unavailable. Use Export SVG to save a copy.');
+    }
+  }));
+
+  const themeToggle = byId('themeToggle');
+  themeToggle.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    themeToggle.textContent = dark ? 'Light mode' : 'Dark mode';
+  });
+  byId('reset').addEventListener('click', () => { void selectExample({ clearDraft: true }); });
+  restore.addEventListener('click', () => {
+    if (savedDraft !== null) setRaw(savedDraft, { persist: false, firstSlide: true });
+  });
+
+  async function initialize() {
+    try {
+      manifest = await fetchJson(assetBase + 'templates/registry.json');
+      if (disposed) return;
+      const examples = document.createElement('optgroup');
+      examples.label = 'Presentations';
+      for (const example of manifest) examples.append(new Option(example.title, example.id));
+      const components = document.createElement('optgroup');
+      components.label = 'Component catalog';
+      for (const key of Object.keys(contracts)) {
+        const example = {
+          id: 'component-' + key,
+          source: 'examples/json/component-' + key + '.json',
+          reference: 'examples/svg/component-' + key + '--s1--840--light.svg',
+        };
+        manifest.push(example);
+        components.append(new Option(key, example.id));
+      }
+      catalog.append(examples, components);
+      catalog.disabled = false;
+      byId('reset').disabled = false;
+      if (sourceRevision === 0) await selectExample();
+    } catch (error) {
+      if (!disposed) {
+        notice.textContent = error.message;
+        if (!last) status.textContent = 'Waiting for JSON';
+      }
+    }
+  }
+  void initialize();
+
+  return () => {
+    disposed = true;
+    clearTimeout(renderTimer);
+    root.replaceChildren();
+  };
+}
+
+const studio = document.getElementById('studio');
+if (studio) mountStudio(studio, { assetBase: globalThis.__studioAssets ? 'embedded:' : '../' });

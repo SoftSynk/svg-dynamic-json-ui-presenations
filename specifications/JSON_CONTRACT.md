@@ -22,7 +22,9 @@
 | node `children` | required array for container types, forbidden for leaves; 0–50 |
 | node `bind` | optional mapping from existing allowed prop keys to nonempty RFC 6901 JSON pointers into `data`; required props still need fallback values in raw input |
 
-Defaults are applied first, raw props second, binding values last. No inherited child properties (except document theme and inherited SVG font). Binding values are copied, revalidated against component schema, and semantic checks run on resolved values. Missing pointer, reserved key, wrong type or invalid value fails; never silently uses fallback if binding is declared but missing. Escape `~` as `~0`, `/` as `~1`, arrays use index strings. No expressions, arithmetic, interpolation or dynamic code. Source JSON remains unchanged; normalized output strips bindings/data. Re-normalize original document when data changes.
+Defaults are applied first, raw props second, binding values last. No inherited child properties (except document theme and inherited SVG font). Binding values are copied, revalidated against component schema, and semantic checks run on resolved values. Missing pointer, reserved key, wrong type or invalid value fails; never silently uses fallback if binding is declared but missing. Escape `~` as `~0` and `/` as `~1`. Arrays support zero-based RFC 6901 indices. Source JSON remains unchanged and normalized output strips bindings and data. Re-normalize the original document when data changes.
+
+The JavaScript object API accepts ordinary data objects containing JSON values and dense arrays. Accessor properties, sparse arrays, and symbol keys fail input validation. Budget checks apply to the resolved document before the engine copies values used in multiple bindings. Use the JSON text API for imported or otherwise untrusted serialized input.
 
 ## Semantic rules and bounds
 | Scope | Limit / check |

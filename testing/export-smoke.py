@@ -1,12 +1,59 @@
-"""Verify export bytes without navigation/download UI: intercept anchor clicks in a local test page."""
+"""Check the portable studio export bytes in memory under the bundled CSP."""
+
+import json
+import os
 from pathlib import Path
-import json,os
-from playwright.sync_api import sync_playwright
-root=Path(__file__).resolve().parents[1]
-with sync_playwright() as p:
- b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox']);page=b.new_page();page.set_default_timeout(3500);page.set_content((root/'playground/offline.html').read_text(),wait_until='domcontentloaded');page.wait_for_function("document.querySelector('#status')?.dataset.state==='valid'")
- page.evaluate('''() => {window.captured=[];HTMLAnchorElement.prototype.click=function(){const name=this.download;fetch(this.href).then(r=>r.arrayBuffer()).then(buf=>{const a=new Uint8Array(buf);window.captured.push({name,length:a.length,head:[...a.slice(0,8)]})}).catch(e=>window.captured.push({name,error:String(e)}));}}''')
- for button,ext in [('exportSvg','.svg'),('exportJson','.json'),('exportPng','.png')]:
-  page.locator('#'+button).click();page.wait_for_function(f"window.captured.some(x=>x.name.endsWith('{ext}'))",timeout=3500)
- results=page.evaluate('window.captured');assert len(results)==3 and all(r.get('length',0)>100 for r in results),results;assert next(r for r in results if r['name'].endswith('.png'))['head']==[137,80,78,71,13,10,26,10];print('Export encoding passed (intercepted blob bytes):',json.dumps(results),flush=True)
- page.locator('#import').set_input_files(str(root/'examples/json/bindings.json'));page.wait_for_function("document.querySelector('#canvas svg title').textContent==='Runtime data binding'");print('JSON import passed',flush=True);b.close()
+
+from playwright.sync_api import expect, sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(
+        executable_path=os.environ.get("CHROMIUM_PATH"),
+        headless=True,
+    )
+    page = browser.new_page()
+    page.set_content((ROOT / "playground/offline.html").read_text(), wait_until="domcontentloaded")
+    expect(page.locator("#status")).to_have_attribute("data-state", "valid")
+
+    page.evaluate(
+        """() => {
+          const blobs = new Map();
+          const create = URL.createObjectURL.bind(URL);
+          URL.createObjectURL = blob => {
+            const url = create(blob);
+            blobs.set(url, blob);
+            return url;
+          };
+          const records = document.createElement('div');
+          records.id = 'test-export-records';
+          records.hidden = true;
+          document.body.append(records);
+          HTMLAnchorElement.prototype.click = async function () {
+            const data = new Uint8Array(await blobs.get(this.href).arrayBuffer());
+            const record = document.createElement('i');
+            record.dataset.extension = this.download.split('.').at(-1);
+            record.textContent = JSON.stringify({
+              name: this.download, length: data.length, head: [...data.slice(0, 8)],
+            });
+            records.append(record);
+          };
+        }"""
+    )
+    records = page.locator("#test-export-records")
+    for button, extension in [("exportSvg", "svg"), ("exportJson", "json"), ("exportPng", "png")]:
+        page.locator("#" + button).click()
+        expect(records.locator(f'[data-extension="{extension}"]')).to_be_attached()
+
+    results = [json.loads(text) for text in records.locator("i").all_text_contents()]
+    assert len(results) == 3 and all(result["length"] > 100 for result in results), results
+    png = next(result for result in results if result["name"].endswith(".png"))
+    assert png["head"] == [137, 80, 78, 71, 13, 10, 26, 10]
+    print("Export encoding passed (captured blob bytes):", json.dumps(results), flush=True)
+
+    page.locator("#import").set_input_files(str(ROOT / "examples/json/bindings.json"))
+    expect(page.locator("#canvas svg title").first).to_have_text("Runtime data binding")
+    print("JSON import passed", flush=True)
+    browser.close()

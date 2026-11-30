@@ -25,5 +25,5 @@ See `architecture/ARCHITECTURE.md`, `layout-engine/LAYOUT.md`, `design-system/DE
 ## Non-goals
 Pixel-identical reproduction of a proprietary application; arbitrary SVG import, photographic media, editing nodes by drag and drop, interactive chart tooltips in exported SVG, real-time collaboration, auth, backend storage, slide pagination/print PDF, high-fidelity rich text typesetting, bidirectional text layout guarantees. These may be separate versioned enhancements after this stage.
 
-## Ready-to-implement baseline
-Core runtime, example library, standalone preview and React shell are included. This is a reference implementation plus a detailed autonomous development handover. Release certification requires the remaining gates in `quality-assurance/REVIEW.md`; do not imply the unexecuted React build or cross-browser tests passed.
+## Release evidence
+The project includes the reusable runtime, React studio, portable reference and their acceptance checks. See `quality-assurance/REVIEW.md` for the released build's checks and limitations, and `checklists/RELEASE.md` for verification status.

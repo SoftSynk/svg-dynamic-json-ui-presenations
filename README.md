@@ -1,28 +1,41 @@
-# Visual Studio — JSON-driven SVG presentation system
+# Visual Studio
 
-A self-contained frontend engineering handover and reference implementation. It converts versioned JSON into portable SVG, with responsive composition and deterministic styling. No backend, LLM, prompt generation or API credentials.
+Visual Studio turns versioned JSON into responsive, native SVG presentations in the browser. The React and Tailwind studio includes a live editor, a catalog of 36 examples, slide and viewport controls, theme overrides, SVG reference comparison, a layout inspector and a text transcript. The renderer is a dependency-free JavaScript module. Editing and exporting run locally.
 
-## Start here
+## Run the React studio
 
-1. **Open `playground/offline.html` in a modern browser.** This is a single-file, dependency-free playground with embedded example JSON and reference SVGs. Clipboard/draft persistence depend on browser policy for file origins; use localhost for full browser capabilities.
-2. Alternatively, from this directory run `npm run preview` (Node 22+, no install), then visit `http://127.0.0.1:4173`. This serves static files on loopback only, not an application backend.
-3. To use React + JavaScript + Tailwind: `cd frontend`, `npm install`, `npm run dev`. The React shell uses the identical rendering engine. Run `npm run build` before deployment. See verification limits below.
-4. Run `npm run check` in the root to audit contracts and execute deterministic fixture, security, normalization and runtime tests. `npm run fixtures` regenerates SVG outputs; review diffs before accepting new baselines. `python scripts/build-offline.py` rebuilds the standalone playground.
+Use Node 22.12 or newer.
 
-## Handover order for Codex
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
-Read [AGENTS.md](AGENTS.md) → [MASTER_SPECIFICATION.md](MASTER_SPECIFICATION.md) → [development/IMPLEMENTATION.md](development/IMPLEMENTATION.md). Use [quality-assurance/REVIEW.md](quality-assurance/REVIEW.md) for verified checks and remaining release gates. The reference core is already implemented; extend rather than replace it.
+Open the address printed by Vite. Use the example picker to load a presentation or component, or choose **Import JSON** to load a local file. The preview keeps its last successful render while you fix input or view errors. **Export SVG** and **Export PNG** use that visible render. **Export JSON** saves the current editor text, including unfinished edits. **Restore draft** restores the most recent validated local draft.
 
-| Area | Source of truth |
-|---|---|
-| Component vocabulary, defaults and props | `components/registry.json` |
-| Versioned document contract | `schemas/presentation.schema.json` |
-| Palette, sizes, spacing | `design-system/tokens.json` |
-| Runtime renderer and validation | `rendering-engine/` |
-| Examples and visual targets | `templates/registry.json`, `examples/fixture-index.json` |
-| Playground | `playground/` and `frontend/` |
-| Tests | `testing/` |
+Build with `npm run build` in `frontend/`. Serve `frontend/dist/` on a static host. The build supports a subdirectory. See the [deployment guide](deployment/README.md) for headers and the local subpath acceptance test.
 
-**Design scope:** this is an independent approximation of the neutral, compact, card-based visual language discussed in chat. It is not a reproduction of any proprietary UI renderer. All presentation content is native SVG (no foreignObject); the editor is HTML. The data-driven renderer uses 24 component types and 40 original outline glyphs; no per-presentation templates or AI are required at runtime. Layout uses flow content rather than fixed slides: aspect ratios specify a minimum height, with overflow expanding the canvas.
+## Open the portable studio
 
-**Verification:** core/contract checks and independent schema/XML parsing passed; desktop Chromium preview was observed. The npm registry was unreachable, so the React/Tailwind dependency installation and production build were not executed here. Offline Chromium smoke and intercepted export-byte tests passed; actual download UI is a manual gate. Detailed status is in REVIEW.md. Cross-browser, screen-reader, production performance and release build remain explicit Codex gates.
+Open [playground/offline.html](playground/offline.html) directly in a browser. The file embeds the engine, examples and reference images. Run `npm run preview` from the project root to test the same portable interface on loopback when the browser restricts clipboard or storage on file URLs.
+
+## Reuse the renderer
+
+```js
+import { renderJSON } from './rendering-engine/index.mjs';
+
+const { svg, width, height } = renderJSON(source, { width: 840, theme: 'light', slideIndex: 0 });
+```
+
+The [JSON contract](specifications/JSON_CONTRACT.md) describes v1.0 input and bindings. The [catalog](components/CATALOG.md) covers 24 components and 40 glyphs. Layout uses natural content height with optional minimum canvas ratios. Width is a layout input, so changing it reflows the presentation.
+
+| Area | Owning source |
+| --- | --- |
+| Component contracts and defaults | [Registry](components/registry.json) |
+| Versioned document schema | [Draft-07 schema](schemas/presentation.schema.json) |
+| Semantic palette and sizing | [Design tokens](design-system/tokens.json) |
+| Rendering boundaries and extension points | [Architecture](architecture/ARCHITECTURE.md) |
+| Verification and coverage limits | [Release review](quality-assurance/REVIEW.md) |
+
+Run `npm run check` at the project root for the contract and deterministic fixtures. Use the [testing guide](testing/README.md) to reproduce schema, browser, accessibility and performance checks. See [release notes](RELEASE_NOTES.md) for changes in 1.0.0.

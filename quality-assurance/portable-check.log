@@ -1,0 +1,13 @@
+test_draft_is_saved_when_only_the_preview_override_fails (__main__.PortableFlows.test_draft_is_saved_when_only_the_preview_override_fails) ... ok
+test_file_origin_downloads_create_portable_artifacts (__main__.PortableFlows.test_file_origin_downloads_create_portable_artifacts) ... ok
+test_initial_example_does_not_overwrite_previous_draft (__main__.PortableFlows.test_initial_example_does_not_overwrite_previous_draft) ... ok
+test_inspector_supports_native_keyboard_selection (__main__.PortableFlows.test_inspector_supports_native_keyboard_selection) ... ok
+test_local_preview_serves_assets_and_keeps_private_project_files_out (__main__.PortableFlows.test_local_preview_serves_assets_and_keeps_private_project_files_out) ... ok
+test_obsolete_import_failure_cannot_invalidate_a_newer_edit (__main__.PortableFlows.test_obsolete_import_failure_cannot_invalidate_a_newer_edit) ... ok
+test_offline_content_security_policy_blocks_untrusted_inline_script (__main__.PortableFlows.test_offline_content_security_policy_blocks_untrusted_inline_script) ... ok
+test_source_actions_preserve_unrelated_number_literals_and_escapes (__main__.PortableFlows.test_source_actions_preserve_unrelated_number_literals_and_escapes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 4.141s
+
+OK
