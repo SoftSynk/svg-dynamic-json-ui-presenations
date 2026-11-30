@@ -9,5 +9,9 @@ export default defineConfig({
   server: {
     fs: { allow: [fileURLToPath(new URL('../', import.meta.url))] },
   },
-  build: { target: 'es2022', assetsInlineLimit: 0 },
+  build: {
+    target: 'es2022',
+    assetsInlineLimit: 0,
+    license: { fileName: 'third-party-licenses.txt' },
+  },
 });

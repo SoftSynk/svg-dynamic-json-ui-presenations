@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { access, readdir, readFile } from 'node:fs/promises';
-import { contracts, iconNames, schema } from '../rendering-engine/contract.generated.mjs';
+import { contracts, iconNames, schema, tokens } from '../rendering-engine/contract.generated.mjs';
 import { renderers } from '../rendering-engine/components.mjs';
 import { glyphs } from '../rendering-engine/icons.mjs';
 import { validateValue } from '../rendering-engine/validate.mjs';
+import { createCatalog, referenceAssets } from '../studio/catalog.mjs';
 
 const root = new URL('../', import.meta.url);
 const readJson = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'));
@@ -27,26 +28,38 @@ function checkKeywords(definition) {
 checkKeywords(schema);
 assert.deepEqual(Object.keys(contracts).sort(), Object.keys(renderers).sort(), 'Renderer registry drift');
 assert.deepEqual([...iconNames].sort(), Object.keys(glyphs).sort(), 'Icon registry drift');
+const overrideNames = Object.keys(schema.properties.tokens.properties).sort();
+for (const theme of ['light', 'dark']) {
+  assert.deepEqual(Object.keys(tokens[theme]).filter(name => name !== 'chart').sort(), overrideNames,
+    'Document theme override drift: ' + theme);
+}
 for (const contract of Object.values(contracts)) {
   validateValue({ ...contract.defaults, ...contract.exampleProps }, contract.propsSchema);
 }
 
 const templates = await readJson('templates/registry.json');
+const catalog = createCatalog(templates);
 const fixtures = await readJson('examples/fixture-index.json');
 const fixturePaths = new Set(fixtures.map(item => item.svg));
 assert.equal(fixturePaths.size, fixtures.length, 'Duplicate fixture output');
-const catalogIds = [...templates.map(entry => entry.id), ...Object.keys(contracts).map(type => 'component-' + type)];
+const catalogIds = catalog.entries.map(entry => entry.id);
 assert.equal(new Set(catalogIds).size, catalogIds.length, 'Duplicate catalog ID');
 const documents = (await readdir(new URL('examples/json/', root))).filter(file => file.endsWith('.json'));
 assert.deepEqual(documents.sort(), catalogIds.map(id => id + '.json').sort(), 'Example catalog drift');
 
-for (const entry of templates) {
+for (const entry of catalog.entries) {
   const doc = await readJson(entry.source);
   assert.equal(entry.slides, doc.slides.length, 'Slide count drift: ' + entry.id);
   for (let slide = 1; slide <= entry.slides; slide++) {
-    const reference = entry.reference.replace('--s1--', `--s${slide}--`);
-    assert(fixtures.some(item => item.source === entry.source && item.slide === slide && item.svg === reference),
+    const { svg, screenshot } = referenceAssets(entry, slide - 1);
+    assert(fixtures.some(item => item.source === entry.source && item.slide === slide && item.svg === svg),
       'Missing reference for ' + entry.id + ' slide ' + slide);
+    if (screenshot) {
+      const image = await readFile(new URL(screenshot, root));
+      const { width, height } = doc.slides[slide - 1].root.props;
+      assert.equal(image.subarray(1, 4).toString('ascii'), 'PNG');
+      assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [width, height]);
+    }
   }
 }
 for (const path of new Set(fixtures.flatMap(item => [item.source, item.svg]))) await access(new URL(path, root));

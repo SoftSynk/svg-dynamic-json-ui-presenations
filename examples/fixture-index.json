@@ -24,10 +24,162 @@
     "slide": 1
   },
   {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s1--840--light.svg",
+    "width": 840,
+    "height": 579,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s2--840--light.svg",
+    "width": 840,
+    "height": 701,
+    "theme": "light",
+    "slide": 2
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s3--840--light.svg",
+    "width": 840,
+    "height": 301,
+    "theme": "light",
+    "slide": 3
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s4--840--light.svg",
+    "width": 840,
+    "height": 469,
+    "theme": "light",
+    "slide": 4
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s5--840--light.svg",
+    "width": 840,
+    "height": 585,
+    "theme": "light",
+    "slide": 5
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s6--840--light.svg",
+    "width": 840,
+    "height": 579,
+    "theme": "light",
+    "slide": 6
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s7--840--light.svg",
+    "width": 840,
+    "height": 870,
+    "theme": "light",
+    "slide": 7
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s8--840--light.svg",
+    "width": 840,
+    "height": 543,
+    "theme": "light",
+    "slide": 8
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s9--840--light.svg",
+    "width": 840,
+    "height": 350,
+    "theme": "light",
+    "slide": 9
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s10--840--light.svg",
+    "width": 840,
+    "height": 726,
+    "theme": "light",
+    "slide": 10
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s11--840--light.svg",
+    "width": 840,
+    "height": 505,
+    "theme": "light",
+    "slide": 11
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s12--840--light.svg",
+    "width": 840,
+    "height": 543,
+    "theme": "light",
+    "slide": 12
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s13--840--light.svg",
+    "width": 840,
+    "height": 288,
+    "theme": "light",
+    "slide": 13
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s14--840--light.svg",
+    "width": 840,
+    "height": 481,
+    "theme": "light",
+    "slide": 14
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s15--840--light.svg",
+    "width": 840,
+    "height": 400,
+    "theme": "light",
+    "slide": 15
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s16--840--light.svg",
+    "width": 840,
+    "height": 534,
+    "theme": "light",
+    "slide": 16
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s17--840--light.svg",
+    "width": 840,
+    "height": 403,
+    "theme": "light",
+    "slide": 17
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s18--840--light.svg",
+    "width": 840,
+    "height": 588,
+    "theme": "light",
+    "slide": 18
+  },
+  {
+    "source": "examples/json/architecture-patterns-reference.json",
+    "svg": "examples/svg/architecture-patterns-reference--s19--840--light.svg",
+    "width": 840,
+    "height": 508,
+    "theme": "light",
+    "slide": 19
+  },
+  {
     "source": "examples/json/architecture.json",
     "svg": "examples/svg/architecture--s1--840--light.svg",
     "width": 840,
-    "height": 950,
+    "height": 812,
     "theme": "light",
     "slide": 1
   },
@@ -35,7 +187,7 @@
     "source": "examples/json/architecture.json",
     "svg": "examples/svg/architecture--s1--360--light.svg",
     "width": 360,
-    "height": 1375,
+    "height": 1003,
     "theme": "light",
     "slide": 1
   },
@@ -43,9 +195,41 @@
     "source": "examples/json/architecture.json",
     "svg": "examples/svg/architecture--s1--840--dark.svg",
     "width": 840,
-    "height": 950,
+    "height": 812,
     "theme": "dark",
     "slide": 1
+  },
+  {
+    "source": "examples/json/backend-architecture-reference.json",
+    "svg": "examples/svg/backend-architecture-reference--s1--840--light.svg",
+    "width": 840,
+    "height": 675,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/backend-architecture-reference.json",
+    "svg": "examples/svg/backend-architecture-reference--s2--840--light.svg",
+    "width": 840,
+    "height": 463,
+    "theme": "light",
+    "slide": 2
+  },
+  {
+    "source": "examples/json/backend-architecture-reference.json",
+    "svg": "examples/svg/backend-architecture-reference--s3--840--light.svg",
+    "width": 840,
+    "height": 420,
+    "theme": "light",
+    "slide": 3
+  },
+  {
+    "source": "examples/json/backend-architecture-reference.json",
+    "svg": "examples/svg/backend-architecture-reference--s4--840--light.svg",
+    "width": 840,
+    "height": 238,
+    "theme": "light",
+    "slide": 4
   },
   {
     "source": "examples/json/bindings.json",
@@ -220,6 +404,22 @@
     "svg": "examples/svg/component-connector--s1--360--light.svg",
     "width": 360,
     "height": 108,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-diagram.json",
+    "svg": "examples/svg/component-diagram--s1--840--light.svg",
+    "width": 840,
+    "height": 373,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-diagram.json",
+    "svg": "examples/svg/component-diagram--s1--360--light.svg",
+    "width": 360,
+    "height": 199,
     "theme": "light",
     "slide": 1
   },
@@ -483,7 +683,7 @@
     "source": "examples/json/composition.json",
     "svg": "examples/svg/composition--s1--840--light.svg",
     "width": 840,
-    "height": 596,
+    "height": 476,
     "theme": "light",
     "slide": 1
   },
@@ -491,7 +691,7 @@
     "source": "examples/json/composition.json",
     "svg": "examples/svg/composition--s1--360--light.svg",
     "width": 360,
-    "height": 769,
+    "height": 797,
     "theme": "light",
     "slide": 1
   },
@@ -499,7 +699,7 @@
     "source": "examples/json/composition.json",
     "svg": "examples/svg/composition--s1--840--dark.svg",
     "width": 840,
-    "height": 596,
+    "height": 476,
     "theme": "dark",
     "slide": 1
   },
@@ -624,6 +824,158 @@
     "slide": 1
   },
   {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s1--840--light.svg",
+    "width": 840,
+    "height": 981,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s2--840--light.svg",
+    "width": 840,
+    "height": 1320,
+    "theme": "light",
+    "slide": 2
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s3--840--light.svg",
+    "width": 840,
+    "height": 856,
+    "theme": "light",
+    "slide": 3
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s4--840--light.svg",
+    "width": 840,
+    "height": 1290,
+    "theme": "light",
+    "slide": 4
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s5--840--light.svg",
+    "width": 840,
+    "height": 380,
+    "theme": "light",
+    "slide": 5
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s6--840--light.svg",
+    "width": 840,
+    "height": 466,
+    "theme": "light",
+    "slide": 6
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s7--840--light.svg",
+    "width": 840,
+    "height": 650,
+    "theme": "light",
+    "slide": 7
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s8--840--light.svg",
+    "width": 840,
+    "height": 894,
+    "theme": "light",
+    "slide": 8
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s9--840--light.svg",
+    "width": 840,
+    "height": 547,
+    "theme": "light",
+    "slide": 9
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s10--840--light.svg",
+    "width": 840,
+    "height": 428,
+    "theme": "light",
+    "slide": 10
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s11--840--light.svg",
+    "width": 840,
+    "height": 276,
+    "theme": "light",
+    "slide": 11
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s12--840--light.svg",
+    "width": 840,
+    "height": 967,
+    "theme": "light",
+    "slide": 12
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s13--840--light.svg",
+    "width": 840,
+    "height": 563,
+    "theme": "light",
+    "slide": 13
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s14--840--light.svg",
+    "width": 840,
+    "height": 483,
+    "theme": "light",
+    "slide": 14
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s15--840--light.svg",
+    "width": 840,
+    "height": 959,
+    "theme": "light",
+    "slide": 15
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s16--840--light.svg",
+    "width": 840,
+    "height": 1103,
+    "theme": "light",
+    "slide": 16
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s17--840--light.svg",
+    "width": 840,
+    "height": 893,
+    "theme": "light",
+    "slide": 17
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s18--840--light.svg",
+    "width": 840,
+    "height": 527,
+    "theme": "light",
+    "slide": 18
+  },
+  {
+    "source": "examples/json/engineering-reference.json",
+    "svg": "examples/svg/engineering-reference--s19--840--light.svg",
+    "width": 840,
+    "height": 472,
+    "theme": "light",
+    "slide": 19
+  },
+  {
     "source": "examples/json/executive.json",
     "svg": "examples/svg/executive--s1--840--light.svg",
     "width": 840,
@@ -718,5 +1070,53 @@
     "height": 628,
     "theme": "dark",
     "slide": 1
+  },
+  {
+    "source": "examples/json/visual-reference.json",
+    "svg": "examples/svg/visual-reference--s1--840--light.svg",
+    "width": 840,
+    "height": 1270,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/visual-reference.json",
+    "svg": "examples/svg/visual-reference--s2--840--light.svg",
+    "width": 840,
+    "height": 545,
+    "theme": "light",
+    "slide": 2
+  },
+  {
+    "source": "examples/json/visual-reference.json",
+    "svg": "examples/svg/visual-reference--s3--840--light.svg",
+    "width": 840,
+    "height": 737,
+    "theme": "light",
+    "slide": 3
+  },
+  {
+    "source": "examples/json/visual-reference.json",
+    "svg": "examples/svg/visual-reference--s4--840--light.svg",
+    "width": 840,
+    "height": 618,
+    "theme": "light",
+    "slide": 4
+  },
+  {
+    "source": "examples/json/visual-reference.json",
+    "svg": "examples/svg/visual-reference--s5--840--light.svg",
+    "width": 840,
+    "height": 541,
+    "theme": "light",
+    "slide": 5
+  },
+  {
+    "source": "examples/json/visual-reference.json",
+    "svg": "examples/svg/visual-reference--s6--840--light.svg",
+    "width": 840,
+    "height": 460,
+    "theme": "light",
+    "slide": 6
   }
 ]

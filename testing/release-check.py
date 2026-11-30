@@ -40,6 +40,14 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Expected regular release source'):
             release.source_files(self.root)
 
+    def test_package_keeps_plugin_and_excludes_local_session_artifacts(self):
+        names = ['.claude/settings.local.json', '.claude/presentations/demo/preview.html',
+                 'claude-code/plugin/.claude-plugin/plugin.json', '.claude/skills/demo/SKILL.md']
+        for name in names:
+            self.write(name, '{}')
+        self.write(release.MANIFEST, json.dumps(dict.fromkeys(names, 'unused')))
+        self.assertEqual(set(release.source_files(self.root)), set(names[-2:]))
+
     def test_release_rebuild_detects_stale_or_unrelated_assets(self):
         # Use a real, dependency-free npm build to exercise the same packaging entry point.
         self.write('frontend/package.json', json.dumps({'scripts': {'build': 'node build.mjs'}}))

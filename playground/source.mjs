@@ -1,5 +1,9 @@
 // @ts-check
 import { limits } from '../rendering-engine/index.mjs';
+import { schema } from '../rendering-engine/contract.generated.mjs';
+
+/** @typedef {keyof typeof schema.properties.tokens.properties} ThemeTokenName */
+export const themeTokenNames = Object.freeze(/** @type {ThemeTokenName[]} */ (Object.keys(schema.properties.tokens.properties)));
 
 const jsonToken = /"(?:\\[\s\S]|[^"\\])*"|[{}\[\],:]|[^{}\[\],:\s"]+/g;
 const sizeError = 'JSON exceeds 256 KiB';
@@ -14,6 +18,30 @@ function checkSize(raw) {
     throw new Error(sizeError);
   }
   return raw;
+}
+
+/** @param {unknown} document @param {boolean} [compactDiagrams] */
+export function formatExample(document, compactDiagrams = false) {
+  if (!compactDiagrams) return JSON.stringify(document, null, 2);
+  // Keep template diagrams readable within the import and draft size budget.
+  const { slides, ...metadata } = /** @type {import('../rendering-engine/validate.mjs').RawPresentation} */ (document);
+  const fields = (/** @type {object} */ value, /** @type {number} */ spaces) => Object.entries(value)
+    .map(([name, entry]) => ' '.repeat(spaces) + JSON.stringify(name) + ': ' + JSON.stringify(entry));
+  const bodies = slides.map(({ root, ...slide }) => {
+    const { props, ...node } = root;
+    const { elements, checks, ...layout } = props;
+    const propsSource = fields(layout, 10);
+    for (const [name, entries] of Object.entries({ elements, checks })) {
+      if (!Array.isArray(entries)) continue;
+      propsSource.push(`          "${name}": [\n${entries.map(entry => '            ' + JSON.stringify(entry)).join(',\n')}\n          ]`);
+    }
+    return [
+      '    {', fields(slide, 6).join(',\n') + ',',
+      '      "root": {', fields(node, 8).join(',\n') + ',',
+      '        "props": {', propsSource.join(',\n'), '        }', '      }', '    }',
+    ].join('\n');
+  });
+  return checkSize(`{\n${fields(metadata, 2).join(',\n')},\n  "slides": [\n${bodies.join(',\n')}\n  ]\n}\n`);
 }
 
 /** @param {string} raw */

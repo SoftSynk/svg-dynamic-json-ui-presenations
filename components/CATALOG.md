@@ -129,7 +129,7 @@ Important note or warning. Restrained surface/semantic border; short important n
 **Reference:** [JSON](../examples/json/component-callout.json) · [840 SVG](../examples/svg/component-callout--s1--840--light.svg) · [360 SVG](../examples/svg/component-callout--s1--360--light.svg).
 
 ## `list`
-Ordered or unordered concise items. Ordered or bullet, wraps each item; no nested lists.
+Use strings for simple lists or objects with a title and optional description for outcomes with supporting evidence. The optional tone colors the marker. Include the status in the text when its meaning matters. Both formats support numbering and wrap at the available width.
 
 **Children:** no. **Props:** `items` (required), `ordered`.
 **Defaults:** `{"ordered": false}`.
@@ -169,3 +169,13 @@ SVG branching connection between aligned nodes. 2–4 branches at 12px gap; mobi
 **Children:** no. **Props:** `branches` (required).
 **Defaults:** `{}`.
 **Reference:** [JSON](../examples/json/component-connector.json) · [840 SVG](../examples/svg/component-connector--s1--840--light.svg) · [360 SVG](../examples/svg/component-connector--s1--360--light.svg).
+
+## `diagram`
+
+Use a diagram when artwork depends on exact coordinates. Its required `width`, `height` and `elements` define an authored viewport. As a child component it scales to its available width and clips at the viewport edges. With `fullBleed: true` at the slide root it supplies the visible slide. `background` and `description` are optional.
+
+- `rect`, `line`, `circle`, `path` and `text` are editable records. Paths allow SVG drawing commands and bounded numeric arguments. Colors accept six-digit hex and `none`. Set `darkFill` or `darkStroke` to override dark-mode paint. Use a `strokeOpacity` between 0 and 1 for translucent edges.
+- Text uses baseline coordinates. It supports weight, anchor, rotation, tracking and optional `textLength`. Choose `sans` for system type, `mono` for monospaced type or `inter` for the bundled Inter font. The studio embeds Inter when exporting slides that use it.
+- Full-bleed diagrams can declare named `checks` with accessible labels and hit bounds. Elements can use `when: { check, checked }` to react to one check or `all`. SVG and PNG exports capture the selected state as artwork. The text transcript reflects that state.
+
+[JSON example](../examples/json/component-diagram.json) · [840 px SVG](../examples/svg/component-diagram--s1--840--light.svg) · [360 px SVG](../examples/svg/component-diagram--s1--360--light.svg)

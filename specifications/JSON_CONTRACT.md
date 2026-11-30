@@ -36,10 +36,13 @@ The JavaScript object API accepts ordinary data objects containing JSON values a
 | charts | 1–6 uniquely keyed series, 1–100 points, exact value keys, finite ±1e12; pie one series, 1–6 nonnegative categories, positive sum |
 | graphs | ≤30 nodes, ≤60 edges, unique IDs/edge pairs, existing endpoints, acyclic; labeled/dense fallback |
 | trees | ≤80 items, unique IDs, parent references present or null, no cycles |
-| canvas | width integer 320–1440, max height 24,000; reject nested too narrow (all nodes <96, flow <160, chart <200) |
+| canvas | width integer 320–1440, max height 24,000. The original-size view uses the root diagram's authored width. |
+| diagrams | authored canvas up to 2048 × 4096, up to 240 elements, up to 12 checks. A full-bleed diagram occupies the slide root. |
 | themes | primary/muted and semantic text contrast ≥4.5:1 against canvas and surface |
 
 The schema validates shape; runtime supplements resource and cross-field checks. A schema-valid document can fail semantic/layout checks. Unknown fields are rejected rather than stripped, so mistakes remain visible. The reference renderer handles restricted Markdown as line headings, bullets, and plain text, no HTML/links/emphasis interpretation. Code is literal, no execution or syntax coloring in SVG.
+
+`renderJSON` and `renderPresentation` accept `width: 'original'`. For a full-bleed root diagram this selects its authored width. Other slides use the 840 px default. Use the diagram’s own text elements for visible titles. The slide’s title remains the SVG accessible name and the navigation label. The diagram’s optional `description` appears in the SVG and the text transcript.
 
 ## Versioning and migration
 v1.0 rejects unknown versions. Add optional props compatibly only if old output unaffected; use new major version for removals/changed semantics. Keep migrations pure and explicit, e.g. `migrateV1ToV2` before target validation, with fixtures preserving semantics. No silent coercion or implicit version guessing. `examples/invalid/` contains schema-invalid and semantic-invalid inputs; some pass Draft-07 intentionally and must fail runtime.

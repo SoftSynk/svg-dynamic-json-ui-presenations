@@ -1,0 +1,12 @@
+{
+  "name": "visual-studio-claude-code-integration",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "prepare:plugin": "node prepare-plugin.mjs",
+    "check:bundle": "node prepare-plugin.mjs --check",
+    "pretest": "node prepare-plugin.mjs",
+    "test": "node --test testing/*.test.mjs"
+  }
+}

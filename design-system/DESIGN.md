@@ -1,6 +1,6 @@
 # Design language and tokens
 
-The desired language is compact, editorial, neutral and readable. Reference is the visual discussion in the conversation: outlined cards, compact type, restrained semantic colors, simple connectors, parallel columns, light borders and muted captions. Do not add decorative gradients, giant headings, random colors, imagery or gratuitous shadows. The actual canonical values live in `tokens.json`.
+The design uses outlined cards, compact type, restrained semantic color, simple connectors, parallel columns and muted captions. [`tokens.json`](tokens.json) owns presentation colors, SVG typography, spacing and geometry. [`studio.css`](studio.css) owns the workspace palette, typography, spacing, control and panel styling. The workspace theme and the presentation theme can be set independently.
 
 | Token | Baseline |
 |---|---|
@@ -14,6 +14,14 @@ The desired language is compact, editorial, neutral and readable. Reference is t
 | Radius | card 12, container 16, small 6; 1px borders, no shadow |
 | Icons | original 24×24 outline paths, 1.75 stroke, 16/20/24/32 semantic sizes |
 | Breakpoints | column minimum 220; width 320–1440; table row labels reflow below 420 or 96px/column |
+
+## Studio interface
+
+Use the shared canvas, surface, border, text, muted and semantic color roles before adding a color. The `--ui-*` scale defines system and mono type, control heights, panel spacing and radii. Both shells share the button states, primary action treatment, label styles, workspace width and visible focus treatment. Each shell handles its own markup and responsive layout. As space narrows, the preview and source editor become switchable panes.
+
+Panel headings and the studio wordmark use the local display stack. Controls use the system sans-serif stack. The editor pairs a 13.5 px monospace face with a 1.625 line height, and canvas dimensions use compact tabular figures. The preview uses a dot grid and paper edge to separate artboard content from the controls. Interface typography uses local fonts and keeps the authored diagram font available for reference slides and SVG export.
+
+Update the shared stylesheet for patterns used in both shells. Keep artboard changes in the SVG renderer or example JSON. The editable artwork color keys come from the document schema and the contract check verifies that each supported theme supplies them.
 
 ## Anatomy
 Card = optional icon, concise title, optional muted description, child composition, border/padding. Metric = label, large value, optional change. Section = heading, optional description, children. Diagram node = centered card + orthogonal edge. Tables use restrained header fill and separators; mobile rows become labeled key-value panels. Charts use zero baseline for bars, concise axes, visible legends, values in accessible transcript. Six palette colors; pie max six categories. Callout tone changes outline/title, never large color fill. Status badges should be rare and meaningful.

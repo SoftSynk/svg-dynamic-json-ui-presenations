@@ -1,0 +1,3 @@
+/plugin/runtime/vendor/
+/plugin/.claude-plugin/types/
+/.prepare-*/

@@ -1026,7 +1026,7 @@
     }
   },
   "list": {
-    "purpose": "Ordered or unordered concise items",
+    "purpose": "Ordered or unordered items with optional supporting text and semantic markers",
     "children": false,
     "propsSchema": {
       "type": "object",
@@ -1034,8 +1034,15 @@
         "items": {
           "type": "array",
           "items": {
-            "type": "string",
-            "maxLength": 500
+            "type": ["string", "object"],
+            "maxLength": 500,
+            "properties": {
+              "title": { "type": "string", "pattern": "\\S", "maxLength": 120 },
+              "description": { "type": "string", "maxLength": 500 },
+              "tone": { "enum": ["neutral", "success", "warning", "danger", "info"] }
+            },
+            "required": ["title"],
+            "additionalProperties": false
           },
           "minItems": 1,
           "maxItems": 40
@@ -1328,6 +1335,85 @@
     "defaults": {},
     "exampleProps": {
       "branches": 2
+    }
+  },
+  "diagram": {
+    "purpose": "Precisely positioned native SVG diagrams, with an optional full-bleed layout and interactive checks",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "background": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "fullBleed": {
+          "type": "boolean"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/diagramElement"
+          },
+          "minItems": 1,
+          "maxItems": 240
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/diagramCheck"
+          },
+          "minItems": 0,
+          "maxItems": 12
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1500
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "elements"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {},
+    "exampleProps": {
+      "width": 480,
+      "height": 164,
+      "elements": [
+        {
+          "type": "rect",
+          "x": 1,
+          "y": 1,
+          "width": 478,
+          "height": 162,
+          "radius": 16,
+          "fill": "#f0f4fc",
+          "stroke": "#789be8",
+          "strokeWidth": 2
+        },
+        {
+          "type": "text",
+          "text": "Native SVG diagram",
+          "x": 240,
+          "y": 92,
+          "size": 28,
+          "weight": 600,
+          "anchor": "middle"
+        }
+      ]
     }
   }
 }

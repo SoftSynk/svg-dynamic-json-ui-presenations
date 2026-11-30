@@ -94,5 +94,37 @@
     "reference": "examples/svg/deck--s1--840--light.svg",
     "category": "deck",
     "slides": 3
+  },
+  {
+    "id": "engineering-reference",
+    "title": "Engineering harness & architecture",
+    "source": "examples/json/engineering-reference.json",
+    "reference": "examples/svg/engineering-reference--s1--840--light.svg",
+    "category": "reference",
+    "slides": 19
+  },
+  {
+    "id": "visual-reference",
+    "title": "Visual components & patterns",
+    "source": "examples/json/visual-reference.json",
+    "reference": "examples/svg/visual-reference--s1--840--light.svg",
+    "category": "reference",
+    "slides": 6
+  },
+  {
+    "id": "architecture-patterns-reference",
+    "title": "Architecture, audits & translation",
+    "source": "examples/json/architecture-patterns-reference.json",
+    "reference": "examples/svg/architecture-patterns-reference--s1--840--light.svg",
+    "category": "reference",
+    "slides": 19
+  },
+  {
+    "id": "backend-architecture-reference",
+    "title": "Backend architecture & event sourcing",
+    "source": "examples/json/backend-architecture-reference.json",
+    "reference": "examples/svg/backend-architecture-reference--s1--840--light.svg",
+    "category": "reference",
+    "slides": 4
   }
 ]

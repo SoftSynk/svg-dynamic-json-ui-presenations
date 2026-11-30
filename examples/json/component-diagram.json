@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "title": "Diagram",
+  "slides": [
+    {
+      "id": "diagram",
+      "root": {
+        "id": "diagram-example",
+        "type": "diagram",
+        "props": {
+          "width": 480,
+          "height": 164,
+          "elements": [
+            {
+              "type": "rect",
+              "x": 1,
+              "y": 1,
+              "width": 478,
+              "height": 162,
+              "radius": 16,
+              "fill": "#f0f4fc",
+              "stroke": "#789be8",
+              "strokeWidth": 2
+            },
+            {
+              "type": "text",
+              "text": "Native SVG diagram",
+              "x": 240,
+              "y": 92,
+              "size": 28,
+              "weight": 600,
+              "anchor": "middle"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

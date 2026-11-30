@@ -1,40 +1,14 @@
-import { parsePresentation, renderNormalized } from '../rendering-engine/index.mjs';
-import { transcript } from '../rendering-engine/transcript.mjs';
+import { parsePresentation } from '../rendering-engine/index.mjs';
 import { limits } from '../rendering-engine/validate.mjs';
+import { renderDraft } from '../studio/session.mjs';
 
 export const storageKey = 'visual-presentation-draft-v1';
-
-/**
- * @typedef {Object} PreviewOptions
- * @property {number} [width]
- * @property {'light'|'dark'} [theme]
- * @property {number} [slideIndex]
- * @property {'document'|'auto'|'16:9'|'4:3'|'1:1'} [aspect]
- */
-
-/**
- * Render a view of a previously validated document.
- * @param {ReturnType<typeof parsePresentation>} doc
- * @param {PreviewOptions} [opts]
- */
-export function renderDraft(doc, opts = {}) {
-  const requestedIndex = opts.slideIndex ?? 0;
-  const index = Number.isInteger(requestedIndex) ? requestedIndex : 0;
-  const slideIndex = Math.max(0, Math.min(index, doc.slides.length - 1));
-  let renderDoc = doc;
-  if (opts.aspect && opts.aspect !== 'document') {
-    const slides = doc.slides.slice();
-    slides[slideIndex] = { ...slides[slideIndex], aspect: opts.aspect };
-    renderDoc = { ...doc, slides };
-  }
-  const output = renderNormalized(renderDoc, { width: opts.width, theme: opts.theme, slideIndex });
-  return { doc, output, slideIndex, transcript: transcript(doc, slideIndex) };
-}
+export { renderDraft };
 
 /**
  * Validate an editor snapshot and render its selected view.
  * @param {string} raw
- * @param {PreviewOptions} [opts]
+ * @param {import('../studio/session.mjs').PreviewOptions} [opts]
  */
 export function evaluate(raw, opts = {}) {
   return renderDraft(parsePresentation(raw), opts);
@@ -50,10 +24,11 @@ export function loadDraft() {
 }
 
 /**
- * Report the current stored draft when another same-origin tab changes the slot.
+ * Observe same-origin drafts and flush a pending edit when the page is hidden.
  * @param {(draft: string | null) => void} onChange
+ * @param {() => void} flush
  */
-export function observeDraft(onChange) {
+export function observeDraft(onChange, flush) {
   /** @param {Storage | null} [area] */
   function reportCurrentDraft(area) {
     let draft;
@@ -70,9 +45,19 @@ export function observeDraft(onChange) {
     if (event.key === storageKey || event.key === null) reportCurrentDraft(event.storageArea);
   }
 
+  function onVisibilityChange() {
+    if (document.visibilityState === 'hidden') flush();
+  }
+
   window.addEventListener('storage', onStorage);
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', onVisibilityChange);
   reportCurrentDraft();
-  return () => window.removeEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener('pagehide', flush);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+  };
 }
 
 export function resetDraft() {
@@ -109,7 +94,7 @@ export function download(content, name, type) {
 
 /**
  * Rasterize trusted SVG at up to 2× while bounding canvas allocation.
- * @param {string} svg
+ * @param {string} svg Self-contained SVG, with any font dependencies already embedded.
  * @param {number} width
  * @param {number} height
  */
@@ -158,15 +143,27 @@ export async function readImport(file) {
 }
 
 /** @param {string} url */
-export async function fetchJson(url) {
-  if (url.startsWith('embedded:')) {
-    const value = globalThis.__studioAssets?.[url.slice(9)];
-    if (value === undefined) throw new Error('Missing embedded asset');
-    return structuredClone(value);
-  }
+function embeddedAsset(url) {
+  const value = globalThis.__studioAssets?.[url.slice(9)];
+  if (value === undefined) throw new Error('Missing embedded asset');
+  return value;
+}
+
+/** @param {string} url */
+async function fetchAsset(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Unable to load ${url}`);
-  return response.json();
+  return response;
+}
+
+/** @param {string} url */
+export async function fetchJson(url) {
+  return url.startsWith('embedded:') ? structuredClone(embeddedAsset(url)) : (await fetchAsset(url)).json();
+}
+
+/** @param {string} url */
+export async function fetchText(url) {
+  return url.startsWith('embedded:') ? embeddedAsset(url) : (await fetchAsset(url)).text();
 }
 
 /** @param {string} raw @param {number} start */

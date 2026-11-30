@@ -1,4 +1,5 @@
 import { schema, contracts, tokens } from './contract.generated.mjs';
+import { rankRelationships } from './graph.mjs';
 
 /** @typedef {'light' | 'dark'} Theme */
 /** @typedef {'auto' | '16:9' | '4:3' | '1:1'} Aspect */
@@ -46,6 +47,10 @@ const arrayIndex = /^(0|[1-9][0-9]*)$/u;
 const nodeDefinition = schema.definitions.node;
 const nodeSchemas = new Map(
   nodeDefinition.oneOf.map((item) => [item.properties.type.const, item]),
+);
+const diagramElementDefinition = schema.definitions.diagramElement;
+const diagramElementSchemas = new Map(
+  diagramElementDefinition.oneOf.map(item => [item.properties.type.const, item]),
 );
 export class InputError extends Error {
   /** @param {string} path @param {string} message */
@@ -159,6 +164,11 @@ export function validateValue(v, s, p = '$') {
     if (!nodeSchema) fail(`${p}/type`, 'unknown component type');
     return validateValue(v, nodeSchema, p);
   }
+  if (s === diagramElementDefinition && plain(v)) {
+    const elementSchema = diagramElementSchemas.get(v.type);
+    if (!elementSchema) fail(`${p}/type`, 'unknown diagram element');
+    return validateValue(v, elementSchema, p);
+  }
   if (s.oneOf || s.anyOf) {
     const choices = s.oneOf || s.anyOf;
     let successes = 0,
@@ -267,27 +277,77 @@ function unique(items, p) {
   }
   return set;
 }
-function acyclic(ids, edges, p) {
-  const indegree = new Map([...ids].map((id) => [id, 0]));
-  const adjacency = new Map([...ids].map((id) => [id, []]));
-  for (const [a, b] of edges) {
-    if (!ids.has(a) || !ids.has(b)) fail(p, 'missing relationship endpoint');
-    indegree.set(b, indegree.get(b) + 1);
-    adjacency.get(a).push(b);
-  }
-  const q = [...ids].filter((id) => indegree.get(id) === 0);
-  let visited = 0;
-  while (q.length) {
-    const id = q.shift();
-    visited++;
-    for (const x of adjacency.get(id)) {
-      indegree.set(x, indegree.get(x) - 1);
-      if (indegree.get(x) === 0) q.push(x);
+/** @param {Iterable<string>} ids @param {Iterable<{source: string, target: string}>} edges @param {string} path */
+function assertAcyclic(ids, edges, path) {
+  const { error } = rankRelationships(ids, edges);
+  if (error) fail(path, error);
+}
+
+const pathArity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+const pathWhitespace = /[ \t\r\n]*/y;
+const pathNumber = /[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/iy;
+
+function validatePath(d, p) {
+  let command = '', count = 0, cursor = 0;
+  const skipWhitespace = () => {
+    pathWhitespace.lastIndex = cursor;
+    pathWhitespace.exec(d);
+    cursor = pathWhitespace.lastIndex;
+  };
+  while (cursor < d.length) {
+    skipWhitespace();
+    if (cursor === d.length) break;
+    const arity = pathArity[command];
+    const operation = d[cursor].toUpperCase();
+    if (own(pathArity, operation)) {
+      if (arity && (!count || count % arity)) fail(p, 'incomplete SVG path command');
+      command = operation;
+      count = 0;
+      cursor++;
+    } else {
+      if (!arity) fail(p, 'invalid SVG path arguments');
+      if (d[cursor] === ',') {
+        if (!count) fail(p, 'invalid SVG path arguments');
+        cursor++;
+        skipWhitespace();
+      }
+      const parameter = count % arity;
+      if (command === 'A' && (parameter === 3 || parameter === 4)) {
+        if (d[cursor] !== '0' && d[cursor] !== '1') fail(p, 'invalid SVG arc flag');
+        cursor++;
+      } else {
+        pathNumber.lastIndex = cursor;
+        const match = pathNumber.exec(d);
+        if (!match) fail(p, 'invalid SVG path arguments');
+        const number = Number(match[0]);
+        if (!(Math.abs(number) <= 16384)) fail(p, 'path coordinate outside allowed range');
+        if (command === 'A' && parameter < 2 && number < 0) fail(p, 'invalid SVG arc radius');
+        cursor = pathNumber.lastIndex;
+      }
+      count++;
     }
   }
-  if (visited !== ids.size) fail(p, 'cycle detected');
+  const arity = pathArity[command];
+  if (arity && (!count || count % arity)) fail(p, 'incomplete SVG path command');
 }
+
 function semantic(type, v, p) {
+  if (type === 'diagram') {
+    const { width, height, fullBleed, elements, checks = [] } = v;
+    const ids = unique(checks.map(check => check.id), p);
+    if (ids.has('all')) fail(p, 'all is reserved for aggregate check state');
+    if (checks.length && !fullBleed) fail(p, 'checks require a full-bleed diagram');
+    for (const check of checks) {
+      if (!check.label.trim()) fail(p, 'check label must be visible to assistive technology');
+      if (check.x + check.width > width || check.y + check.height > height)
+        fail(p, 'check bounds must be inside the diagram');
+    }
+    for (const [index, { when, type: shapeType, d }] of elements.entries()) {
+      if (when && (!ids.size || (when.check !== 'all' && !ids.has(when.check))))
+        fail(p, 'diagram element references an unknown check');
+      if (shapeType === 'path') validatePath(d, `${p}/props/elements/${index}/d`);
+    }
+  }
   if (type === 'table' && v.rows.some((r) => r.length !== v.columns.length))
     fail(p, 'table cells must match column count');
   if (type === 'chart') {
@@ -323,20 +383,16 @@ function semantic(type, v, p) {
       v.edges.map((x) => x.source + '→' + x.target),
       p,
     );
-    acyclic(
-      ids,
-      v.edges.map((x) => [x.source, x.target]),
-      p,
-    );
+    assertAcyclic(ids, v.edges, p);
   }
   if (type === 'tree') {
     const ids = unique(
       v.items.map((x) => x.id),
       p,
     );
-    acyclic(
+    assertAcyclic(
       ids,
-      v.items.filter((x) => x.parent !== null).map((x) => [x.parent, x.id]),
+      v.items.filter((x) => x.parent !== null).map((x) => ({ source: x.parent, target: x.id })),
       p,
     );
   }
@@ -436,6 +492,8 @@ export function normalize(input) {
   preflight(normalized);
   for (const { type, props, path } of resolvedProps) {
     validateValue(props, contracts[type].propsSchema, `${path}/props`);
+    if (type === 'diagram' && props.fullBleed && !/^\$\/slides\/\d+\/root$/u.test(path))
+      fail(path, 'full-bleed diagram must be the slide root');
     semantic(type, props, path);
   }
   for (const { props, key } of bindings)

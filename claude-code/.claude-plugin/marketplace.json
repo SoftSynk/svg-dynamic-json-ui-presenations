@@ -1,0 +1,13 @@
+{
+  "name": "visual-presentation-local",
+  "owner": { "name": "Visual Studio" },
+  "description": "Local presentation tools for Claude Code.",
+  "plugins": [
+    {
+      "name": "session-visuals",
+      "source": "./plugin",
+      "description": "Show session progress and presentation decks in the Claude Code transcript.",
+      "engines": { "claude-code": ">=2.1.330" }
+    }
+  ]
+}

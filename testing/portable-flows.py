@@ -52,8 +52,12 @@ class PortableFlows(unittest.TestCase):
             self.valid_preview()
         self.page.locator("#restore").click()
         expect(self.page.locator("#canvas svg title")).to_have_text("Runtime data binding")
+        expect(self.page.locator("#examples")).to_have_value("")
+        self.page.locator("#compare").check()
+        expect(self.page.locator("#reference")).to_be_hidden()
         self.page.locator("#reset").click()
-        self.valid_preview()
+        expect(self.page.locator("#examples")).not_to_have_value("")
+        expect(self.page.locator("#reference")).to_be_visible()
         self.assertIsNone(self.page.evaluate("key => localStorage.getItem(key)", STORAGE_KEY))
 
     def test_draft_is_saved_when_only_the_preview_override_fails(self):
@@ -92,11 +96,16 @@ class PortableFlows(unittest.TestCase):
         self.page.locator("#restore").click()
         expect(self.page.locator("#canvas svg title")).to_have_text("Runtime data binding")
 
-    def test_mobile_opens_with_the_responsive_presentation_width(self):
+    def test_mobile_preview_keeps_its_responsive_width_and_catalog(self):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.page.reload(wait_until="domcontentloaded")
         self.valid_preview()
         expect(self.page.locator("#canvas svg")).to_have_attribute("width", "360")
+        expect(self.page.locator("#showPreview")).to_have_attribute("aria-pressed", "true")
+        chooser = self.page.get_by_role("combobox", name="Template / component")
+        expect(chooser).to_be_visible()
+        chooser.select_option("composition")
+        expect(self.page.locator("#canvas svg > title")).to_have_text("Settings validation")
 
     def test_preview_failure_keeps_valid_deck_navigation_available(self):
         chart = json.loads((ROOT / "examples/json/component-chart.json").read_text())
@@ -214,6 +223,23 @@ class PortableFlows(unittest.TestCase):
             """
         )
         self.assertFalse(self.page.evaluate("Boolean(window.untrustedScriptRan)"))
+
+    def test_reference_deck_uses_the_embedded_source_and_exports_its_font(self):
+        self.page.locator("#examples").select_option("architecture-patterns-reference")
+        editor = self.page.locator("#json")
+        authored = (ROOT / "examples/json/architecture-patterns-reference.json").read_text()
+        expect(editor).to_have_value(authored)
+        expect(self.page.locator("#slide option")).to_have_count(19)
+        self.page.locator("#slide").select_option("17")
+        svg = self.page.locator("#canvas svg")
+        expect(svg).to_have_attribute("viewBox", "0 0 1522 1064")
+        self.page.locator("#compare").check()
+        expect(self.page.locator("#reference")).to_be_visible()
+        with self.page.expect_download() as download:
+            self.page.locator("#exportSvg").click()
+        exported = Path(download.value.path()).read_text()
+        self.assertIn("Final consolidated task", exported)
+        self.assertIn("data:font/woff2;base64,", exported)
 
     @contextmanager
     def loopback_preview(self):

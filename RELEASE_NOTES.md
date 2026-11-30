@@ -1,5 +1,11 @@
 # Visual Studio releases
 
+## 1.1.0
+
+- Open the browser studio from GitHub Pages, or use the single-file HTML studio offline. The example catalog includes 48 editable screenshot-based slides across four decks.
+- Inspect source and artwork side by side, compare a render with its reference, and export native SVG or PNG. Structured list items place supporting evidence beneath a heading while preserving the original string-list format.
+- Use the project-scoped Session Visuals 0.3.0 plugin to display work progress and saved decks in Claude Code Desktop. The presentation authoring prompt can request just the component definitions it needs.
+
 ## 1.0.1
 
 - Corrected narrow-slide navigation, theme controls during view errors and inspector coordinates in nested SVG layouts. Both studios save pending valid edits on page hide and keep draft recovery in sync across tabs.

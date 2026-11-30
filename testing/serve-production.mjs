@@ -14,12 +14,15 @@ const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8',
 };
 const policy = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self'",
+  "font-src data:",
   "img-src 'self' data: blob:",
   "connect-src 'self'",
   "object-src 'none'",

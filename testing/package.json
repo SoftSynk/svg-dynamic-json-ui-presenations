@@ -1,9 +1,9 @@
 {
   "name": "visual-studio-browser-checks",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "scripts": {"test": "playwright test"},
+  "scripts": {"pretest": "node ../claude-code/prepare-plugin.mjs", "test": "playwright test"},
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",

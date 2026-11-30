@@ -1,41 +1,69 @@
-# Visual Studio
+# SVG Presentation Studio
 
-Visual Studio turns versioned JSON into responsive, native SVG presentations in the browser. The React and Tailwind studio includes a live editor, a catalog of 36 examples, slide and viewport controls, theme overrides, SVG reference comparison, a layout inspector and a text transcript. The renderer is a dependency-free JavaScript module. Editing and exporting run locally.
+Turn presentation JSON into architecture diagrams, dashboards, and slide decks. Edit the source in a live browser studio, export the result as SVG or PNG, or reuse the dependency-free JavaScript renderer in your own code. Rendering runs locally without an API key.
 
-## Run the React studio
+**[Open the live studio](https://softsynk.github.io/svg-dynamic-json-ui-presenations/)** · [Download the offline studio](https://github.com/softsynk/svg-dynamic-json-ui-presenations/releases/latest/download/offline.html) · [Use in Claude Code](claude-code/README.md)
 
-Use Node 22.12 or newer.
+[![SVG Presentation Studio showing an editable CQRS diagram with write and read paths](frontend/public/social-preview.png)](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=backend-architecture-reference&slide=3)
+
+## Try it
+
+Open an example, change a label in **Presentation JSON**, and watch the preview update. Choose **Export SVG** for a scalable graphic, **Export PNG** for an image, or **Export JSON** to keep editing later. On a phone, switch between **Source** and **Preview**.
+
+| What you want to show | Editable example |
+| --- | --- |
+| How a request moves through a system | [Architecture diagram](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=architecture) |
+| Metrics and trends from structured data | [Platform dashboard](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=dashboard) |
+| A sequence of implementation milestones | [Engineering roadmap](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=roadmap) |
+
+Responsive components reflow at the selected width. Fixed artboards preserve their proportions. The screenshot examples also support side-by-side and overlay comparisons. For offline editing, save the linked HTML file and open it in your browser.
+
+## Render a slide from code
+
+From a clone of this repository with Node.js 22.12 or newer, run the following command. It validates a one-slide document and writes `slide.svg` in the current directory. The renderer needs no package installation.
 
 ```sh
-cd frontend
-npm ci
-npm run dev
-```
-
-Open the address printed by Vite. Use the example picker to load a presentation or component, or choose **Import JSON** to load a local file. The preview keeps its last successful render while you fix input or view errors. **Export SVG** and **Export PNG** use that visible render. **Export JSON** saves the current editor text, including unfinished edits. **Restore draft** restores the most recent validated local draft.
-
-Build with `npm run build` in `frontend/`. From the project root, `npm run review` serves that production build at [the local review URL](http://127.0.0.1:4178/studio/). Serve `frontend/dist/` on a static host. The build supports a subdirectory. See the [deployment guide](deployment/README.md) for headers and the local subpath acceptance test.
-
-## Open the portable studio
-
-Open [playground/offline.html](playground/offline.html) directly in a browser. The file embeds the engine, examples and reference images. Run `npm run preview` from the project root to test the same portable interface on loopback when the browser restricts clipboard or storage on file URLs.
-
-## Reuse the renderer
-
-```js
+node --input-type=module <<'JS'
+import { writeFile } from 'node:fs/promises';
 import { renderJSON } from './rendering-engine/index.mjs';
 
-const { svg, width, height } = renderJSON(source, { width: 840, theme: 'light', slideIndex: 0 });
+const source = JSON.stringify({
+  version: '1.0',
+  title: 'Release readiness',
+  slides: [{
+    id: 'overview',
+    root: {
+      id: 'checks',
+      type: 'progress',
+      props: { label: 'Acceptance checks passed', value: 75 }
+    }
+  }]
+});
+
+const { svg } = renderJSON(source, { width: 840 });
+await writeFile('slide.svg', svg);
+JS
 ```
 
-The [JSON contract](specifications/JSON_CONTRACT.md) describes v1.0 input and bindings. The [catalog](components/CATALOG.md) covers 24 components and 40 glyphs. Layout uses natural content height with optional minimum canvas ratios. Width is a layout input, so changing it reflows the presentation.
+For a multi-slide document, pass a zero-based `slideIndex` in the render options. Explore the [JSON contract](specifications/JSON_CONTRACT.md), [component catalog](components/CATALOG.md), and [example decks](examples/json/) when building your own.
 
-| Area | Owning source |
-| --- | --- |
-| Component contracts and defaults | [Registry](components/registry.json) |
-| Versioned document schema | [Draft-07 schema](schemas/presentation.schema.json) |
-| Semantic palette and sizing | [Design tokens](design-system/tokens.json) |
-| Rendering boundaries and extension points | [Architecture](architecture/ARCHITECTURE.md) |
-| Verification and coverage limits | [Release review](quality-assurance/REVIEW.md) |
+## Run the studio locally
 
-Run `npm run check` at the project root for the contract and deterministic fixtures. Use the [testing guide](testing/README.md) to reproduce schema, browser, accessibility and performance checks. See [release notes](RELEASE_NOTES.md) for changes in 1.0.1.
+```sh
+git clone https://github.com/softsynk/svg-dynamic-json-ui-presenations.git
+cd svg-dynamic-json-ui-presenations
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+Open the address printed by Vite. For a static deployment, build with `npm --prefix frontend run build` and serve `frontend/dist/`. [Deployment guide](deployment/README.md)
+
+## Use it with a coding agent
+
+The optional **Session Visuals** plugin places progress cards and presentations directly in a local Claude Code Desktop chat. Run `/session-visuals:progress` for a summary of the current session, or `/presentation-open <workspace JSON path>` to display an existing deck without a model call. [Claude Code installation](claude-code/README.md)
+
+For other coding agents, the presentation generation prompt selects the schema and component definitions needed for each brief. [Agent instructions](PRESENTATION_AGENT.md)
+
+## Contribute
+
+Run `npm run check` from the repository root to verify the contract, fixtures, renderer, and Claude adapter. The [architecture](architecture/ARCHITECTURE.md), [design system](design-system/DESIGN.md), and [testing guide](testing/README.md) describe how to extend the project.

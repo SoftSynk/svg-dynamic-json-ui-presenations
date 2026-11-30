@@ -1,6 +1,8 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { renderPresentation } from '../../rendering-engine/index.mjs';
+import { diagramInterFace } from '../../rendering-engine/diagram.mjs';
+import { diagramFontData } from '../../playground/diagram-font.generated.mjs';
 import { stressPresentation } from './stress-data.mjs';
 
 const exampleDirectory = new URL('../../examples/json/', import.meta.url);
@@ -27,8 +29,11 @@ async function renderCatalog() {
 
 async function findLayoutDefects(page, rendered) {
   await page.setContent('<!DOCTYPE html><style>body { margin: 0 }</style><main></main>');
-  return page.evaluate(async cases => {
+  return page.evaluate(async ({ cases, fontFamily, fontData }) => {
     const host = document.querySelector('main');
+    const face = new FontFace(fontFamily, `url(${fontData})`, { weight: '100 900' });
+    document.fonts.add(await face.load());
+    const measure = document.createElement('canvas').getContext('2d');
     const defects = [];
     await document.fonts.ready;
     for (const { name, width, theme, svg } of cases) {
@@ -37,7 +42,18 @@ async function findLayoutDefects(page, rendered) {
       const boundary = root.getBoundingClientRect();
       const text = [];
       for (const element of root.querySelectorAll('text,rect,path,line,circle')) {
-        const box = element.getBoundingClientRect();
+        let box = element.getBoundingClientRect();
+        if (element.tagName === 'text' && element.closest('[data-type="diagram"]') && !element.hasAttribute('transform')) {
+          // Dense authored lines may share their font's line box. Check ink ascent and descent.
+          const style = getComputedStyle(element);
+          measure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          const ink = measure.measureText(element.textContent);
+          const transform = element.getScreenCTM();
+          const baseline = new DOMPoint(element.x.baseVal.getItem(0).value, element.y.baseVal.getItem(0).value).matrixTransform(transform).y;
+          const top = baseline - ink.actualBoundingBoxAscent * transform.d;
+          const bottom = baseline + ink.actualBoundingBoxDescent * transform.d;
+          box = new DOMRect(box.left, top, box.width, bottom - top);
+        }
         if (box.left < boundary.left - 2 || box.right > boundary.right + 2 ||
             box.top < boundary.top - 2 || box.bottom > boundary.bottom + 2) {
           defects.push({ name, width, theme, drawable: element.tagName, text: element.textContent.slice(0, 60), defect: 'canvas bounds' });
@@ -63,7 +79,7 @@ async function findLayoutDefects(page, rendered) {
       }
     }
     return defects;
-  }, rendered);
+  }, { cases: rendered, fontFamily: diagramInterFace, fontData: diagramFontData });
 }
 
 async function captureCatalog(page, cases, info) {

@@ -211,6 +211,27 @@ test('ordered list preserves two-digit numbering as a single text span', () => {
   assert.match(svg, />12\.<\/text>/);
 });
 
+test('lists preserve structured and plain items in both artwork and transcript', () => {
+  const props = { ordered: true, items: [
+    'Collect results',
+    { title: 'Blocked · Staging', description: 'Access required.\nEvidence · Job 17', tone: 'danger' },
+    { title: 'Pending · Review' },
+  ] };
+  const card = presentation({ id: 'list', type: 'list', props });
+  const doc = parsePresentation(JSON.stringify(card));
+  const text = transcript(doc);
+  assert.match(text, /1\. Collect results\n2\. Blocked · Staging — Access required\.\nEvidence · Job 17\n3\. Pending · Review/u);
+  for (const theme of ['light', 'dark']) {
+    const { svg } = renderNormalized(doc, { width: 360, theme });
+    assert.match(svg, />Evidence · Job 17<\/text>/u);
+    assert.match(svg, />Blocked · Staging<\/text>/u);
+    assert.ok(svg.includes(`fill="${tokens[theme].danger}"`));
+  }
+  for (const item of [{ title: ' ' }, { title: 'A', tone: 'red' }, { label: 'Unknown' }]) {
+    assert.throws(() => renderPresentation(presentation({ id: 'bad', type: 'list', props: { items: [item] } })));
+  }
+});
+
 test('render options reject non-integer slide indices and unrecognized theme values', () => {
   const doc = presentation({
     id: 'n1',

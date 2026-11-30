@@ -2,12 +2,12 @@
 
 | Check | Command from the project root |
 | --- | --- |
-| Contract parity, SVG fixtures, runtime limits and regressions | `npm run check` |
+| Contract parity, SVG fixtures, runtime limits, Claude adapter and clean bundle build | `npm run check` |
 | JSDoc type checks for the React shell and reusable core | `npm --prefix frontend run typecheck` |
 | Production static build | `npm --prefix frontend run build` |
 | Draft-07 validation and independent XML checks | `python testing/browser-check.py --contracts-only` |
 | Portable browser flows with real files, downloads and clipboard | `python testing/portable-flows.py` |
-| React browser matrix, axe, visual diffs, geometry and timing | `npm --prefix testing test` |
+| React browser matrix, axe, visual diffs, geometry, timing and offline Claude previews | `npm --prefix testing test` |
 | Concurrent static responses on the running loopback production host | `node testing/verify-delivery.mjs` |
 | Distribution inventory, stale build and extra asset regressions | `python3 testing/release-check.py` |
 | Generated single-file bundle freshness | `python scripts/build-offline.py --check` |

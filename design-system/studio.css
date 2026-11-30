@@ -1,0 +1,319 @@
+/* Studio interface tokens. Presentation colors and geometry belong to tokens.json. */
+:root, .studio {
+  color-scheme: light;
+  --canvas: #ffffff;
+  --surface: #edf1f7;
+  --frame: #f3f5f9;
+  --stage: #e9edf4;
+  --stage-grid: #64789b29;
+  --line: #e1e6ee;
+  --border: #d6deeb;
+  --control-border: #a7b3c9;
+  --text: #172237;
+  --muted: #4d5b73;
+  --info: #3d52aa;
+  --success: #16633c;
+  --warning: #855008;
+  --danger: #a22b36;
+  --accent-soft: #ebeffc;
+  --primary: #364ba5;
+  --primary-hover: #2c3e8e;
+  --primary-ink: #ffffff;
+  --mark-fill: #253773;
+  --mark-ink: #f4f6ff;
+  --paper: #ffffff;
+  --paper-outline: #24365534;
+  --paper-shadow: 0 1px 3px #24335213, 0 12px 30px #3446631c;
+  --code-key: #24519b;
+  --code-string: #14653e;
+  --code-number: #85510c;
+  --code-literal: #713998;
+
+  --ui-font: system-ui, sans-serif;
+  --ui-display: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --ui-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ui-text-meta: 0.71875rem;
+  --ui-text-label: 0.78125rem;
+  --ui-text-small: 0.8125rem;
+  --ui-text-code: 0.84375rem;
+  --ui-text-body: 0.875rem;
+  --ui-text-brand: 1rem;
+  --ui-text-heading: 1.3125rem;
+  --ui-weight-label: 620;
+  --ui-weight-heading: 700;
+  --ui-line-compact: 1.25;
+  --ui-line-height: 1.5;
+  --ui-code-line-height: 1.625;
+  --ui-gap-small: 0.375rem;
+  --ui-gap: 0.5rem;
+  --ui-gap-large: 0.75rem;
+  --ui-section-gap: 0.875rem;
+  --ui-layout-width: 108rem;
+  --ui-gutter: clamp(0.75rem, 2.05vw, 2.125rem);
+  --ui-panel-padding: clamp(0.875rem, 1.38vw, 1.25rem);
+  --ui-radius-control: 0.5rem;
+  --ui-radius-panel: 0.875rem;
+  --ui-radius-stage: 0.6875rem;
+  --ui-control-size: 2.25rem;
+  --ui-touch-size: 2.75rem;
+  --ui-focus-width: 2px;
+  --ui-select-arrow-space: 0rem;
+}
+
+:is(html, .studio)[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #181f2d;
+  --surface: #222c40;
+  --frame: #111625;
+  --stage: #111827;
+  --stage-grid: #9fb1d325;
+  --line: #293349;
+  --border: #364158;
+  --control-border: #65728b;
+  --text: #eef1fc;
+  --muted: #adb9ce;
+  --info: #abbcff;
+  --success: #8adbb4;
+  --warning: #f3c27e;
+  --danger: #ffadb4;
+  --accent-soft: #29365b;
+  --primary: #aebeff;
+  --primary-hover: #c0ccff;
+  --primary-ink: #182347;
+  --mark-fill: #aebeff;
+  --mark-ink: #182347;
+  --paper-outline: #8598c350;
+  --paper-shadow: 0 2px 5px #03071242, 0 14px 32px #03071255;
+  --code-key: #a7caff;
+  --code-string: #9bd6b4;
+  --code-number: #f6c178;
+  --code-literal: #dbc0ff;
+}
+
+/* Both shells use these primitives. Layout and markup specific rules stay in their entry stylesheets. */
+:where(.studio, #studio) :focus-visible {
+  outline: var(--ui-focus-width) solid var(--info);
+  outline-offset: var(--ui-focus-width);
+}
+
+:where(.studio .studio-button, .studio select, #studio button, #studio select) {
+  min-block-size: var(--ui-control-size);
+  border: 1px solid var(--control-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--canvas);
+  color: var(--text);
+  font-size: var(--ui-text-small);
+}
+
+:where(.studio .studio-button, #studio button) {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:where(.studio .studio-button, .studio select, #studio button, #studio select):not(:disabled):hover {
+  background-color: var(--surface);
+}
+
+:where(.studio .studio-button, #studio button, #studio select):disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+:where(.studio .studio-button, #studio button):is([data-variant="primary"], .primary) {
+  color: var(--primary-ink);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+:where(.studio .studio-button, #studio button):is([data-variant="primary"], .primary):not(:disabled):hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+:where(.studio .pane-switch, #studio .view-switch) button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--info);
+  color: var(--info);
+}
+
+:where(.studio, #studio) :where(.topbar-content, .workspace) {
+  max-inline-size: var(--ui-layout-width);
+  margin-inline: auto;
+}
+
+:where(.studio .editor-panel, .studio .preview-panel, #studio .editor, #studio .preview) {
+  min-inline-size: 0;
+  padding: var(--ui-panel-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-panel);
+  background: var(--canvas);
+}
+
+:where(.studio .panel-heading, #studio .section-head) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--ui-gap-small) var(--ui-gap-large);
+  margin-bottom: var(--ui-section-gap);
+}
+
+:where(.studio .panel-heading, #studio .section-head) h2 {
+  margin: 0;
+  font: var(--ui-weight-heading) var(--ui-text-heading)/var(--ui-line-compact) var(--ui-display);
+  letter-spacing: -0.03em;
+}
+
+:where(.studio, #studio) .brand h1 {
+  margin: 0;
+  font: var(--ui-weight-heading) var(--ui-text-brand)/var(--ui-line-compact) var(--ui-display);
+  letter-spacing: -0.025em;
+}
+
+:where(.studio, #studio) .preview-identification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-gap-small) 0.625rem;
+  min-width: 0;
+}
+
+:where(.studio, #studio) .canvas-size {
+  padding: 0.1875rem 0.4375rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--frame);
+  color: var(--muted);
+  font: var(--ui-text-meta)/var(--ui-line-compact) var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:where(.studio .validation-status, #studio .chip) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-gap-small);
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, currentColor 8%, var(--canvas));
+  color: var(--muted);
+  font-size: var(--ui-text-meta);
+  font-weight: var(--ui-weight-label);
+  white-space: nowrap;
+}
+
+:where(.studio .validation-status, #studio .chip)::before {
+  content: '';
+  flex: 0 0 0.375rem;
+  block-size: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+:where(.studio .validation-status, #studio .chip)[data-state="valid"] { color: var(--success); }
+:where(.studio .validation-status, #studio .chip)[data-state="invalid"] { color: var(--danger); }
+
+:where(.studio, #studio) .preview-stage {
+  background-color: var(--stage);
+  background-image: radial-gradient(circle, var(--stage-grid) 0.75px, transparent 1px);
+  background-size: 1.125rem 1.125rem;
+}
+
+:where(.studio .disclosure, #studio details) > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-gap);
+  padding: 0.625rem 0.125rem;
+  font-weight: var(--ui-weight-label);
+  cursor: pointer;
+}
+
+:where(.studio .disclosure, #studio details) > summary::-webkit-details-marker { display: none; }
+
+:where(.studio .disclosure, #studio details) > summary::after {
+  content: '';
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  flex: none;
+  margin-inline-end: 0.125rem;
+  border-inline-end: 1.5px solid var(--muted);
+  border-block-end: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+}
+
+:where(.studio .disclosure, #studio details)[open] > summary::after { transform: rotate(225deg); }
+
+:where(.studio, #studio) .source {
+  max-block-size: 20rem;
+  padding: 0.625rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-control);
+  background: var(--frame);
+  font: var(--ui-text-small)/1.6 var(--ui-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+:where(.studio :is(.source-highlight, .source-input), #studio .editor-wrap :is(pre, textarea)) {
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: var(--source-padding-block) var(--ui-gap-large);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-variant-ligatures: inherit;
+  tab-size: inherit;
+  white-space: pre;
+}
+
+:where(.studio .source-highlight, #studio #highlight) {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:where(.studio .source-input, #studio .editor-wrap textarea)::selection {
+  background: color-mix(in srgb, var(--info) 26%, transparent);
+}
+
+:where(.studio .source-highlight, #studio #highlight) :is(.syntax-key, .key) { color: var(--code-key); }
+:where(.studio .source-highlight, #studio #highlight) :is(.syntax-string, .string) { color: var(--code-string); }
+:where(.studio .source-highlight, #studio #highlight) :is(.syntax-number, .number) { color: var(--code-number); }
+:where(.studio .source-highlight, #studio #highlight) :is(.syntax-literal, .literal) { color: var(--code-literal); }
+
+:where(.studio, #studio) .diagram-controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+:where(.studio, #studio) .diagram-controls > button {
+  position: absolute;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@media (pointer: coarse) {
+  :where(.studio .studio-button, .studio select, #studio button, #studio select) {
+    min-block-size: var(--ui-touch-size);
+  }
+  :where(.studio select, #studio select) { font-size: 1rem; }
+}
+
+@media (pointer: coarse) and (forced-colors: none) {
+  :root, .studio { --ui-select-arrow-space: 1rem; }
+
+  /* Native WebKit select appearance compresses the control below its touch height. */
+  :where(.studio select, #studio select) {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: right 0.5625rem center, right 0.3125rem center;
+    background-repeat: no-repeat;
+    background-size: 0.25rem 0.25rem;
+  }
+}

@@ -35,6 +35,9 @@ export const icon = (name, x, y, size, color) =>
   );
 // Use hundredths of an em so layout can sum widths without floating-point drift.
 const gapAdvance = 35;
+const graphemes = typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  : undefined;
 
 function glyphAdvance(character, mono) {
   const codePoint = character.codePointAt(0);
@@ -56,6 +59,14 @@ export function textWidth(str, size, mono = false) {
   return (textAdvance(str, mono) * size) / 100;
 }
 
+function* wrapUnits(text) {
+  if (!graphemes || /^[\x00-\x7f]*$/.test(text)) {
+    yield* text;
+  } else {
+    for (const { segment } of graphemes.segment(text)) yield segment;
+  }
+}
+
 export function wrapText(str, width, size, mono = false) {
   const maxAdvance = (Math.max(1, width - 3) * 100) / size;
   const rows = [];
@@ -63,14 +74,14 @@ export function wrapText(str, width, size, mono = false) {
     let advance = 0;
     let start = 0;
     let position = 0;
-    for (const character of text) {
-      const nextAdvance = glyphAdvance(character, mono);
+    for (const unit of wrapUnits(text)) {
+      const nextAdvance = unit.length === 1 ? glyphAdvance(unit, mono) : textAdvance(unit, mono);
       if (position > start && advance + nextAdvance > maxAdvance) {
         rows.push(text.slice(start, position));
         start = position;
         advance = 0;
       }
-      position += character.length;
+      position += unit.length;
       advance += nextAdvance;
     }
     return { tail: text.slice(start), advance };
@@ -108,7 +119,7 @@ export function wrapText(str, width, size, mono = false) {
 }
 export function textBlock(str, w, ctx, opt = {}) {
   const {
-    size = 15,
+    size = tokens.type.body,
     weight = 400,
     color = ctx.c.text,
     align = 'start',
@@ -132,7 +143,7 @@ export function textBlock(str, w, ctx, opt = {}) {
   };
 }
 export const empty = () => ({ height: 0, svg: '' });
-export function stack(blocks, gap = 12, path = '$slide') {
+export function stack(blocks, gap = tokens.space.normal, path = '$slide') {
   let y = 0,
     svg = '';
   for (const b of blocks) {
@@ -191,7 +202,7 @@ export function columns(
 }
 export const tone = (ctx, name) =>
   name && name !== 'neutral' ? ctx.c[name] : ctx.c.text;
-export const space = (name) => tokens.space[name] || 12;
+export const space = (name) => tokens.space[name] || tokens.space.normal;
 export function arrowHead(x, y, dir, color) {
   const d =
     dir === 'down'

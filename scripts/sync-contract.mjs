@@ -25,17 +25,25 @@ function componentSchema(name, contract) {
 }
 
 const schemaPath = 'schemas/presentation.schema.json';
-const [schema, contracts, tokens, iconNames] = await Promise.all([
+const [schema, contracts, tokens, iconNames, diagramDefinitions] = await Promise.all([
   schemaPath, 'components/registry.json', 'design-system/tokens.json', 'reference-assets/icons/names.json',
+  'components/diagram.definitions.json',
 ].map(readJson));
+Object.assign(schema.definitions, diagramDefinitions);
 schema.definitions.node.oneOf = Object.entries(contracts).map(([name, contract]) => componentSchema(name, contract));
 
 const header = '// Generated from canonical JSON files. Run node scripts/sync-contract.mjs after changes.\n';
+const fontLicense = await readFile(new URL('reference-assets/fonts/INTER-OFL.txt', root), 'utf8');
 const declarations = Object.entries({ schema, contracts, tokens, iconNames })
   .map(([name, data]) => `export const ${name} = ${JSON.stringify(data)};\n`).join('');
 const outputs = [
   [schemaPath, JSON.stringify(schema, null, 2) + '\n'],
   ['rendering-engine/contract.generated.mjs', header + declarations],
+  ['playground/diagram-font.generated.mjs',
+    '// Generated from the local SIL OFL Inter Latin font.\n' +
+      `export const diagramFontData = "data:font/woff2;base64,${(await readFile(new URL('reference-assets/fonts/inter-latin.woff2', root))).toString('base64')}";\n` +
+      `export const diagramFontLicense = ${JSON.stringify(fontLicense)};\n`],
+  ['frontend/public/inter-OFL.txt', fontLicense],
 ];
 
 const checking = process.argv.includes('--check');

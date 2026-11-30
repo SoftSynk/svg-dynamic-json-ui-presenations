@@ -5,57 +5,50 @@
   "slides": [
     {
       "id": "slide1",
-      "subtitle": "System design · Example",
+      "subtitle": "Request routing and configuration ownership",
       "aspect": "auto",
       "root": {
         "id": "n5",
         "type": "stack",
         "props": {
-          "gap": "normal"
+          "gap": "loose"
         },
         "children": [
-          {
-            "id": "n1",
-            "type": "text",
-            "props": {
-              "text": "Configuration belongs to the domain that owns it. Keep storage and API integration separate.",
-              "variant": "body"
-            }
-          },
           {
             "id": "n2",
             "type": "flow",
             "props": {
+              "direction": "right",
               "nodes": [
                 {
                   "id": "app",
                   "title": "Application layer",
-                  "description": "Controllers and requests",
+                  "description": "Handles incoming requests",
                   "icon": "monitor"
                 },
                 {
                   "id": "domain",
                   "title": "Domain actions",
-                  "description": "Business behavior",
+                  "description": "Executes business operations",
                   "icon": "layers"
                 },
                 {
                   "id": "gateway",
                   "title": "AI gateway",
-                  "description": "Provider selection and routing",
-                  "icon": "workflow"
+                  "description": "Selects a provider and model",
+                  "icon": "workflow",
+                  "tone": "info"
                 },
                 {
                   "id": "settings",
                   "title": "Settings",
-                  "description": "Persistent configuration",
-                  "icon": "settings",
-                  "tone": "success"
+                  "description": "Stores domain configuration",
+                  "icon": "settings"
                 },
                 {
                   "id": "adapter",
                   "title": "Provider adapter",
-                  "description": "External API communication",
+                  "description": "Calls the external API",
                   "icon": "cloud"
                 }
               ],
@@ -81,37 +74,11 @@
           },
           {
             "id": "n4",
-            "type": "section",
+            "type": "callout",
             "props": {
-              "title": "Separation of responsibilities",
-              "description": ""
-            },
-            "children": [
-              {
-                "id": "n3",
-                "type": "table",
-                "props": {
-                  "columns": [
-                    "Component",
-                    "Responsibility"
-                  ],
-                  "rows": [
-                    [
-                      "Settings",
-                      "Store configuration"
-                    ],
-                    [
-                      "Actions",
-                      "Execute business operations"
-                    ],
-                    [
-                      "Gateway",
-                      "Select provider and model"
-                    ]
-                  ]
-                }
-              }
-            ]
+              "title": "Configuration ownership",
+              "text": "Keep configuration with its domain. Separate storage from external API calls."
+            }
           }
         ]
       }

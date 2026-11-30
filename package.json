@@ -1,12 +1,12 @@
 {
   "name": "visual-presentation-system",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test testing/*.test.mjs",
-    "fixtures": "node scripts/generate-fixtures.mjs",
-    "check": "node scripts/sync-contract.mjs --check && node scripts/check-contract.mjs && node --test testing/*.test.mjs",
+    "fixtures": "node scripts/build-reference-decks.mjs && node scripts/generate-fixtures.mjs",
+    "check": "node scripts/sync-contract.mjs --check && node scripts/build-reference-decks.mjs --check && node scripts/check-contract.mjs && node --test testing/*.test.mjs && npm --prefix claude-code test",
     "preview": "node scripts/serve.mjs",
     "review": "node testing/serve-production.mjs"
   },

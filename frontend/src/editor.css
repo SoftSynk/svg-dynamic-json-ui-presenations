@@ -1,0 +1,178 @@
+.editor-panel .source-heading {
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.editor-panel .source-heading-title {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.editor-panel .source-heading-title svg {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.editor-panel .source-frame {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--canvas);
+}
+
+.editor-panel .source-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.0625rem;
+  padding: 0.3125rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.editor-panel .source-toolbar .studio-button {
+  min-height: 2.125rem;
+  gap: 0.3rem;
+  padding: 0.3rem 0.3125rem;
+  border-color: transparent;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.editor-panel .source-toolbar .studio-button:hover {
+  background: var(--accent-soft);
+}
+
+.editor-panel .source-toolbar .studio-button:focus-visible {
+  outline-offset: calc(-1 * var(--ui-focus-width));
+}
+
+.editor-panel .source-toolbar .studio-button svg {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.editor-panel .json-editor {
+  --source-padding-block: 0.875rem;
+  --source-gutter-width: calc(4ch + 0.9375rem);
+  display: grid;
+  grid-template-columns: var(--source-gutter-width) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  position: relative;
+  height: clamp(22rem, 56vh, 41rem);
+  border: 0;
+  border-radius: 0;
+  background: var(--canvas);
+  font: var(--ui-text-code)/var(--ui-code-line-height) var(--ui-mono);
+  font-variant-ligatures: none;
+  tab-size: 2;
+}
+
+.editor-panel .json-editor[data-gutter="false"] {
+  --source-gutter-width: 0px;
+}
+
+.editor-panel .json-editor:focus-within {
+  z-index: 1;
+  outline: var(--ui-focus-width) solid var(--info);
+  outline-offset: calc(-1 * var(--ui-focus-width));
+}
+
+.editor-panel .source-gutter {
+  grid-column: 1;
+  overflow: hidden;
+  border-inline-end: 1px solid var(--line);
+  background: var(--frame);
+  color: var(--muted);
+  text-align: end;
+  pointer-events: none;
+  user-select: none;
+}
+
+.editor-panel .source-line-numbers {
+  padding: var(--source-padding-block) 0.4375rem;
+  white-space: pre;
+}
+
+.editor-panel .source-code {
+  grid-column: 2;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.editor-panel .source-highlight,
+.editor-panel .source-input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  scrollbar-gutter: stable;
+}
+
+.editor-panel .source-input {
+  outline: none;
+  resize: none;
+  overflow: auto;
+  color: var(--text);
+  caret-color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+
+.editor-panel .source-input:focus-visible { outline: none; }
+.editor-panel .json-editor[data-highlight="true"] .source-input { color: transparent; }
+
+.editor-panel .source-input::selection { color: transparent; }
+.editor-panel .json-editor[data-highlight="false"] .source-input::selection { color: var(--text); }
+
+.editor-panel .source-error { margin-top: 0.75rem; }
+.editor-panel .source-tokens { margin-top: var(--ui-section-gap); }
+
+.editor-panel .source-tokens summary { min-height: var(--ui-control-size); }
+
+.editor-panel .token-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+  gap: var(--ui-gap-small) 0.625rem;
+}
+
+.editor-panel .token-grid label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.editor-panel .token-grid label span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.editor-panel .token-grid input {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 1.75rem;
+}
+
+@media (max-width: 61rem) {
+  .editor-panel .json-editor { height: clamp(17rem, 48dvh, 27rem); }
+}
+
+@media (pointer: coarse) {
+  .editor-panel .json-editor { font-size: 1rem; }
+  .editor-panel .source-toolbar .studio-button,
+  .editor-panel .source-tokens summary { min-height: var(--ui-touch-size); }
+}
+
+@media (forced-colors: active) {
+  .editor-panel .json-editor[data-highlight="true"] .source-input { color: CanvasText; }
+  .editor-panel .source-highlight { visibility: hidden; }
+  .editor-panel .json-editor[data-highlight] .source-input::selection { color: HighlightText; background: Highlight; }
+}

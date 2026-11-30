@@ -1,10 +1,14 @@
+import { diagramLabels } from './diagram.mjs';
+import { relationshipLabel } from './graph.mjs';
+
 /**
  * Produce a plain-text alternative to a validated slide's SVG graphics.
  * @param {import('./validate.mjs').NormalizedPresentation} doc
  * @param {number} [slideIndex]
+ * @param {ReadonlySet<string>} [toggled]
  * @returns {string}
  */
-export function transcript(doc, slideIndex = 0) {
+export function transcript(doc, slideIndex = 0, toggled = new Set()) {
   const slide = Number.isInteger(slideIndex)
     ? doc.slides[slideIndex]
     : undefined;
@@ -15,6 +19,9 @@ export function transcript(doc, slideIndex = 0) {
       pre = '  '.repeat(depth);
     let s = '';
     switch (n.type) {
+      case 'diagram':
+        s = [p.description, ...diagramLabels(p, toggled)].filter(Boolean).join('\n');
+        break;
       case 'text':
       case 'markdown':
         s = p.text;
@@ -44,7 +51,10 @@ export function transcript(doc, slideIndex = 0) {
         break;
       case 'list':
         s = p.items
-          .map((x, i) => `${p.ordered ? i + 1 + '.' : '•'} ${x}`)
+          .map((item, i) => {
+            const label = typeof item === 'string' ? item : [item.title, item.description].filter(Boolean).join(' — ');
+            return `${p.ordered ? i + 1 + '.' : '•'} ${label}`;
+          })
           .join('\n');
         break;
       case 'table':
@@ -75,9 +85,8 @@ export function transcript(doc, slideIndex = 0) {
           ...p.nodes.map((x) =>
             [x.title, x.description].filter(Boolean).join(' — '),
           ),
-          ...p.edges.map(
-            (e) =>
-              `${map.get(e.source)} → ${map.get(e.target)}${e.label ? ' (' + e.label + ')' : ''}`,
+          ...p.edges.map(({ source, target, label }) =>
+            relationshipLabel(map.get(source), map.get(target), label),
           ),
         ].join('\n');
         break;

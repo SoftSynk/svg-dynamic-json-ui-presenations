@@ -1,6 +1,21 @@
 import { expect, test } from '@playwright/test';
 import { openStudio, studioPage } from './studio-page.mjs';
 
+test('a failed example reset preserves the recoverable draft', async ({ page }) => {
+  const studio = await openStudio(page);
+  await studio.template.selectOption('dashboard');
+  await expect(studio.svgTitle).toHaveText('Platform overview');
+  const raw = JSON.stringify({ ...JSON.parse(await studio.editor.inputValue()), title: 'Pending review' });
+  await studio.editor.fill(raw);
+  await expect(studio.button('Restore draft')).toBeEnabled();
+  await page.route('**/assets/dashboard-*.json', route => route.abort());
+  await studio.button('Reset example').click();
+  await expect(page.getByRole('alert')).toContainText('Could not load the selected example.');
+  await expect(studio.button('Restore draft')).toBeEnabled();
+  expect(await page.evaluate(() => localStorage.getItem('visual-presentation-draft-v1'))).toBe(raw);
+  await expect(studio.editor).toHaveValue(raw);
+});
+
 test('a view failure does not block navigation within a validated deck', async ({ page }) => {
   const studio = await openStudio(page);
   await studio.select('Width').selectOption('360');

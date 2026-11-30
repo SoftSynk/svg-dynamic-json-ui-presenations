@@ -14,13 +14,18 @@ const mime = {
   '.svg': 'image/svg+xml; charset=utf-8',
 };
 const publicFiles = new Set([
+  '/design-system/studio.css',
   '/playground/index.html',
   '/playground/offline.html',
   '/playground/app.mjs',
+  '/playground/diagram-font.generated.mjs',
+  '/playground/diagram-font.mjs',
   '/playground/markup.mjs',
   '/playground/shared.mjs',
   '/playground/source.mjs',
   '/playground/style.css',
+  '/studio/catalog.mjs',
+  '/studio/session.mjs',
   '/templates/registry.json',
 ]);
 const publicAssets = [

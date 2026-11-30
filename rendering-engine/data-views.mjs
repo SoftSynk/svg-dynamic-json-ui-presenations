@@ -1,0 +1,250 @@
+import { assertLayoutHeight, circle, esc, g, line, num, path, rect, stack, textBlock, textWidth } from './primitives.mjs';
+import { cardInset, panel } from './blocks.mjs';
+
+function* tableFields(row, columns, width, ctx) {
+  for (const [index, value] of row.entries()) {
+    yield stack(
+      [
+        textBlock(columns[index], width, ctx, {
+          size: 12,
+          weight: 600,
+          color: ctx.c.muted,
+        }),
+        textBlock(String(value ?? '—'), width, ctx, { size: 14 }),
+      ],
+      2,
+      ctx.nodeId,
+    );
+  }
+}
+function tableGrid(p, w, ctx) {
+  const cw = w / p.columns.length;
+  let y = 0;
+  let svg = '';
+  for (const [ri, row] of [p.columns, ...p.rows].entries()) {
+    const header = ri === 0;
+    const blocks = row.map((value) =>
+      textBlock(String(value ?? '—'), cw - 20, ctx, {
+        size: 13,
+        weight: header ? 600 : 400,
+        color: header ? ctx.c.muted : ctx.c.text,
+      }),
+    );
+    const height = Math.max(...blocks.map((block) => block.height)) + 20;
+    const end = y + height;
+    assertLayoutHeight(end, ctx.nodeId);
+    svg += rect(0, y, w, height, header ? ctx.c.surface : ctx.c.canvas);
+    for (const [index, block] of blocks.entries())
+      svg += g(index * cw + 10, y + 10, block.svg);
+    svg += line(0, end, w, end, ctx.c.border);
+    y = end;
+  }
+  return { height: y, svg };
+}
+function* tableBlocks(p, w, ctx) {
+  const mobile = w < Math.max(420, p.columns.length * 96);
+  if (mobile) {
+    for (const [index, row] of p.rows.entries()) {
+      const body = stack(
+        tableFields(row, p.columns, w - 24, ctx),
+        9,
+        ctx.nodeId,
+      );
+      yield panel(w, ctx, body, {
+        padding: 12,
+        fill: index % 2 ? ctx.c.surface : ctx.c.canvas,
+      });
+    }
+    if (!p.rows.length)
+      yield textBlock(p.columns.join(' • '), w, ctx, { weight: 600 });
+  } else {
+    yield tableGrid(p, w, ctx);
+  }
+  if (p.caption) yield textBlock(p.caption, w, ctx, { size: 12, color: ctx.c.muted });
+}
+export function table(p, w, ctx) {
+  return stack(tableBlocks(p, w, ctx), 8, ctx.nodeId);
+}
+function chartLegend(items, width, ctx, gap) {
+  return stack(
+    items.map(({ label, color }) => {
+      const block = textBlock(label, width - 20, ctx, { size: 12 });
+      return {
+        height: block.height,
+        svg: rect(0, 4, 10, 10, color, 'none', 2) + g(20, 0, block.svg),
+      };
+    }),
+    gap,
+    ctx.nodeId,
+  );
+}
+
+function pieChart(p, width, ctx) {
+  const categories = p.data.map((point, index) => ({
+    label: point.label,
+    value: point.values[p.series[0].key],
+    color: ctx.c.chart[index],
+  }));
+  const total = categories.reduce((sum, point) => sum + point.value, 0);
+  const radius = Math.min(95, (width - 12) / 2);
+  const cx = width / 2;
+  const cy = radius + 10;
+  let start = -Math.PI / 2;
+  let svg = '';
+  for (const { value, color } of categories) {
+    const fraction = value / total;
+    if (fraction <= 0) continue;
+    if (fraction === 1) {
+      svg += circle(cx, cy, radius, color);
+      continue;
+    }
+    const end = start + fraction * Math.PI * 2;
+    const x1 = cx + radius * Math.cos(start);
+    const y1 = cy + radius * Math.sin(start);
+    const x2 = cx + radius * Math.cos(end);
+    const y2 = cy + radius * Math.sin(end);
+    svg += path(
+      `M${num(cx)} ${num(cy)}L${num(x1)} ${num(y1)}A${num(radius)} ${num(radius)} 0 ${fraction > 0.5 ? 1 : 0} 1 ${num(x2)} ${num(y2)}Z`,
+      ctx.c.canvas,
+      1,
+      color,
+    );
+    start = end;
+  }
+  svg += circle(cx, cy, radius * 0.57, ctx.c.canvas);
+  const legend = categories.map(({ label, value, color }) => ({
+    label: `${label} · ${value} (${((100 * value) / total).toFixed(1)}%)`,
+    color,
+  }));
+  return [
+    { height: 2 * radius + 20, svg },
+    p.unit ? textBlock(p.unit, width, ctx, { size: 12, color: ctx.c.muted }) : null,
+    chartLegend(legend, width, ctx, 5),
+  ];
+}
+
+function cartesianChart(p, width, ctx) {
+  const top = 14;
+  const plotHeight = 170;
+  const values = p.data.flatMap((point) =>
+    p.series.map(({ key }) => point.values[key]),
+  );
+  const low = Math.min(0, ...values);
+  const maximum = Math.max(0, ...values);
+  const high = low === maximum ? 1 : maximum;
+  const range = high - low;
+  const yPosition = (value) =>
+    top + plotHeight - ((value - low) / range) * plotHeight;
+  const zero = yPosition(0);
+  const ticks = Array.from({ length: 5 }, (_, i) => {
+    const fraction = i / 4;
+    const value = low + range * fraction;
+    const rounded = Number(value.toPrecision(3));
+    return {
+      y: top + plotHeight * (1 - fraction),
+      label:
+        Math.abs(value) >= 100000 ? rounded.toExponential() : String(rounded),
+    };
+  });
+  const left = Math.max(
+    58,
+    ...ticks.map(({ label }) => Math.ceil(textWidth(label, 10) + 8)),
+  );
+  const plotWidth = width - left - 8;
+  const step = plotWidth / p.data.length;
+  let svg = ticks
+    .map(
+      ({ y, label }) =>
+        line(left, y, left + plotWidth, y, ctx.c.border) +
+        g(
+          0,
+          y - 8,
+          textBlock(label, left - 5, ctx, {
+            size: 10,
+            align: 'end',
+            color: ctx.c.muted,
+          }).svg,
+        ),
+    )
+    .join('');
+  svg += line(left, zero, left + plotWidth, zero, ctx.c.muted);
+
+  const band = (step * 0.78) / p.series.length;
+  p.series.forEach(({ key }, seriesIndex) => {
+    const color = ctx.c.chart[seriesIndex];
+    const points = p.data.map((point, i) => [
+      left + step * (i + 0.5),
+      yPosition(point.values[key]),
+    ]);
+    if (p.kind === 'bar') {
+      for (const [x, y] of points) {
+        const barX = x - (band * p.series.length) / 2 + seriesIndex * band;
+        svg += rect(
+          barX,
+          Math.min(y, zero),
+          band * 0.9,
+          Math.abs(y - zero),
+          color,
+          'none',
+          Math.min(2, band / 4),
+        );
+      }
+      return;
+    }
+    const dataPath = points
+      .map(([x, y], i) => `${i ? 'L' : 'M'}${num(x)} ${num(y)}`)
+      .join('');
+    if (p.kind === 'area') {
+      const closed = `${dataPath}L${num(points.at(-1)[0])} ${num(zero)}L${num(points[0][0])} ${num(zero)}Z`;
+      svg += `<g opacity="0.14">${path(closed, 'none', 0, color)}</g>`;
+    }
+    svg += path(dataPath, color, 2);
+    if (points.length <= 25)
+      for (const [x, y] of points) svg += circle(x, y, 2.7, color);
+  });
+
+  const labelCount = Math.max(1, Math.floor(plotWidth / 64));
+  const interval = Math.ceil(p.data.length / labelCount);
+  const labelWidth = Math.min(64, Math.max(step * interval, 25));
+  let labelHeight = 14;
+  for (let i = 0; i < p.data.length; i += interval) {
+    const label = textBlock(p.data[i].label, labelWidth, ctx, {
+      size: 10,
+      color: ctx.c.muted,
+      align: 'center',
+    });
+    labelHeight = Math.max(labelHeight, label.height);
+    const x = Math.min(
+      width - labelWidth,
+      Math.max(0, left + step * (i + 0.5) - labelWidth / 2),
+    );
+    svg += g(x, top + plotHeight + 7, label.svg);
+  }
+  const legend = p.series.map(({ label }, i) => ({
+    label,
+    color: ctx.c.chart[i],
+  }));
+  return [
+    { height: top + plotHeight + 9 + labelHeight, svg },
+    p.unit ? textBlock(p.unit, width, ctx, { size: 12, color: ctx.c.muted }) : null,
+    chartLegend(legend, width, ctx, 4),
+  ];
+}
+
+export function chart(p, w, ctx) {
+  const width = w - cardInset;
+  const title = p.title ? textBlock(p.title, width, ctx, { weight: 600 }) : null;
+  const chartBlocks =
+    p.kind === 'pie' ? pieChart(p, width, ctx) : cartesianChart(p, width, ctx);
+  const body = stack([title, ...chartBlocks], 10, ctx.nodeId);
+  const values = p.data
+    .map(
+      (point) =>
+        `${point.label}: ${p.series.map(({ label, key }) => `${label} ${point.values[key]}`).join(', ')}`,
+    )
+    .join('; ');
+  return panel(w, ctx, {
+    height: body.height,
+    svg: `<desc>${esc(values)}</desc>` + body.svg,
+  });
+}

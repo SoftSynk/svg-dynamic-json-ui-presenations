@@ -48,7 +48,8 @@ def source_files(project):
         path = Path(name)
         if not name or path.as_posix() != name or path.is_absolute() or '..' in path.parts:
             raise ValueError(f'Invalid release path: {name}')
-        if (name == MANIFEST or name.startswith('frontend/dist/')
+        if (name in {MANIFEST, '.claude/settings.local.json'}
+                or name.startswith(('frontend/dist/', '.claude/presentations/'))
                 or EXCLUDED_DIRECTORIES.intersection(path.parts)
                 or path.name in EXCLUDED_FILES or path.name.startswith('.env.')
                 or path.suffix == '.pyc'):

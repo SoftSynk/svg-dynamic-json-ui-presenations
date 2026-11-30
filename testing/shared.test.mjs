@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { parsePresentation } from '../rendering-engine/index.mjs';
 import { evaluate, exportPng, highlightEditorJson, highlightJson, readImport } from '../playground/shared.mjs';
 import * as studio from '../playground/shared.mjs';
+import { createPresentationSession } from '../studio/session.mjs';
 
 const deck = await readFile(new URL('../examples/json/deck.json', import.meta.url), 'utf8');
 
@@ -19,6 +20,47 @@ test('preview aspect overrides leave a reusable normalized document unchanged', 
   assert.deepEqual(square.doc, before);
   assert.deepEqual(document, before);
   assert.equal(studio.renderDraft(document, { width: 1280, slideIndex: 1 }).output.svg, original.output.svg);
+});
+
+test('session saves a valid pending draft once and retains the last successful preview and reference', () => {
+  const saved = [];
+  const session = createPresentationSession(raw => saved.push(raw));
+  const first = { raw: deck, persist: false, referenceId: 'first' };
+  const view = { width: 840, theme: 'document', aspect: 'document', slideIndex: 0 };
+  const opened = session.evaluate(first, view);
+  assert.ok(opened.last?.output.svg);
+  assert.deepEqual(saved, []);
+
+  const next = {
+    raw: JSON.stringify({ ...JSON.parse(deck), title: 'Edited deck', tokens: { text: '#202020' } }),
+    persist: true,
+    referenceId: 'second',
+  };
+  session.flushDraft(next);
+  const layoutError = session.evaluate(next, { ...view, theme: 'dark' });
+  assert.match(layoutError.error, /contrast/);
+  assert.equal(layoutError.sourceInvalid, false);
+  assert.equal(layoutError.document.title, 'Edited deck');
+  assert.equal(layoutError.last, opened.last);
+  assert.equal(layoutError.referenceId, 'first');
+  assert.deepEqual(saved, [next.raw]);
+
+  const invalidSource = session.evaluate({ ...next, raw: '{' }, view);
+  assert.equal(invalidSource.sourceInvalid, true);
+  assert.equal(invalidSource.document, layoutError.document);
+  assert.equal(invalidSource.last, opened.last);
+  assert.deepEqual(saved, [next.raw]);
+
+  const recovered = session.evaluate(next, view);
+  assert.equal(recovered.error, '');
+  assert.equal(recovered.referenceId, 'second');
+  assert.notEqual(recovered.last, opened.last);
+  assert.deepEqual(saved, [next.raw]);
+
+  const reopened = session.evaluate({ ...next, persist: false }, view);
+  assert.deepEqual(reopened.document, recovered.document);
+  assert.notEqual(reopened.document, recovered.document);
+  assert.deepEqual(saved, [next.raw]);
 });
 
 test('readImport preserves valid UTF-8 and refuses replacement of invalid bytes', async () => {

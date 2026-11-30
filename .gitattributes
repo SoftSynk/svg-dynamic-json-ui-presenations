@@ -1,0 +1,11 @@
+* text=auto
+/examples/svg/** linguist-generated=true
+/reference-assets/svg/** linguist-generated=true
+/examples/fixture-index.json linguist-generated=true
+/rendering-engine/contract.generated.mjs linguist-generated=true
+/playground/diagram-font.generated.mjs linguist-generated=true
+/playground/offline.html linguist-generated=true
+/quality-assurance/manifest-sha256.json linguist-generated=true
+# Keep the upstream font license and its browser copy byte-identical.
+/reference-assets/fonts/INTER-OFL.txt whitespace=-blank-at-eol
+/frontend/public/inter-OFL.txt whitespace=-blank-at-eol

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { contrast } from '../../rendering-engine/validate.mjs';
+import tokens from '../../design-system/tokens.json' with { type: 'json' };
 import { openStudio, selectFixture } from './studio-page.mjs';
 
 const examples = fileURLToPath(new URL('../../examples/json/', import.meta.url));
@@ -63,6 +64,17 @@ test('subpath build renders local assets and preserves preview on invalid edits'
   expect(errors).toEqual([]);
 });
 
+test('the settings validation slide keeps both outgoing branches on a narrow artboard', async ({ page }) => {
+  const studio = await openStudio(page);
+  await selectFixture(studio, 'composition', 'Settings validation');
+  await studio.select('Width').selectOption('360');
+  await expect(studio.svg).toHaveAttribute('width', '360');
+  for (const destination of ['Database', 'Cache']) {
+    await expect(studio.svg.getByText(`Settings engine → ${destination}`, { exact: true })).toBeVisible();
+  }
+  await expect(studio.svg.getByText('Validation rule', { exact: true })).toBeVisible();
+});
+
 test('slide controls, token override, layout inspector and transcript are operable', async ({ page }) => {
   const studio = await openStudio(page);
   await selectFixture(studio, 'deck', 'Executive overview');
@@ -111,6 +123,9 @@ test('real JSON, SVG and PNG downloads round-trip from the production app', asyn
   ]);
   await chooser.setFiles(join(examples, 'bindings.json'));
   await expect(studio.svgTitle).toHaveText('Runtime data binding');
+  await expect(studio.template).toHaveValue('');
+  await studio.checkbox('Reference').check();
+  await expect(page.getByText('This slide has no reference.')).toBeVisible();
 
   await studio.editor.fill(JSON.stringify(JSON.parse(await fixtureText('bindings'))));
   await studio.button('Format').click();
@@ -169,6 +184,9 @@ test('draft restore recovers a valid document after an invalid session edit', as
   await expect(studio.status).toHaveAttribute('data-state', 'valid');
   await studio.button('Restore draft').click();
   await expect(studio.svgTitle).toHaveText(draft.title);
+  await expect(studio.template).toHaveValue('');
+  await studio.checkbox('Reference').check();
+  await expect(page.getByText('This slide has no reference.')).toBeVisible();
   expect(JSON.parse(await studio.editor.inputValue())).toEqual(draft);
 });
 
@@ -189,7 +207,7 @@ test('light and dark interface states pass axe WCAG A/AA rules', async ({ page }
     expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) })), state).toEqual([]);
 
     // Axe cannot resolve compositing behind the transparent edit layer and SVG text.
-    const pairs = await page.evaluate(() => {
+    const pairs = await page.evaluate(palette => {
       const editor = getComputedStyle(document.querySelector('.json-editor'));
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 1;
@@ -201,16 +219,17 @@ test('light and dark interface states pass axe WCAG A/AA rules', async ({ page }
         return '#' + pixel.map(channel => channel.toString(16).padStart(2, '0')).join('');
       };
       const editorBackground = rgb(editor.backgroundColor);
-      const svgStyle = getComputedStyle(document.querySelector('.canvas'));
+      const artboard = document.querySelector('.canvas > svg');
       const editorInks = [
         editor.color, ...['key', 'string', 'number', 'literal'].map(kind => editor.getPropertyValue('--code-' + kind)),
       ];
-      const svgInks = [...new Set(Array.from(document.querySelectorAll('.canvas > svg text'), item => rgb(getComputedStyle(item).fill)))];
+      const svgInks = [...new Set(Array.from(artboard.querySelectorAll('text'), item => rgb(getComputedStyle(item).fill)))];
+      const svgBackgrounds = [rgb(getComputedStyle(artboard.querySelector(':scope > rect')).fill), palette.surface];
       return [
         ...editorInks.map(value => [rgb(value), editorBackground]),
-        ...svgInks.flatMap(ink => ['canvas', 'surface'].map(background => [ink, rgb(svgStyle.getPropertyValue('--' + background))])),
+        ...svgInks.flatMap(ink => svgBackgrounds.map(background => [ink, background])),
       ];
-    });
+    }, tokens[state]);
     const lowestContrast = Math.min(...pairs.map(([ink, background]) => contrast(ink, background)));
     expect(lowestContrast, state + ' editor and SVG text contrast').toBeGreaterThanOrEqual(4.5);
     await test.info().attach('axe-review-' + state, {

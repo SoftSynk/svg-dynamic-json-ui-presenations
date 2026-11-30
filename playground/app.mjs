@@ -1,17 +1,26 @@
 import {
-  renderDraft, saveDraft, observeDraft, resetDraft, download, exportPng, readImport, fetchJson, highlightEditorJson,
+  saveDraft, observeDraft, resetDraft,
+  download, exportPng, readImport, fetchJson, fetchText, highlightEditorJson,
 } from './shared.mjs';
-import { tokens, contracts } from '../rendering-engine/contract.generated.mjs';
-import { parsePresentation } from '../rendering-engine/index.mjs';
+import {
+  createPresentationSession, editDelay, exampleWidth, narrowPreviewQuery, preferredWidth,
+  previewAspects, previewThemes, previewWidths, renderDraft, viewOptionLabel,
+} from '../studio/session.mjs';
+import { loadDiagramFont, withDiagramFont } from './diagram-font.mjs';
+import { diagramArtboard, diagramUsesInter } from '../rendering-engine/diagram.mjs';
+import { tokens } from '../rendering-engine/contract.generated.mjs';
+import { createCatalog, referenceAssets } from '../studio/catalog.mjs';
 import { markup } from './markup.mjs';
-import { formatJson, setThemeToken } from './source.mjs';
+import { formatExample, formatJson, setThemeToken, themeTokenNames } from './source.mjs';
 
-const tokenNames = ['canvas', 'surface', 'border', 'text', 'muted', 'success', 'warning', 'danger', 'info'];
 const inspectorPrompt = 'Select a component or click the preview.';
 
 export function mountStudio(root, { assetBase = '../' } = {}) {
   root.innerHTML = markup;
   const byId = id => root.querySelector('#' + id);
+  const workspace = byId('workspace');
+  const showEditor = byId('showEditor');
+  const showPreview = byId('showPreview');
   const editor = byId('json');
   const editorWrap = editor.parentElement;
   const highlight = byId('highlight');
@@ -21,7 +30,10 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   const notice = byId('notice');
   const editorNotice = byId('editorNotice');
   const canvas = byId('canvas');
+  const artwork = byId('artwork');
+  const checkControls = byId('checkControls');
   const catalog = byId('examples');
+  const width = byId('width');
   const slide = byId('slide');
   const fileInput = byId('import');
   const restore = byId('restore');
@@ -30,27 +42,40 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   const debug = byId('debug');
   const reference = byId('reference');
   const tokenInputs = new Map();
+  const checkButtons = new Map();
 
-  let manifest = [];
+  let exampleCatalog;
   let activeExample;
+  let renderedReferenceId = '';
+  let referenceAssetKey;
   let last;
   let controlsDocument;
-  let parsedSource;
+  let diagramMode;
   let savedDraft = null;
-  let needsSave = false;
+  let source = { raw: '', persist: false, referenceId: '' };
   let renderTimer;
   let sourceRevision = 0;
   let disposed = false;
   let inspectable = new Map();
   let selectedNode;
 
-  const stopDraftObserver = observeDraft(updateSavedDraft);
-  if (window.matchMedia('(max-width: 36rem)').matches) byId('width').value = '360';
+  const session = createPresentationSession(raw => {
+    saveDraft(raw);
+    updateSavedDraft(raw);
+  });
+  const flushDraft = () => session.flushDraft(source);
+  const stopDraftObserver = observeDraft(updateSavedDraft, flushDraft);
+  const narrowPreview = () => window.matchMedia(narrowPreviewQuery).matches;
+  width.append(...previewWidths.map(value => new Option(value + ' px', String(value))));
+  width.value = String(preferredWidth(narrowPreview()));
+  for (const [id, values] of [['theme', previewThemes], ['aspect', previewAspects]]) {
+    byId(id).append(...values.map(value => new Option(viewOptionLabel(value), value)));
+  }
 
   function options() {
     return {
-      width: Number(byId('width').value),
-      theme: byId('theme').value === 'document' ? undefined : byId('theme').value,
+      width: width.value === 'original' ? 'original' : Number(width.value),
+      theme: byId('theme').value,
       slideIndex: Number(slide.value),
       aspect: byId('aspect').value,
     };
@@ -66,10 +91,14 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     }
     validationAlert.textContent = sourceError;
     validationAlert.hidden = !sourceError;
-    viewAlert.textContent = viewError && last ? viewError + ' Showing the last valid preview.' : viewError;
-    viewAlert.hidden = !viewError;
+    const staleSource = Boolean(sourceError && last);
+    viewAlert.classList.toggle('view-warning', staleSource);
+    viewAlert.setAttribute('role', staleSource ? 'status' : 'alert');
+    viewAlert.textContent = staleSource ? 'Showing the last valid preview.' :
+      viewError && last ? viewError + ' Showing the last valid preview.' : viewError;
+    viewAlert.hidden = !viewError && !staleSource;
     let nextStatus = 'Valid';
-    if (sourceError) nextStatus = last ? 'Invalid · last valid preview' : 'Invalid source';
+    if (sourceError) nextStatus = 'Invalid source';
     else if (viewError) nextStatus = 'View error';
     if (status.textContent !== nextStatus) status.textContent = nextStatus;
     status.dataset.state = sourceError || viewError ? 'invalid' : 'valid';
@@ -103,18 +132,18 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   }
 
   function updateReference() {
-    const slideNumber = (last?.slideIndex ?? 0) + 1;
-    const show = Boolean(last && activeExample && byId('compare').checked
-      && slideNumber <= (activeExample.slides ?? 1));
-    byId('referenceCol').hidden = !show;
-    byId('previewGrid').classList.toggle('compare', show);
-    if (!show) return;
-
-    const key = activeExample.reference.replace('--s1--', '--s' + slideNumber + '--');
+    const key = byId('compare').checked
+      ? referenceAssets(exampleCatalog?.get(renderedReferenceId), last?.slideIndex ?? -1)?.svg
+      : undefined;
+    byId('referenceCol').hidden = !key;
+    byId('previewGrid').classList.toggle('compare', Boolean(key));
+    if (!key) return;
+    if (key === referenceAssetKey) return;
     const url = assetBase === 'embedded:'
-      ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(globalThis.__studioAssets[key])
+      ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(withDiagramFont(globalThis.__studioAssets[key]))
       : assetBase + key;
-    if (reference.getAttribute('src') !== url) reference.setAttribute('src', url);
+    referenceAssetKey = key;
+    reference.setAttribute('src', url);
   }
 
   function showBounds(node) {
@@ -150,43 +179,80 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     showBounds(inspectable.get(previouslySelected));
   }
 
-  function parseSource(raw) {
-    if (parsedSource?.raw !== raw) {
-      try {
-        parsedSource = { raw, doc: parsePresentation(raw) };
-      } catch (error) {
-        parsedSource = { raw, error };
+  function showWorkspaceView(view) {
+    if (workspace.dataset.mobileView === view) return;
+    workspace.dataset.mobileView = view;
+    showEditor.setAttribute('aria-pressed', String(view === 'editor'));
+    showPreview.setAttribute('aria-pressed', String(view === 'preview'));
+    const top = root.querySelector('.top').offsetHeight;
+    if (window.scrollY > top) window.scrollTo(0, top);
+    if (view === 'preview' && debug.checked) refreshInspector();
+  }
+
+  function diagramToggles(doc, slideIndex) {
+    return diagramMode?.doc === doc && diagramMode.slideIndex === slideIndex
+      ? diagramMode.toggled
+      : undefined;
+  }
+
+  function toggleCheck(id) {
+    const toggled = new Set(diagramToggles(last.doc, last.slideIndex));
+    if (!toggled.delete(id)) toggled.add(id);
+    diagramMode = { doc: last.doc, slideIndex: last.slideIndex, toggled };
+    paintPreview(renderDraft(last.doc, { ...last.options, toggled }));
+  }
+
+  function refreshChecks(checks = []) {
+    const ids = new Set(checks.map(check => check.id));
+    for (const [id, button] of checkButtons) {
+      if (!ids.has(id)) {
+        button.remove();
+        checkButtons.delete(id);
       }
     }
-    if (parsedSource.error) throw parsedSource.error;
-    return parsedSource.doc;
+    for (const check of checks) {
+      let button = checkButtons.get(check.id);
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('role', 'checkbox');
+        button.addEventListener('click', () => toggleCheck(check.id));
+        checkControls.append(button);
+        checkButtons.set(check.id, button);
+      }
+      button.setAttribute('aria-label', check.label);
+      button.setAttribute('aria-checked', String(check.checked));
+      button.style.left = check.x * 100 + '%';
+      button.style.top = check.y * 100 + '%';
+      button.style.width = check.width * 100 + '%';
+      button.style.height = check.height * 100 + '%';
+    }
+    checkControls.hidden = debug.checked || checks.length === 0;
+  }
+
+  function paintPreview(next) {
+    const svgChanged = next.output.svg !== last?.output.svg;
+    last = next;
+    if (svgChanged) {
+      // This is the sole insertion boundary for the engine's validated SVG.
+      if (diagramUsesInter(next.output.svg)) void loadDiagramFont();
+      artwork.innerHTML = next.output.svg;
+      canvas.style.width = next.output.width + 'px';
+      byId('svgSource').textContent = next.output.svg;
+      byId('dimensions').textContent = next.output.width + ' × ' + next.output.height + ' px';
+      if (debug.checked) refreshInspector();
+    }
+    byId('transcript').textContent = next.transcript;
+    refreshChecks(next.output.checks);
+    for (const id of ['exportSvg', 'exportPng', 'copySvg']) {
+      const button = byId(id);
+      if (button.getAttribute('aria-busy') !== 'true') button.disabled = false;
+    }
   }
 
   function updateSavedDraft(raw) {
     savedDraft = raw;
     restore.disabled = raw === null;
-  }
-
-  function persistDraft(raw) {
-    if (!needsSave) return;
-    saveDraft(raw);
-    updateSavedDraft(raw);
-    needsSave = false;
-  }
-
-  function flushDraft() {
-    if (!needsSave) return;
-    const raw = editor.value;
-    try {
-      parseSource(raw);
-      persistDraft(raw);
-    } catch {
-      // Preserve the last saved source when the pending edit is invalid.
-    }
-  }
-
-  function onVisibilityChange() {
-    if (document.visibilityState === 'hidden') flushDraft();
   }
 
   function updateDocumentControls(doc, view) {
@@ -197,9 +263,10 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
       )));
       slide.disabled = doc.slides.length < 2;
     }
-    view.slideIndex = Math.min(view.slideIndex, doc.slides.length - 1);
     slide.value = String(view.slideIndex);
-    const theme = view.theme ?? doc.theme;
+    const hasArtboard = diagramArtboard(doc.slides[view.slideIndex].root);
+    width.querySelector('[value="original"]').hidden = !hasArtboard && view.width !== 'original';
+    const theme = view.theme === 'document' ? doc.theme : view.theme;
     for (const [key, input] of tokenInputs) {
       input.value = doc.tokens[key] ?? tokens[theme][key];
       input.disabled = false;
@@ -209,68 +276,58 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   function render() {
     clearTimeout(renderTimer);
     if (disposed) return;
-    const raw = editor.value;
-    let doc;
-    try {
-      doc = parseSource(raw);
-      persistDraft(raw);
-    } catch (error) {
-      showOutcome({ sourceError: error.message });
+    const result = session.evaluate(source, options(), diagramToggles);
+    if (result.sourceInvalid) {
+      showOutcome({ sourceError: result.error });
       return;
     }
-
-    const view = options();
-    updateDocumentControls(doc, view);
-    let next;
-    try {
-      next = renderDraft(doc, view);
-    } catch (error) {
-      showOutcome({ viewError: error.message });
+    updateDocumentControls(result.document, result.view);
+    if (result.error) {
+      showOutcome({ viewError: result.error });
       return;
     }
-
-    const svgChanged = next.output.svg !== last?.output.svg;
-    last = next;
-    if (svgChanged) {
-      // This is the sole insertion boundary for the engine's validated SVG.
-      canvas.innerHTML = next.output.svg;
-      canvas.style.width = next.output.width + 'px';
-      byId('svgSource').textContent = next.output.svg;
-      byId('dimensions').textContent = next.output.width + ' × ' + next.output.height + ' · SVG';
-      if (debug.checked) refreshInspector();
-    }
-    byId('transcript').textContent = next.transcript;
-    for (const id of ['exportSvg', 'exportPng', 'copySvg']) byId(id).disabled = false;
+    renderedReferenceId = result.referenceId;
+    paintPreview(result.last);
     showOutcome();
     updateReference();
   }
 
-  function setRaw(raw, { persist = true, firstSlide = false } = {}) {
+  function setRaw(raw, { persist = true, firstSlide = false, referenceId = source.referenceId } = {}) {
     sourceRevision++;
     notice.textContent = '';
     editorNotice.textContent = '';
-    needsSave = persist;
-    if (firstSlide) slide.value = '0';
+    if (firstSlide) {
+      slide.value = '0';
+      diagramMode = undefined;
+    }
     editor.value = raw;
+    source = { raw: editor.value, persist, referenceId };
+    catalog.value = referenceId;
     syncHighlight();
     render();
   }
 
   async function selectExample({ clearDraft = false } = {}) {
-    const selected = manifest.find(entry => entry.id === catalog.value);
+    const selected = exampleCatalog?.get(catalog.value) ?? activeExample ?? exampleCatalog?.defaultEntry;
     if (!selected) return;
     const revision = ++sourceRevision;
     try {
-      const data = await fetchJson(assetBase + selected.source);
+      const isReference = selected.category === 'reference';
+      const url = assetBase + selected.source;
+      const raw = isReference ? await fetchText(url) : formatExample(await fetchJson(url));
       if (disposed || revision !== sourceRevision) return;
       if (clearDraft) {
         resetDraft();
         updateSavedDraft(null);
+      } else {
+        flushDraft();
       }
       activeExample = selected;
-      setRaw(JSON.stringify(data, null, 2), { persist: false, firstSlide: true });
+      width.value = String(exampleWidth(options().width, isReference, narrowPreview()));
+      setRaw(raw, { persist: false, firstSlide: true, referenceId: selected.id });
     } catch (error) {
       if (!disposed && revision === sourceRevision) {
+        catalog.value = source.referenceId;
         editorNotice.textContent = error.message;
         if (!last && !editor.value) status.textContent = 'Waiting for JSON';
       }
@@ -285,7 +342,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     }
   }
 
-  for (const key of tokenNames) {
+  for (const key of themeTokenNames) {
     const label = document.createElement('label');
     const input = document.createElement('input');
     input.type = 'color';
@@ -301,16 +358,17 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     sourceRevision++;
     notice.textContent = '';
     editorNotice.textContent = '';
-    needsSave = true;
+    source = { ...source, raw: editor.value, persist: true };
+    catalog.value = source.referenceId;
     syncHighlight();
     clearTimeout(renderTimer);
-    renderTimer = setTimeout(render, 160);
+    renderTimer = setTimeout(render, editDelay);
   }
 
   editor.addEventListener('input', onEdit);
   editor.addEventListener('scroll', syncScroll);
-  window.addEventListener('pagehide', flushDraft);
-  document.addEventListener('visibilitychange', onVisibilityChange);
+  showEditor.addEventListener('click', () => showWorkspaceView('editor'));
+  showPreview.addEventListener('click', () => showWorkspaceView('preview'));
   catalog.addEventListener('change', () => { void selectExample(); });
   for (const id of ['width', 'theme', 'slide', 'aspect']) byId(id).addEventListener('change', render);
   byId('compare').addEventListener('change', updateReference);
@@ -319,6 +377,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     inspectDetails.hidden = !debug.checked;
     inspectDetails.open = debug.checked;
     refreshInspector();
+    refreshChecks(last?.output.checks);
   });
   inspector.addEventListener('change', () => showBounds(inspectable.get(inspector.value)));
   canvas.addEventListener('click', event => {
@@ -339,7 +398,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     editorNotice.textContent = '';
     try {
       const raw = await readImport(file);
-      if (!disposed && revision === sourceRevision) setRaw(raw, { firstSlide: true });
+      if (!disposed && revision === sourceRevision) setRaw(raw, { firstSlide: true, referenceId: '' });
     } catch (error) {
       if (!disposed && revision === sourceRevision) editorNotice.textContent = error.message;
     }
@@ -352,34 +411,38 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     }
   });
 
-  const runAction = action => async () => {
-    notice.textContent = '';
+  const runAction = (action, feedback = notice) => async () => {
+    feedback.textContent = '';
     try {
       await action();
     } catch (error) {
-      if (!disposed) notice.textContent = error.message;
+      if (!disposed) feedback.textContent = error.message;
     }
   };
   byId('exportJson').addEventListener('click', runAction(() => (
     download(editor.value, 'presentation.json', 'application/json')
-  )));
+  ), editorNotice));
   byId('exportSvg').addEventListener('click', runAction(() => (
-    download(last.output.svg, 'presentation.svg', 'image/svg+xml')
+    download(withDiagramFont(last.output.svg), 'presentation.svg', 'image/svg+xml;charset=utf-8')
   )));
   const pngButton = byId('exportPng');
   pngButton.addEventListener('click', runAction(async () => {
     if (pngButton.getAttribute('aria-busy') === 'true') return;
     const { svg, width, height } = last.output;
     pngButton.setAttribute('aria-busy', 'true');
+    pngButton.disabled = true;
+    pngButton.textContent = 'Exporting PNG…';
     try {
-      await exportPng(svg, width, height);
+      await exportPng(withDiagramFont(svg), width, height);
     } finally {
       pngButton.removeAttribute('aria-busy');
+      pngButton.disabled = false;
+      pngButton.textContent = 'Export PNG';
     }
   }));
   byId('copySvg').addEventListener('click', runAction(async () => {
     try {
-      await navigator.clipboard.writeText(last.output.svg);
+      await navigator.clipboard.writeText(withDiagramFont(last.output.svg));
       if (!disposed) notice.textContent = 'SVG copied';
     } catch {
       throw new Error('Clipboard unavailable. Use Export SVG to save a copy.');
@@ -394,28 +457,22 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   });
   byId('reset').addEventListener('click', () => { void selectExample({ clearDraft: true }); });
   restore.addEventListener('click', () => {
-    if (savedDraft !== null) setRaw(savedDraft, { persist: false, firstSlide: true });
+    if (savedDraft !== null) setRaw(savedDraft, { persist: false, firstSlide: true, referenceId: '' });
   });
 
   async function initialize() {
     try {
-      manifest = await fetchJson(assetBase + 'templates/registry.json');
+      const templates = await fetchJson(assetBase + 'templates/registry.json');
       if (disposed) return;
-      const examples = document.createElement('optgroup');
-      examples.label = 'Presentations';
-      for (const example of manifest) examples.append(new Option(example.title, example.id));
-      const components = document.createElement('optgroup');
-      components.label = 'Component catalog';
-      for (const key of Object.keys(contracts)) {
-        const example = {
-          id: 'component-' + key,
-          source: 'examples/json/component-' + key + '.json',
-          reference: 'examples/svg/component-' + key + '--s1--840--light.svg',
-        };
-        manifest.push(example);
-        components.append(new Option(key, example.id));
+      exampleCatalog = createCatalog(templates);
+      for (const { label, items } of exampleCatalog.groups) {
+        if (!items.length) continue;
+        const group = document.createElement('optgroup');
+        group.label = label;
+        group.append(...items.map(entry => new Option(entry.title, entry.id)));
+        catalog.append(group);
       }
-      catalog.append(examples, components);
+      catalog.value = source.referenceId;
       catalog.disabled = false;
       byId('reset').disabled = false;
       if (sourceRevision === 0) await selectExample();
@@ -431,8 +488,6 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   return () => {
     disposed = true;
     clearTimeout(renderTimer);
-    window.removeEventListener('pagehide', flushDraft);
-    document.removeEventListener('visibilitychange', onVisibilityChange);
     stopDraftObserver();
     root.replaceChildren();
   };

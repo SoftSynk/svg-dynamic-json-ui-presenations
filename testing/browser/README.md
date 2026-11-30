@@ -12,7 +12,7 @@ npm --prefix testing test
 
 The test server mounts the built app at `http://127.0.0.1:4178/studio/` with the documented CSP and static security headers. The matrix covers Chromium, Firefox, WebKit, and the Chromium and WebKit touch profiles. Set `STUDIO_TEST_PORT` if the port is occupied. Set `STUDIO_TEST_CHANNELS=chrome,msedge` to add installed branded browsers. `STUDIO_EDGE_EXECUTABLE` optionally points to a different local Edge executable. Reports and failure traces are written to `testing/test-results/` unless `STUDIO_TEST_ARTIFACTS` specifies another location.
 
-The visual tests compare eight reviewed PNG baselines on macOS Apple Silicon using Chromium from the pinned Playwright release. Changes beyond the per-pixel threshold of 0.15 and a maximum changed-pixel ratio of 0.003 fail. To review intended changes, use the following command, then inspect the changed images.
+The visual tests compare eight reviewed PNG baselines on macOS Apple Silicon using Chromium from the pinned Playwright release. Six artwork baselines capture the studio's rendered SVG at its intrinsic dimensions in an isolated page. Two baselines capture the full studio at desktop and narrow viewports. Changes beyond the per-pixel threshold of 0.15 and a maximum changed-pixel ratio of 0.003 fail. To review intended changes, use the following command, then inspect the changed images.
 
 ```sh
 npm --prefix testing test -- --project=chromium --update-snapshots=changed visual.spec.mjs

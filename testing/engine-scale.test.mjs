@@ -7,7 +7,7 @@ import {
   parsePresentation,
   renderPresentation,
 } from '../rendering-engine/index.mjs';
-import { stack, textBlock } from '../rendering-engine/primitives.mjs';
+import { stack, textBlock, wrapText } from '../rendering-engine/primitives.mjs';
 import { transcript } from '../rendering-engine/transcript.mjs';
 
 function presentation(root, data) {
@@ -63,6 +63,18 @@ test('wide glyphs in mono code wrap inside a mobile panel', () => {
     rows.every((row) => row.length * 12 <= 296),
     'wide glyphs exceed the code panel',
   );
+});
+
+test('wrapping preserves flag and joined emoji graphemes in prose and code', () => {
+  for (const unit of ['🇵🇰', '👩🏽‍💻', 'e\u0301']) {
+    for (const mono of [false, true]) {
+      const source = unit.repeat(10);
+      const rows = wrapText(source, 47, 15, mono);
+      assert.ok(rows.length > 1);
+      assert.equal(rows.join(''), source);
+      assert.ok(rows.every(row => row === unit.repeat(row.length / unit.length)));
+    }
+  }
 });
 
 test('the object API caps property key length without rejecting long keys that fit in JSON', () => {
