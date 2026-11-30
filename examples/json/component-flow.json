@@ -1,0 +1,36 @@
+{
+  "version": "1.0",
+  "title": "Flow component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n96",
+        "type": "flow",
+        "props": {
+          "nodes": [
+            {
+              "id": "a",
+              "title": "Input",
+              "icon": "file"
+            },
+            {
+              "id": "b",
+              "title": "Output",
+              "icon": "monitor"
+            }
+          ],
+          "edges": [
+            {
+              "source": "a",
+              "target": "b"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

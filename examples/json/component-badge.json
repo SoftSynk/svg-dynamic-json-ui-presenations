@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "title": "Badge component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n89",
+        "type": "badge",
+        "props": {
+          "label": "Active",
+          "tone": "success"
+        }
+      }
+    }
+  ]
+}

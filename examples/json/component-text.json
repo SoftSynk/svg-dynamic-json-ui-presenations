@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "title": "Text component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n87",
+        "type": "text",
+        "props": {
+          "text": "One clear idea per block."
+        }
+      }
+    }
+  ]
+}

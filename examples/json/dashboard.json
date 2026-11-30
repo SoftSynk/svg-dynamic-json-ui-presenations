@@ -1,0 +1,145 @@
+{
+  "version": "1.0",
+  "title": "Platform overview",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "Illustrative numbers · Not production telemetry",
+      "aspect": "auto",
+      "root": {
+        "id": "n19",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n14",
+            "type": "grid",
+            "props": {
+              "columns": 3
+            },
+            "children": [
+              {
+                "id": "n11",
+                "type": "metric",
+                "props": {
+                  "label": "Requests",
+                  "value": "12.8K",
+                  "change": "+12% vs. previous period",
+                  "tone": "success"
+                }
+              },
+              {
+                "id": "n12",
+                "type": "metric",
+                "props": {
+                  "label": "Success rate",
+                  "value": "99.2%",
+                  "change": "Target ≥ 99%",
+                  "tone": "success"
+                }
+              },
+              {
+                "id": "n13",
+                "type": "metric",
+                "props": {
+                  "label": "P95 latency",
+                  "value": "240 ms",
+                  "change": "Target < 300 ms"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n15",
+            "type": "chart",
+            "props": {
+              "title": "Request volume",
+              "kind": "line",
+              "series": [
+                {
+                  "key": "requests",
+                  "label": "Requests"
+                }
+              ],
+              "data": [
+                {
+                  "label": "Mon",
+                  "values": {
+                    "requests": 1200
+                  }
+                },
+                {
+                  "label": "Tue",
+                  "values": {
+                    "requests": 1450
+                  }
+                },
+                {
+                  "label": "Wed",
+                  "values": {
+                    "requests": 1390
+                  }
+                },
+                {
+                  "label": "Thu",
+                  "values": {
+                    "requests": 1800
+                  }
+                },
+                {
+                  "label": "Fri",
+                  "values": {
+                    "requests": 2150
+                  }
+                },
+                {
+                  "label": "Sat",
+                  "values": {
+                    "requests": 1900
+                  }
+                },
+                {
+                  "label": "Sun",
+                  "values": {
+                    "requests": 2350
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "n18",
+            "type": "section",
+            "props": {
+              "title": "Operational targets",
+              "description": ""
+            },
+            "children": [
+              {
+                "id": "n16",
+                "type": "progress",
+                "props": {
+                  "label": "Migration completion",
+                  "value": 75,
+                  "tone": "info"
+                }
+              },
+              {
+                "id": "n17",
+                "type": "progress",
+                "props": {
+                  "label": "Test coverage",
+                  "value": 82,
+                  "tone": "success"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

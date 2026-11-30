@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "title": "Section component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n84",
+        "type": "section",
+        "props": {
+          "title": "System overview",
+          "description": "A clear separation of concerns."
+        },
+        "children": [
+          {
+            "id": "n83",
+            "type": "text",
+            "props": {
+              "text": "Nested content",
+              "variant": "body"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

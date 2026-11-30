@@ -1,0 +1,98 @@
+[
+  {
+    "id": "architecture",
+    "title": "AI system architecture",
+    "source": "examples/json/architecture.json",
+    "reference": "examples/svg/architecture--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "comparison",
+    "title": "Pragmatic vs. strict DDD",
+    "source": "examples/json/comparison.json",
+    "reference": "examples/svg/comparison--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "dashboard",
+    "title": "Platform overview",
+    "source": "examples/json/dashboard.json",
+    "reference": "examples/svg/dashboard--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "roadmap",
+    "title": "Implementation roadmap",
+    "source": "examples/json/roadmap.json",
+    "reference": "examples/svg/roadmap--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "hierarchy",
+    "title": "Domain-first structure",
+    "source": "examples/json/hierarchy.json",
+    "reference": "examples/svg/hierarchy--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "executive",
+    "title": "Executive summary",
+    "source": "examples/json/executive.json",
+    "reference": "examples/svg/executive--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "features",
+    "title": "Presentation engine capabilities",
+    "source": "examples/json/features.json",
+    "reference": "examples/svg/features--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "editorial",
+    "title": "A visual explanation of configuration",
+    "source": "examples/json/editorial.json",
+    "reference": "examples/svg/editorial--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "analytics",
+    "title": "Analytical views",
+    "source": "examples/json/analytics.json",
+    "reference": "examples/svg/analytics--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "bindings",
+    "title": "Runtime data binding",
+    "source": "examples/json/bindings.json",
+    "reference": "examples/svg/bindings--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "composition",
+    "title": "Composable rendering primitives",
+    "source": "examples/json/composition.json",
+    "reference": "examples/svg/composition--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "deck",
+    "title": "Configuration design brief",
+    "source": "examples/json/deck.json",
+    "reference": "examples/svg/deck--s1--840--light.svg",
+    "category": "deck",
+    "slides": 3
+  }
+]

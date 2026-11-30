@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "title": "Arrow component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n91",
+        "type": "arrow",
+        "props": {
+          "direction": "down"
+        }
+      }
+    }
+  ]
+}

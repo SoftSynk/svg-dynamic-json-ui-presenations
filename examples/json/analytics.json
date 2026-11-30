@@ -1,0 +1,153 @@
+{
+  "version": "1.0",
+  "title": "Analytical views",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "Synthetic dataset for visual testing",
+      "aspect": "auto",
+      "root": {
+        "id": "n58",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n54",
+            "type": "chart",
+            "props": {
+              "title": "Usage by provider",
+              "kind": "bar",
+              "unit": "Requests",
+              "series": [
+                {
+                  "key": "a",
+                  "label": "Provider A"
+                },
+                {
+                  "key": "b",
+                  "label": "Provider B"
+                }
+              ],
+              "data": [
+                {
+                  "label": "Jan",
+                  "values": {
+                    "a": 420,
+                    "b": 320
+                  }
+                },
+                {
+                  "label": "Feb",
+                  "values": {
+                    "a": 520,
+                    "b": 440
+                  }
+                },
+                {
+                  "label": "Mar",
+                  "values": {
+                    "a": 680,
+                    "b": 510
+                  }
+                },
+                {
+                  "label": "Apr",
+                  "values": {
+                    "a": 790,
+                    "b": 590
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "n57",
+            "type": "grid",
+            "props": {
+              "columns": 2
+            },
+            "children": [
+              {
+                "id": "n55",
+                "type": "chart",
+                "props": {
+                  "title": "Traffic mix",
+                  "kind": "pie",
+                  "series": [
+                    {
+                      "key": "share",
+                      "label": "Requests"
+                    }
+                  ],
+                  "data": [
+                    {
+                      "label": "Direct",
+                      "values": {
+                        "share": 54
+                      }
+                    },
+                    {
+                      "label": "Search",
+                      "values": {
+                        "share": 28
+                      }
+                    },
+                    {
+                      "label": "Referral",
+                      "values": {
+                        "share": 18
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "n56",
+                "type": "chart",
+                "props": {
+                  "title": "Net change",
+                  "kind": "area",
+                  "series": [
+                    {
+                      "key": "delta",
+                      "label": "Change"
+                    }
+                  ],
+                  "data": [
+                    {
+                      "label": "Q1",
+                      "values": {
+                        "delta": -12
+                      }
+                    },
+                    {
+                      "label": "Q2",
+                      "values": {
+                        "delta": 6
+                      }
+                    },
+                    {
+                      "label": "Q3",
+                      "values": {
+                        "delta": 16
+                      }
+                    },
+                    {
+                      "label": "Q4",
+                      "values": {
+                        "delta": 24
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

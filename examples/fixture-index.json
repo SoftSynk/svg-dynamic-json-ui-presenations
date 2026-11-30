@@ -1,0 +1,722 @@
+[
+  {
+    "source": "examples/json/analytics.json",
+    "svg": "examples/svg/analytics--s1--840--light.svg",
+    "width": 840,
+    "height": 847,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/analytics.json",
+    "svg": "examples/svg/analytics--s1--360--light.svg",
+    "width": 360,
+    "height": 1143,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/analytics.json",
+    "svg": "examples/svg/analytics--s1--840--dark.svg",
+    "width": 840,
+    "height": 847,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/architecture.json",
+    "svg": "examples/svg/architecture--s1--840--light.svg",
+    "width": 840,
+    "height": 950,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/architecture.json",
+    "svg": "examples/svg/architecture--s1--360--light.svg",
+    "width": 360,
+    "height": 1375,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/architecture.json",
+    "svg": "examples/svg/architecture--s1--840--dark.svg",
+    "width": 840,
+    "height": 950,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/bindings.json",
+    "svg": "examples/svg/bindings--s1--840--light.svg",
+    "width": 840,
+    "height": 518,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/bindings.json",
+    "svg": "examples/svg/bindings--s1--360--light.svg",
+    "width": 360,
+    "height": 660,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/bindings.json",
+    "svg": "examples/svg/bindings--s1--840--dark.svg",
+    "width": 840,
+    "height": 518,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/comparison.json",
+    "svg": "examples/svg/comparison--s1--840--light.svg",
+    "width": 840,
+    "height": 597,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/comparison.json",
+    "svg": "examples/svg/comparison--s1--360--light.svg",
+    "width": 360,
+    "height": 1252,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/comparison.json",
+    "svg": "examples/svg/comparison--s1--840--dark.svg",
+    "width": 840,
+    "height": 597,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-arrow.json",
+    "svg": "examples/svg/component-arrow--s1--840--light.svg",
+    "width": 840,
+    "height": 124,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-arrow.json",
+    "svg": "examples/svg/component-arrow--s1--360--light.svg",
+    "width": 360,
+    "height": 108,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-badge.json",
+    "svg": "examples/svg/component-badge--s1--840--light.svg",
+    "width": 840,
+    "height": 130,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-badge.json",
+    "svg": "examples/svg/component-badge--s1--360--light.svg",
+    "width": 360,
+    "height": 114,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-callout.json",
+    "svg": "examples/svg/component-callout--s1--840--light.svg",
+    "width": 840,
+    "height": 183,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-callout.json",
+    "svg": "examples/svg/component-callout--s1--360--light.svg",
+    "width": 360,
+    "height": 189,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-card.json",
+    "svg": "examples/svg/component-card--s1--840--light.svg",
+    "width": 840,
+    "height": 242,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-card.json",
+    "svg": "examples/svg/component-card--s1--360--light.svg",
+    "width": 360,
+    "height": 226,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-chart.json",
+    "svg": "examples/svg/component-chart--s1--840--light.svg",
+    "width": 840,
+    "height": 370,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-chart.json",
+    "svg": "examples/svg/component-chart--s1--360--light.svg",
+    "width": 360,
+    "height": 354,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-code.json",
+    "svg": "examples/svg/component-code--s1--840--light.svg",
+    "width": 840,
+    "height": 178,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-code.json",
+    "svg": "examples/svg/component-code--s1--360--light.svg",
+    "width": 360,
+    "height": 162,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-comparison.json",
+    "svg": "examples/svg/component-comparison--s1--840--light.svg",
+    "width": 840,
+    "height": 185,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-comparison.json",
+    "svg": "examples/svg/component-comparison--s1--360--light.svg",
+    "width": 360,
+    "height": 264,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-connector.json",
+    "svg": "examples/svg/component-connector--s1--840--light.svg",
+    "width": 840,
+    "height": 136,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-connector.json",
+    "svg": "examples/svg/component-connector--s1--360--light.svg",
+    "width": 360,
+    "height": 108,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-divider.json",
+    "svg": "examples/svg/component-divider--s1--840--light.svg",
+    "width": 840,
+    "height": 103,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-divider.json",
+    "svg": "examples/svg/component-divider--s1--360--light.svg",
+    "width": 360,
+    "height": 87,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-flow.json",
+    "svg": "examples/svg/component-flow--s1--840--light.svg",
+    "width": 840,
+    "height": 314,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-flow.json",
+    "svg": "examples/svg/component-flow--s1--360--light.svg",
+    "width": 360,
+    "height": 298,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-grid.json",
+    "svg": "examples/svg/component-grid--s1--840--light.svg",
+    "width": 840,
+    "height": 124,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-grid.json",
+    "svg": "examples/svg/component-grid--s1--360--light.svg",
+    "width": 360,
+    "height": 108,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-hero.json",
+    "svg": "examples/svg/component-hero--s1--840--light.svg",
+    "width": 840,
+    "height": 253,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-hero.json",
+    "svg": "examples/svg/component-hero--s1--360--light.svg",
+    "width": 360,
+    "height": 283,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-icon.json",
+    "svg": "examples/svg/component-icon--s1--840--light.svg",
+    "width": 840,
+    "height": 126,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-icon.json",
+    "svg": "examples/svg/component-icon--s1--360--light.svg",
+    "width": 360,
+    "height": 110,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-list.json",
+    "svg": "examples/svg/component-list--s1--840--light.svg",
+    "width": 840,
+    "height": 154,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-list.json",
+    "svg": "examples/svg/component-list--s1--360--light.svg",
+    "width": 360,
+    "height": 138,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-markdown.json",
+    "svg": "examples/svg/component-markdown--s1--840--light.svg",
+    "width": 840,
+    "height": 189,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-markdown.json",
+    "svg": "examples/svg/component-markdown--s1--360--light.svg",
+    "width": 360,
+    "height": 173,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-metric.json",
+    "svg": "examples/svg/component-metric--s1--840--light.svg",
+    "width": 840,
+    "height": 227,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-metric.json",
+    "svg": "examples/svg/component-metric--s1--360--light.svg",
+    "width": 360,
+    "height": 211,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-progress.json",
+    "svg": "examples/svg/component-progress--s1--840--light.svg",
+    "width": 840,
+    "height": 139,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-progress.json",
+    "svg": "examples/svg/component-progress--s1--360--light.svg",
+    "width": 360,
+    "height": 123,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-row.json",
+    "svg": "examples/svg/component-row--s1--840--light.svg",
+    "width": 840,
+    "height": 124,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-row.json",
+    "svg": "examples/svg/component-row--s1--360--light.svg",
+    "width": 360,
+    "height": 108,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-section.json",
+    "svg": "examples/svg/component-section--s1--840--light.svg",
+    "width": 840,
+    "height": 196,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-section.json",
+    "svg": "examples/svg/component-section--s1--360--light.svg",
+    "width": 360,
+    "height": 180,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-stack.json",
+    "svg": "examples/svg/component-stack--s1--840--light.svg",
+    "width": 840,
+    "height": 124,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-stack.json",
+    "svg": "examples/svg/component-stack--s1--360--light.svg",
+    "width": 360,
+    "height": 108,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-table.json",
+    "svg": "examples/svg/component-table--s1--840--light.svg",
+    "width": 840,
+    "height": 219,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-table.json",
+    "svg": "examples/svg/component-table--s1--360--light.svg",
+    "width": 360,
+    "height": 324,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-text.json",
+    "svg": "examples/svg/component-text--s1--840--light.svg",
+    "width": 840,
+    "height": 124,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-text.json",
+    "svg": "examples/svg/component-text--s1--360--light.svg",
+    "width": 360,
+    "height": 108,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-timeline.json",
+    "svg": "examples/svg/component-timeline--s1--840--light.svg",
+    "width": 840,
+    "height": 206,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-timeline.json",
+    "svg": "examples/svg/component-timeline--s1--360--light.svg",
+    "width": 360,
+    "height": 190,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-tree.json",
+    "svg": "examples/svg/component-tree--s1--840--light.svg",
+    "width": 840,
+    "height": 147,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/component-tree.json",
+    "svg": "examples/svg/component-tree--s1--360--light.svg",
+    "width": 360,
+    "height": 131,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/composition.json",
+    "svg": "examples/svg/composition--s1--840--light.svg",
+    "width": 840,
+    "height": 596,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/composition.json",
+    "svg": "examples/svg/composition--s1--360--light.svg",
+    "width": 360,
+    "height": 769,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/composition.json",
+    "svg": "examples/svg/composition--s1--840--dark.svg",
+    "width": 840,
+    "height": 596,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/dashboard.json",
+    "svg": "examples/svg/dashboard--s1--840--light.svg",
+    "width": 840,
+    "height": 713,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/dashboard.json",
+    "svg": "examples/svg/dashboard--s1--360--light.svg",
+    "width": 360,
+    "height": 990,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/dashboard.json",
+    "svg": "examples/svg/dashboard--s1--840--dark.svg",
+    "width": 840,
+    "height": 713,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/deck.json",
+    "svg": "examples/svg/deck--s1--840--light.svg",
+    "width": 840,
+    "height": 604,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/deck.json",
+    "svg": "examples/svg/deck--s1--360--light.svg",
+    "width": 360,
+    "height": 892,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/deck.json",
+    "svg": "examples/svg/deck--s1--840--dark.svg",
+    "width": 840,
+    "height": 604,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/deck.json",
+    "svg": "examples/svg/deck--s2--840--light.svg",
+    "width": 840,
+    "height": 597,
+    "theme": "light",
+    "slide": 2
+  },
+  {
+    "source": "examples/json/deck.json",
+    "svg": "examples/svg/deck--s2--360--light.svg",
+    "width": 360,
+    "height": 1252,
+    "theme": "light",
+    "slide": 2
+  },
+  {
+    "source": "examples/json/deck.json",
+    "svg": "examples/svg/deck--s2--840--dark.svg",
+    "width": 840,
+    "height": 597,
+    "theme": "dark",
+    "slide": 2
+  },
+  {
+    "source": "examples/json/deck.json",
+    "svg": "examples/svg/deck--s3--840--light.svg",
+    "width": 840,
+    "height": 628,
+    "theme": "light",
+    "slide": 3
+  },
+  {
+    "source": "examples/json/deck.json",
+    "svg": "examples/svg/deck--s3--360--light.svg",
+    "width": 360,
+    "height": 792,
+    "theme": "light",
+    "slide": 3
+  },
+  {
+    "source": "examples/json/deck.json",
+    "svg": "examples/svg/deck--s3--840--dark.svg",
+    "width": 840,
+    "height": 628,
+    "theme": "dark",
+    "slide": 3
+  },
+  {
+    "source": "examples/json/editorial.json",
+    "svg": "examples/svg/editorial--s1--840--light.svg",
+    "width": 840,
+    "height": 708,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/editorial.json",
+    "svg": "examples/svg/editorial--s1--360--light.svg",
+    "width": 360,
+    "height": 1117,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/editorial.json",
+    "svg": "examples/svg/editorial--s1--840--dark.svg",
+    "width": 840,
+    "height": 708,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/executive.json",
+    "svg": "examples/svg/executive--s1--840--light.svg",
+    "width": 840,
+    "height": 604,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/executive.json",
+    "svg": "examples/svg/executive--s1--360--light.svg",
+    "width": 360,
+    "height": 892,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/executive.json",
+    "svg": "examples/svg/executive--s1--840--dark.svg",
+    "width": 840,
+    "height": 604,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/features.json",
+    "svg": "examples/svg/features--s1--840--light.svg",
+    "width": 840,
+    "height": 571,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/features.json",
+    "svg": "examples/svg/features--s1--360--light.svg",
+    "width": 360,
+    "height": 1182,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/features.json",
+    "svg": "examples/svg/features--s1--840--dark.svg",
+    "width": 840,
+    "height": 571,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/hierarchy.json",
+    "svg": "examples/svg/hierarchy--s1--840--light.svg",
+    "width": 840,
+    "height": 586,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/hierarchy.json",
+    "svg": "examples/svg/hierarchy--s1--360--light.svg",
+    "width": 360,
+    "height": 630,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/hierarchy.json",
+    "svg": "examples/svg/hierarchy--s1--840--dark.svg",
+    "width": 840,
+    "height": 586,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/roadmap.json",
+    "svg": "examples/svg/roadmap--s1--840--light.svg",
+    "width": 840,
+    "height": 628,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/roadmap.json",
+    "svg": "examples/svg/roadmap--s1--360--light.svg",
+    "width": 360,
+    "height": 792,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/roadmap.json",
+    "svg": "examples/svg/roadmap--s1--840--dark.svg",
+    "width": 840,
+    "height": 628,
+    "theme": "dark",
+    "slide": 1
+  }
+]

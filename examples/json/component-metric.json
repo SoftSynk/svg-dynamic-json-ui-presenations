@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "title": "Metric component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n92",
+        "type": "metric",
+        "props": {
+          "label": "Requests",
+          "value": "12.8K",
+          "change": "+12%",
+          "tone": "success"
+        }
+      }
+    }
+  ]
+}

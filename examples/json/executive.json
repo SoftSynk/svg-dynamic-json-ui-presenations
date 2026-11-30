@@ -1,0 +1,99 @@
+{
+  "version": "1.0",
+  "title": "Executive summary",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "16:9",
+      "root": {
+        "id": "n37",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n29",
+            "type": "hero",
+            "props": {
+              "eyebrow": "DECISION BRIEF",
+              "title": "Centralize storage. Decentralize ownership.",
+              "description": "A configuration architecture that grows with your application.",
+              "icon": "layers"
+            }
+          },
+          {
+            "id": "n32",
+            "type": "grid",
+            "props": {
+              "columns": 2
+            },
+            "children": [
+              {
+                "id": "n30",
+                "type": "card",
+                "props": {
+                  "title": "Decision",
+                  "description": "Use typed domain-owned configuration.",
+                  "icon": "check",
+                  "align": "start",
+                  "tone": "success"
+                },
+                "children": []
+              },
+              {
+                "id": "n31",
+                "type": "card",
+                "props": {
+                  "title": "Trade-off",
+                  "description": "Avoid turning configuration into a generic business database.",
+                  "icon": "warning",
+                  "align": "start",
+                  "tone": "neutral"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "n34",
+            "type": "section",
+            "props": {
+              "title": "Why this works",
+              "description": ""
+            },
+            "children": [
+              {
+                "id": "n33",
+                "type": "list",
+                "props": {
+                  "items": [
+                    "One persistence mechanism",
+                    "Independent ownership per domain",
+                    "Explicit responsibilities",
+                    "Predictable configuration updates"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "n35",
+            "type": "divider",
+            "props": {}
+          },
+          {
+            "id": "n36",
+            "type": "text",
+            "props": {
+              "text": "Keep high-frequency operational state outside the settings store.",
+              "variant": "caption"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

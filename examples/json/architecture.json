@@ -1,0 +1,120 @@
+{
+  "version": "1.0",
+  "title": "AI system architecture",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "System design · Example",
+      "aspect": "auto",
+      "root": {
+        "id": "n5",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n1",
+            "type": "text",
+            "props": {
+              "text": "Configuration belongs to the domain that owns it. Keep storage and API integration separate.",
+              "variant": "body"
+            }
+          },
+          {
+            "id": "n2",
+            "type": "flow",
+            "props": {
+              "nodes": [
+                {
+                  "id": "app",
+                  "title": "Application layer",
+                  "description": "Controllers and requests",
+                  "icon": "monitor"
+                },
+                {
+                  "id": "domain",
+                  "title": "Domain actions",
+                  "description": "Business behavior",
+                  "icon": "layers"
+                },
+                {
+                  "id": "gateway",
+                  "title": "AI gateway",
+                  "description": "Provider selection and routing",
+                  "icon": "workflow"
+                },
+                {
+                  "id": "settings",
+                  "title": "Settings",
+                  "description": "Persistent configuration",
+                  "icon": "settings",
+                  "tone": "success"
+                },
+                {
+                  "id": "adapter",
+                  "title": "Provider adapter",
+                  "description": "External API communication",
+                  "icon": "cloud"
+                }
+              ],
+              "edges": [
+                {
+                  "source": "app",
+                  "target": "domain"
+                },
+                {
+                  "source": "domain",
+                  "target": "gateway"
+                },
+                {
+                  "source": "gateway",
+                  "target": "settings"
+                },
+                {
+                  "source": "gateway",
+                  "target": "adapter"
+                }
+              ]
+            }
+          },
+          {
+            "id": "n4",
+            "type": "section",
+            "props": {
+              "title": "Separation of responsibilities",
+              "description": ""
+            },
+            "children": [
+              {
+                "id": "n3",
+                "type": "table",
+                "props": {
+                  "columns": [
+                    "Component",
+                    "Responsibility"
+                  ],
+                  "rows": [
+                    [
+                      "Settings",
+                      "Store configuration"
+                    ],
+                    [
+                      "Actions",
+                      "Execute business operations"
+                    ],
+                    [
+                      "Gateway",
+                      "Select provider and model"
+                    ]
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

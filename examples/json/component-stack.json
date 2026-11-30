@@ -1,0 +1,27 @@
+{
+  "version": "1.0",
+  "title": "Stack component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n78",
+        "type": "stack",
+        "props": {},
+        "children": [
+          {
+            "id": "n77",
+            "type": "text",
+            "props": {
+              "text": "Nested content",
+              "variant": "body"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

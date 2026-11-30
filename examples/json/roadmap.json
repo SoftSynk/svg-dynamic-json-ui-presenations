@@ -1,0 +1,70 @@
+{
+  "version": "1.0",
+  "title": "Implementation roadmap",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n23",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n20",
+            "type": "text",
+            "props": {
+              "text": "Deliver reusable infrastructure first, then increase visual coverage.",
+              "variant": "body"
+            }
+          },
+          {
+            "id": "n21",
+            "type": "timeline",
+            "props": {
+              "items": [
+                {
+                  "title": "Foundation",
+                  "time": "Phase 01",
+                  "description": "React shell, theme tokens, typography and controls."
+                },
+                {
+                  "title": "Contract and validation",
+                  "time": "Phase 02",
+                  "description": "Schema, registry and error messages."
+                },
+                {
+                  "title": "Layout and SVG",
+                  "time": "Phase 03",
+                  "description": "Measure, arrange and render reusable primitives."
+                },
+                {
+                  "title": "Visualizations",
+                  "time": "Phase 04",
+                  "description": "Charts, flows, timelines and responsive comparisons."
+                },
+                {
+                  "title": "Playground and QA",
+                  "time": "Phase 05",
+                  "description": "Import, export, accessibility and regression fixtures."
+                }
+              ]
+            }
+          },
+          {
+            "id": "n22",
+            "type": "callout",
+            "props": {
+              "title": "Exit gate",
+              "text": "A valid JSON document can produce a deterministic SVG without changing frontend code."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

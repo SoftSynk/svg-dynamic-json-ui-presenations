@@ -1,0 +1,71 @@
+{
+  "version": "1.0",
+  "title": "A visual explanation of configuration",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n53",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n49",
+            "type": "hero",
+            "props": {
+              "eyebrow": "ARCHITECTURE NOTES",
+              "title": "Configuration is intent. State is reality.",
+              "description": "The distinction helps you choose the right persistence mechanism.",
+              "icon": "layers"
+            }
+          },
+          {
+            "id": "n50",
+            "type": "markdown",
+            "props": {
+              "text": "## Configuration\nPersistent decisions about application behavior.\n- Which provider should be used?\n- Is registration enabled?\n## Operational state\nTemporary facts about what is happening now."
+            }
+          },
+          {
+            "id": "n51",
+            "type": "table",
+            "props": {
+              "columns": [
+                "Question",
+                "Storage"
+              ],
+              "rows": [
+                [
+                  "Which provider is enabled?",
+                  "Settings"
+                ],
+                [
+                  "Is the provider responding?",
+                  "Monitoring / cache"
+                ],
+                [
+                  "What is the user preference?",
+                  "User data"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "n52",
+            "type": "callout",
+            "props": {
+              "title": "Avoid mixing responsibilities",
+              "text": "Configuration should not become a frequently changing event log.",
+              "tone": "warning"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

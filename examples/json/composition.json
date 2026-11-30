@@ -1,0 +1,120 @@
+{
+  "version": "1.0",
+  "title": "Composable rendering primitives",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n76",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n65",
+            "type": "card",
+            "props": {
+              "title": "Application",
+              "description": "Requests and controllers",
+              "icon": "monitor",
+              "align": "center",
+              "tone": "neutral"
+            },
+            "children": []
+          },
+          {
+            "id": "n66",
+            "type": "arrow",
+            "props": {
+              "direction": "down"
+            }
+          },
+          {
+            "id": "n67",
+            "type": "card",
+            "props": {
+              "title": "Settings engine",
+              "description": "Type-safe configuration",
+              "icon": "settings",
+              "align": "center",
+              "tone": "success"
+            },
+            "children": []
+          },
+          {
+            "id": "n68",
+            "type": "connector",
+            "props": {
+              "branches": 2
+            }
+          },
+          {
+            "id": "n71",
+            "type": "grid",
+            "props": {
+              "columns": 2
+            },
+            "children": [
+              {
+                "id": "n69",
+                "type": "card",
+                "props": {
+                  "title": "Database",
+                  "description": "Persistent storage",
+                  "icon": "database",
+                  "align": "center",
+                  "tone": "neutral"
+                },
+                "children": []
+              },
+              {
+                "id": "n70",
+                "type": "card",
+                "props": {
+                  "title": "Cache",
+                  "description": "Fast reads",
+                  "icon": "layers",
+                  "align": "center",
+                  "tone": "neutral"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "n72",
+            "type": "divider",
+            "props": {}
+          },
+          {
+            "id": "n75",
+            "type": "row",
+            "props": {},
+            "children": [
+              {
+                "id": "n73",
+                "type": "icon",
+                "props": {
+                  "name": "shield",
+                  "size": "xl"
+                }
+              },
+              {
+                "id": "n74",
+                "type": "badge",
+                "props": {
+                  "label": "Validated",
+                  "tone": "success"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

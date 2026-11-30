@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "title": "Divider component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n90",
+        "type": "divider",
+        "props": {}
+      }
+    }
+  ]
+}

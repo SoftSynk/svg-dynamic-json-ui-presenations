@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "title": "Callout component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n99",
+        "type": "callout",
+        "props": {
+          "title": "Note",
+          "text": "Configuration is not operational state."
+        }
+      }
+    }
+  ]
+}

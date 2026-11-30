@@ -1,0 +1,251 @@
+{
+  "version": "1.0",
+  "title": "Configuration design brief",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "16:9",
+      "root": {
+        "id": "n37",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n29",
+            "type": "hero",
+            "props": {
+              "eyebrow": "DECISION BRIEF",
+              "title": "Centralize storage. Decentralize ownership.",
+              "description": "A configuration architecture that grows with your application.",
+              "icon": "layers"
+            }
+          },
+          {
+            "id": "n32",
+            "type": "grid",
+            "props": {
+              "columns": 2
+            },
+            "children": [
+              {
+                "id": "n30",
+                "type": "card",
+                "props": {
+                  "title": "Decision",
+                  "description": "Use typed domain-owned configuration.",
+                  "icon": "check",
+                  "align": "start",
+                  "tone": "success"
+                },
+                "children": []
+              },
+              {
+                "id": "n31",
+                "type": "card",
+                "props": {
+                  "title": "Trade-off",
+                  "description": "Avoid turning configuration into a generic business database.",
+                  "icon": "warning",
+                  "align": "start",
+                  "tone": "neutral"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "n34",
+            "type": "section",
+            "props": {
+              "title": "Why this works",
+              "description": ""
+            },
+            "children": [
+              {
+                "id": "n33",
+                "type": "list",
+                "props": {
+                  "items": [
+                    "One persistence mechanism",
+                    "Independent ownership per domain",
+                    "Explicit responsibilities",
+                    "Predictable configuration updates"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "n35",
+            "type": "divider",
+            "props": {}
+          },
+          {
+            "id": "n36",
+            "type": "text",
+            "props": {
+              "text": "Keep high-frequency operational state outside the settings store.",
+              "variant": "caption"
+            }
+          }
+        ]
+      },
+      "title": "Executive overview"
+    },
+    {
+      "id": "slide2",
+      "subtitle": "",
+      "aspect": "16:9",
+      "root": {
+        "id": "n10",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n6",
+            "type": "text",
+            "props": {
+              "text": "Choose the boundary that solves a real problem, not the pattern with the most layers.",
+              "variant": "body"
+            }
+          },
+          {
+            "id": "n7",
+            "type": "comparison",
+            "props": {
+              "items": [
+                {
+                  "title": "Pragmatic DDD",
+                  "description": "Laravel Beyond CRUD",
+                  "icon": "zap",
+                  "points": [
+                    "Direct settings dependency",
+                    "Less boilerplate",
+                    "Fast integration"
+                  ]
+                },
+                {
+                  "title": "Strict DDD",
+                  "description": "Hexagonal architecture",
+                  "icon": "shield",
+                  "points": [
+                    "Contracts at boundaries",
+                    "Replaceable adapters",
+                    "Stronger framework isolation"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "n8",
+            "type": "table",
+            "props": {
+              "columns": [
+                "Factor",
+                "Pragmatic",
+                "Strict"
+              ],
+              "rows": [
+                [
+                  "Complexity",
+                  "Lower",
+                  "Higher"
+                ],
+                [
+                  "Coupling",
+                  "Framework-aware",
+                  "Lower"
+                ],
+                [
+                  "Best fit",
+                  "Product delivery",
+                  "Complex boundaries"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "n9",
+            "type": "callout",
+            "props": {
+              "title": "Decision rule",
+              "text": "Introduce abstraction when it protects a meaningful boundary."
+            }
+          }
+        ]
+      },
+      "title": "Architectural trade-offs"
+    },
+    {
+      "id": "slide3",
+      "subtitle": "",
+      "aspect": "16:9",
+      "root": {
+        "id": "n23",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n20",
+            "type": "text",
+            "props": {
+              "text": "Deliver reusable infrastructure first, then increase visual coverage.",
+              "variant": "body"
+            }
+          },
+          {
+            "id": "n21",
+            "type": "timeline",
+            "props": {
+              "items": [
+                {
+                  "title": "Foundation",
+                  "time": "Phase 01",
+                  "description": "React shell, theme tokens, typography and controls."
+                },
+                {
+                  "title": "Contract and validation",
+                  "time": "Phase 02",
+                  "description": "Schema, registry and error messages."
+                },
+                {
+                  "title": "Layout and SVG",
+                  "time": "Phase 03",
+                  "description": "Measure, arrange and render reusable primitives."
+                },
+                {
+                  "title": "Visualizations",
+                  "time": "Phase 04",
+                  "description": "Charts, flows, timelines and responsive comparisons."
+                },
+                {
+                  "title": "Playground and QA",
+                  "time": "Phase 05",
+                  "description": "Import, export, accessibility and regression fixtures."
+                }
+              ]
+            }
+          },
+          {
+            "id": "n22",
+            "type": "callout",
+            "props": {
+              "title": "Exit gate",
+              "text": "A valid JSON document can produce a deterministic SVG without changing frontend code."
+            }
+          }
+        ]
+      },
+      "title": "Implementation sequence"
+    }
+  ]
+}

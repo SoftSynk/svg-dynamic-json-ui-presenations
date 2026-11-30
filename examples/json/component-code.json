@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "title": "Code component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n102",
+        "type": "code",
+        "props": {
+          "language": "js",
+          "code": "const result = render(document);"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "version": "1.0",
+  "title": "Runtime data binding",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n64",
+        "type": "script",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n59",
+            "type": "text",
+            "props": {
+              "text": "Update data.metrics.requests and render again. The presentation structure stays unchanged.",
+              "variant": "body"
+            }
+          },
+          {
+            "id": "n62",
+            "type": "grid",
+            "props": {
+              "columns": 2
+            },
+            "children": [
+              {
+                "id": "n60",
+                "type": "metric",
+                "props": {
+                  "label": "Requests",
+                  "value": 0
+                },
+                "bind": {
+                  "value": "/metrics/requests"
+                }
+              },
+              {
+                "id": "n61",
+                "type": "metric",
+                "props": {
+                  "label": "Success rate",
+                  "value": "—"
+                },
+                "bind": {
+                  "value": "/metrics/success"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n63",
+            "type": "chart",
+            "props": {
+              "kind": "bar",
+              "series": [
+                {
+                  "key": "v",
+                  "label": "Requests"
+                }
+              ],
+              "data": [
+                {
+                  "label": "Fallback",
+                  "values": {
+                    "v": 0
+                  }
+                }
+              ]
+            },
+            "bind": {
+              "data": "/series"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "data": {
+    "metrics": {
+      "requests": 12800,
+      "success": "99.2%"
+    },
+    "series": [
+      {
+        "label": "Mon",
+        "values": {
+          "v": 1200
+        }
+      },
+      {
+        "label": "Tue",
+        "values": {
+          "v": 1450
+        }
+      },
+      {
+        "label": "Wed",
+        "values": {
+          "v": 1390
+        }
+      }
+    ]
+  }
+}

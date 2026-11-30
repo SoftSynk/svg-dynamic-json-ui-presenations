@@ -1,0 +1,27 @@
+{
+  "version": "1.0",
+  "title": "Invalid table",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n108",
+        "type": "table",
+        "props": {
+          "columns": [
+            "a",
+            "b"
+          ],
+          "rows": [
+            [
+              "a"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

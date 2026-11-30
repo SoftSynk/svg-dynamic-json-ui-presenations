@@ -1,0 +1,1333 @@
+{
+  "stack": {
+    "purpose": "Vertical composition",
+    "children": true,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "gap": {
+          "enum": [
+            "compact",
+            "normal",
+            "loose"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "gap": "normal"
+    },
+    "exampleProps": {}
+  },
+  "row": {
+    "purpose": "Responsive equal-width horizontal composition",
+    "children": true,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "gap": {
+          "enum": [
+            "compact",
+            "normal",
+            "loose"
+          ]
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "gap": "normal",
+      "align": "start"
+    },
+    "exampleProps": {}
+  },
+  "grid": {
+    "purpose": "Responsive grid of related content",
+    "children": true,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
+        },
+        "gap": {
+          "enum": [
+            "compact",
+            "normal",
+            "loose"
+          ]
+        }
+      },
+      "required": [
+        "columns"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "gap": "normal"
+    },
+    "exampleProps": {
+      "columns": 3
+    }
+  },
+  "section": {
+    "purpose": "Logical content section",
+    "children": true,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "gap": {
+          "enum": [
+            "compact",
+            "normal",
+            "loose"
+          ]
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "gap": "normal"
+    },
+    "exampleProps": {
+      "title": "System overview",
+      "description": "A clear separation of concerns."
+    }
+  },
+  "card": {
+    "purpose": "Bounded concept or information panel",
+    "children": true,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "icon": {
+          "enum": [
+            "monitor",
+            "database",
+            "settings",
+            "workflow",
+            "layers",
+            "server",
+            "cloud",
+            "shield",
+            "check",
+            "warning",
+            "code",
+            "folder",
+            "file",
+            "user",
+            "users",
+            "chart",
+            "clock",
+            "target",
+            "zap",
+            "globe",
+            "lock",
+            "mail",
+            "search",
+            "box",
+            "arrow-down",
+            "arrow-up",
+            "arrow-left",
+            "arrow-right",
+            "git-branch",
+            "cpu",
+            "book",
+            "calendar",
+            "link",
+            "list",
+            "circle",
+            "sparkles",
+            "refresh",
+            "credit-card",
+            "package",
+            "info"
+          ]
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ]
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "tone": "neutral",
+      "align": "start"
+    },
+    "exampleProps": {
+      "title": "Configuration",
+      "description": "Typed and persistent.",
+      "icon": "settings"
+    }
+  },
+  "text": {
+    "purpose": "Plain text with semantic hierarchy",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "variant": {
+          "enum": [
+            "body",
+            "heading",
+            "caption",
+            "title"
+          ]
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "variant": "body",
+      "align": "start",
+      "tone": "neutral"
+    },
+    "exampleProps": {
+      "text": "One clear idea per block."
+    }
+  },
+  "icon": {
+    "purpose": "Consistent line icon",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "enum": [
+            "monitor",
+            "database",
+            "settings",
+            "workflow",
+            "layers",
+            "server",
+            "cloud",
+            "shield",
+            "check",
+            "warning",
+            "code",
+            "folder",
+            "file",
+            "user",
+            "users",
+            "chart",
+            "clock",
+            "target",
+            "zap",
+            "globe",
+            "lock",
+            "mail",
+            "search",
+            "box",
+            "arrow-down",
+            "arrow-up",
+            "arrow-left",
+            "arrow-right",
+            "git-branch",
+            "cpu",
+            "book",
+            "calendar",
+            "link",
+            "list",
+            "circle",
+            "sparkles",
+            "refresh",
+            "credit-card",
+            "package",
+            "info"
+          ]
+        },
+        "size": {
+          "enum": [
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "size": "lg",
+      "tone": "neutral"
+    },
+    "exampleProps": {
+      "name": "layers"
+    }
+  },
+  "badge": {
+    "purpose": "Small meaningful status",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ]
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "tone": "neutral"
+    },
+    "exampleProps": {
+      "label": "Active",
+      "tone": "success"
+    }
+  },
+  "divider": {
+    "purpose": "Subtle horizontal separator",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "defaults": {},
+    "exampleProps": {}
+  },
+  "arrow": {
+    "purpose": "Simple directional connection",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "direction": {
+          "enum": [
+            "up",
+            "down",
+            "left",
+            "right"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "direction": "down"
+    },
+    "exampleProps": {
+      "direction": "down"
+    }
+  },
+  "metric": {
+    "purpose": "Key numeric or textual measure",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "value": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "change": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ]
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "tone": "neutral"
+    },
+    "exampleProps": {
+      "label": "Requests",
+      "value": "12.8K",
+      "change": "+12%",
+      "tone": "success"
+    }
+  },
+  "progress": {
+    "purpose": "Measurable completion",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ]
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "tone": "info"
+    },
+    "exampleProps": {
+      "label": "Completion",
+      "value": 75
+    }
+  },
+  "table": {
+    "purpose": "Structured comparison or data",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "minItems": 0,
+          "maxItems": 40
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {},
+    "exampleProps": {
+      "columns": [
+        "Layer",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "Domain",
+          "Business rules"
+        ],
+        [
+          "Infrastructure",
+          "Persistence"
+        ]
+      ]
+    }
+  },
+  "chart": {
+    "purpose": "Bar, line, area and pie charts",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "bar",
+            "line",
+            "area",
+            "pie"
+          ]
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              }
+            },
+            "required": [
+              "key",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "values": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                },
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
+                },
+                "maxProperties": 6
+              }
+            },
+            "required": [
+              "label",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 20
+        }
+      },
+      "required": [
+        "kind",
+        "series",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {},
+    "exampleProps": {
+      "kind": "bar",
+      "series": [
+        {
+          "key": "count",
+          "label": "Requests"
+        }
+      ],
+      "data": [
+        {
+          "label": "Mon",
+          "values": {
+            "count": 12
+          }
+        },
+        {
+          "label": "Tue",
+          "values": {
+            "count": 20
+          }
+        }
+      ]
+    }
+  },
+  "flow": {
+    "purpose": "Directed acyclic system or process graph",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "direction": {
+          "enum": [
+            "down",
+            "right"
+          ]
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "icon": {
+                "enum": [
+                  "monitor",
+                  "database",
+                  "settings",
+                  "workflow",
+                  "layers",
+                  "server",
+                  "cloud",
+                  "shield",
+                  "check",
+                  "warning",
+                  "code",
+                  "folder",
+                  "file",
+                  "user",
+                  "users",
+                  "chart",
+                  "clock",
+                  "target",
+                  "zap",
+                  "globe",
+                  "lock",
+                  "mail",
+                  "search",
+                  "box",
+                  "arrow-down",
+                  "arrow-up",
+                  "arrow-left",
+                  "arrow-right",
+                  "git-branch",
+                  "cpu",
+                  "book",
+                  "calendar",
+                  "link",
+                  "list",
+                  "circle",
+                  "sparkles",
+                  "refresh",
+                  "credit-card",
+                  "package",
+                  "info"
+                ]
+              },
+              "tone": {
+                "enum": [
+                  "neutral",
+                  "success",
+                  "warning",
+                  "danger",
+                  "info"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 80
+              }
+            },
+            "required": [
+              "source",
+              "target"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 60
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "nodes",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "direction": "down"
+    },
+    "exampleProps": {
+      "nodes": [
+        {
+          "id": "a",
+          "title": "Input",
+          "icon": "file"
+        },
+        {
+          "id": "b",
+          "title": "Output",
+          "icon": "monitor"
+        }
+      ],
+      "edges": [
+        {
+          "source": "a",
+          "target": "b"
+        }
+      ]
+    }
+  },
+  "timeline": {
+    "purpose": "Ordered milestones",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "time": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "tone": {
+                "enum": [
+                  "neutral",
+                  "success",
+                  "warning",
+                  "danger",
+                  "info"
+                ]
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {},
+    "exampleProps": {
+      "items": [
+        {
+          "title": "Plan",
+          "time": "Week 1"
+        },
+        {
+          "title": "Build",
+          "time": "Week 2"
+        }
+      ]
+    }
+  },
+  "tree": {
+    "purpose": "Hierarchical relationships or files",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "parent": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "icon": {
+                "enum": [
+                  "monitor",
+                  "database",
+                  "settings",
+                  "workflow",
+                  "layers",
+                  "server",
+                  "cloud",
+                  "shield",
+                  "check",
+                  "warning",
+                  "code",
+                  "folder",
+                  "file",
+                  "user",
+                  "users",
+                  "chart",
+                  "clock",
+                  "target",
+                  "zap",
+                  "globe",
+                  "lock",
+                  "mail",
+                  "search",
+                  "box",
+                  "arrow-down",
+                  "arrow-up",
+                  "arrow-left",
+                  "arrow-right",
+                  "git-branch",
+                  "cpu",
+                  "book",
+                  "calendar",
+                  "link",
+                  "list",
+                  "circle",
+                  "sparkles",
+                  "refresh",
+                  "credit-card",
+                  "package",
+                  "info"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "parent",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 80
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {},
+    "exampleProps": {
+      "items": [
+        {
+          "id": "src",
+          "parent": null,
+          "label": "src",
+          "icon": "folder"
+        },
+        {
+          "id": "app",
+          "parent": "src",
+          "label": "app.js",
+          "icon": "file"
+        }
+      ]
+    }
+  },
+  "callout": {
+    "purpose": "Important note or warning",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "tone": "neutral"
+    },
+    "exampleProps": {
+      "title": "Note",
+      "text": "Configuration is not operational state."
+    }
+  },
+  "list": {
+    "purpose": "Ordered or unordered concise items",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "minItems": 1,
+          "maxItems": 40
+        },
+        "ordered": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "ordered": false
+    },
+    "exampleProps": {
+      "items": [
+        "Validate input",
+        "Render SVG"
+      ]
+    }
+  },
+  "markdown": {
+    "purpose": "Restricted Markdown headings, paragraphs, lists and inline markers as text",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 2500
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {},
+    "exampleProps": {
+      "text": "## Design principles\n\n- Clear hierarchy\n- Predictable layouts"
+    }
+  },
+  "code": {
+    "purpose": "Inert source code, monospace and wrapped",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "language": "text"
+    },
+    "exampleProps": {
+      "language": "js",
+      "code": "const result = render(document);"
+    }
+  },
+  "hero": {
+    "purpose": "Editorial title and subtitle with optional icon",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "icon": {
+          "enum": [
+            "monitor",
+            "database",
+            "settings",
+            "workflow",
+            "layers",
+            "server",
+            "cloud",
+            "shield",
+            "check",
+            "warning",
+            "code",
+            "folder",
+            "file",
+            "user",
+            "users",
+            "chart",
+            "clock",
+            "target",
+            "zap",
+            "globe",
+            "lock",
+            "mail",
+            "search",
+            "box",
+            "arrow-down",
+            "arrow-up",
+            "arrow-left",
+            "arrow-right",
+            "git-branch",
+            "cpu",
+            "book",
+            "calendar",
+            "link",
+            "list",
+            "circle",
+            "sparkles",
+            "refresh",
+            "credit-card",
+            "package",
+            "info"
+          ]
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "align": "start"
+    },
+    "exampleProps": {
+      "eyebrow": "SYSTEM DESIGN",
+      "title": "Visual clarity by design",
+      "description": "One contract. Many compositions.",
+      "icon": "layers"
+    }
+  },
+  "comparison": {
+    "purpose": "Side-by-side concepts (automatically stacks on mobile)",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "icon": {
+                "enum": [
+                  "monitor",
+                  "database",
+                  "settings",
+                  "workflow",
+                  "layers",
+                  "server",
+                  "cloud",
+                  "shield",
+                  "check",
+                  "warning",
+                  "code",
+                  "folder",
+                  "file",
+                  "user",
+                  "users",
+                  "chart",
+                  "clock",
+                  "target",
+                  "zap",
+                  "globe",
+                  "lock",
+                  "mail",
+                  "search",
+                  "box",
+                  "arrow-down",
+                  "arrow-up",
+                  "arrow-left",
+                  "arrow-right",
+                  "git-branch",
+                  "cpu",
+                  "book",
+                  "calendar",
+                  "link",
+                  "list",
+                  "circle",
+                  "sparkles",
+                  "refresh",
+                  "credit-card",
+                  "package",
+                  "info"
+                ]
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 250
+                },
+                "minItems": 0,
+                "maxItems": 10
+              },
+              "tone": {
+                "enum": [
+                  "neutral",
+                  "success",
+                  "warning",
+                  "danger",
+                  "info"
+                ]
+              }
+            },
+            "required": [
+              "title",
+              "points"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {},
+    "exampleProps": {
+      "items": [
+        {
+          "title": "Static",
+          "points": [
+            "Fixed layout"
+          ]
+        },
+        {
+          "title": "Dynamic",
+          "points": [
+            "Reusable components"
+          ]
+        }
+      ]
+    }
+  },
+  "connector": {
+    "purpose": "SVG branching connection between aligned nodes",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "branches": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "branches"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {},
+    "exampleProps": {
+      "branches": 2
+    }
+  }
+}

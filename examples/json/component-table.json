@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "title": "Table component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n94",
+        "type": "table",
+        "props": {
+          "columns": [
+            "Layer",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "Domain",
+              "Business rules"
+            ],
+            [
+              "Infrastructure",
+              "Persistence"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

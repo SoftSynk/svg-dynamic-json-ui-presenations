@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "title": "Tree component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n98",
+        "type": "tree",
+        "props": {
+          "items": [
+            {
+              "id": "src",
+              "parent": null,
+              "label": "src",
+              "icon": "folder"
+            },
+            {
+              "id": "app",
+              "parent": "src",
+              "label": "app.js",
+              "icon": "file"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

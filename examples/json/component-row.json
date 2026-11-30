@@ -1,0 +1,27 @@
+{
+  "version": "1.0",
+  "title": "Row component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n80",
+        "type": "row",
+        "props": {},
+        "children": [
+          {
+            "id": "n79",
+            "type": "text",
+            "props": {
+              "text": "Nested content",
+              "variant": "body"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

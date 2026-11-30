@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "title": "Connector component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n105",
+        "type": "connector",
+        "props": {
+          "branches": 2
+        }
+      }
+    }
+  ]
+}

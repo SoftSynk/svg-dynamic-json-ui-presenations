@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "title": "Invalid tree",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n110",
+        "type": "tree",
+        "props": {
+          "items": [
+            {
+              "id": "a",
+              "parent": "b",
+              "label": "A"
+            },
+            {
+              "id": "b",
+              "parent": "a",
+              "label": "B"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

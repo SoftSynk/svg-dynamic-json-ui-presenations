@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "title": "Progress component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n93",
+        "type": "progress",
+        "props": {
+          "label": "Completion",
+          "value": 75
+        }
+      }
+    }
+  ]
+}

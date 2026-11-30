@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "title": "Timeline component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n97",
+        "type": "timeline",
+        "props": {
+          "items": [
+            {
+              "title": "Plan",
+              "time": "Week 1"
+            },
+            {
+              "title": "Build",
+              "time": "Week 2"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

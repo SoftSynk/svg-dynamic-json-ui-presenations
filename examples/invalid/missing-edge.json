@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "title": "Invalid flow",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n107",
+        "type": "flow",
+        "props": {
+          "nodes": [
+            {
+              "id": "a",
+              "title": "A"
+            }
+          ],
+          "edges": [
+            {
+              "source": "a",
+              "target": "b"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

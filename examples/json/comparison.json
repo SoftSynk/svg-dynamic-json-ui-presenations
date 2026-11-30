@@ -1,0 +1,93 @@
+{
+  "version": "1.0",
+  "title": "Pragmatic vs. strict DDD",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n10",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n6",
+            "type": "text",
+            "props": {
+              "text": "Choose the boundary that solves a real problem, not the pattern with the most layers.",
+              "variant": "body"
+            }
+          },
+          {
+            "id": "n7",
+            "type": "comparison",
+            "props": {
+              "items": [
+                {
+                  "title": "Pragmatic DDD",
+                  "description": "Laravel Beyond CRUD",
+                  "icon": "zap",
+                  "points": [
+                    "Direct settings dependency",
+                    "Less boilerplate",
+                    "Fast integration"
+                  ]
+                },
+                {
+                  "title": "Strict DDD",
+                  "description": "Hexagonal architecture",
+                  "icon": "shield",
+                  "points": [
+                    "Contracts at boundaries",
+                    "Replaceable adapters",
+                    "Stronger framework isolation"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "n8",
+            "type": "table",
+            "props": {
+              "columns": [
+                "Factor",
+                "Pragmatic",
+                "Strict"
+              ],
+              "rows": [
+                [
+                  "Complexity",
+                  "Lower",
+                  "Higher"
+                ],
+                [
+                  "Coupling",
+                  "Framework-aware",
+                  "Lower"
+                ],
+                [
+                  "Best fit",
+                  "Product delivery",
+                  "Complex boundaries"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "n9",
+            "type": "callout",
+            "props": {
+              "title": "Decision rule",
+              "text": "Introduce abstraction when it protects a meaningful boundary."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

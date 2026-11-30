@@ -1,0 +1,9 @@
+Schema/XML passed: 36 documents, 90 fixture SVGs plus reference assets
+offline initial render passed
+invalid recovery passed
+catalog, width, theme, reference passed
+slide and aspect passed
+mobile layout passed
+Chromium geometry passed: all 90 SVGs; no page errors
+Export encoding passed (intercepted blob bytes): [{"name": "presentation.svg", "length": 8699, "head": [60, 115, 118, 103, 32, 120, 109, 108]}, {"name": "presentation.json", "length": 3301, "head": [123, 10, 32, 32, 34, 118, 101, 114]}, {"name": "presentation.png", "length": 210674, "head": [137, 80, 78, 71, 13, 10, 26, 10]}]
+JSON import passed

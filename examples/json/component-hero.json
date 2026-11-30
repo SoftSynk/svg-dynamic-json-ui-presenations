@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "title": "Hero component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n103",
+        "type": "hero",
+        "props": {
+          "eyebrow": "SYSTEM DESIGN",
+          "title": "Visual clarity by design",
+          "description": "One contract. Many compositions.",
+          "icon": "layers"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "title": "Card component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n86",
+        "type": "card",
+        "props": {
+          "title": "Configuration",
+          "description": "Typed and persistent.",
+          "icon": "settings"
+        },
+        "children": [
+          {
+            "id": "n85",
+            "type": "text",
+            "props": {
+              "text": "Nested content",
+              "variant": "body"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+@import "tailwindcss";
+@import "../../playground/style.css";
+@theme inline { --color-ui-canvas:var(--canvas);--color-ui-surface:var(--surface);--color-ui-border:var(--border);--color-ui-text:var(--text);--color-ui-muted:var(--muted); }

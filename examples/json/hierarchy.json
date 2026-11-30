@@ -1,0 +1,100 @@
+{
+  "version": "1.0",
+  "title": "Domain-first structure",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n28",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n24",
+            "type": "text",
+            "props": {
+              "text": "Each domain owns the settings and actions it needs.",
+              "variant": "body"
+            }
+          },
+          {
+            "id": "n26",
+            "type": "card",
+            "props": {
+              "title": "src/",
+              "description": "Organized by business capability",
+              "icon": "folder",
+              "align": "start",
+              "tone": "neutral"
+            },
+            "children": [
+              {
+                "id": "n25",
+                "type": "tree",
+                "props": {
+                  "items": [
+                    {
+                      "id": "src",
+                      "parent": null,
+                      "label": "src/",
+                      "icon": "folder"
+                    },
+                    {
+                      "id": "app",
+                      "parent": "src",
+                      "label": "App/",
+                      "icon": "folder"
+                    },
+                    {
+                      "id": "domain",
+                      "parent": "src",
+                      "label": "Domain/",
+                      "icon": "folder"
+                    },
+                    {
+                      "id": "ai",
+                      "parent": "domain",
+                      "label": "AI/",
+                      "icon": "folder"
+                    },
+                    {
+                      "id": "actions",
+                      "parent": "ai",
+                      "label": "Actions/",
+                      "icon": "folder"
+                    },
+                    {
+                      "id": "settings",
+                      "parent": "ai",
+                      "label": "Settings/AISettings.php",
+                      "icon": "file"
+                    },
+                    {
+                      "id": "support",
+                      "parent": "src",
+                      "label": "Support/",
+                      "icon": "folder"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "n27",
+            "type": "code",
+            "props": {
+              "language": "php",
+              "code": "class AISettings extends Settings\n{\n    public string $active_provider;\n    public array $anthropic;\n}"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

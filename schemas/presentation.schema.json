@@ -1,0 +1,1972 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.invalid/visual-presentation/1.0/schema.json",
+  "title": "Visual Presentation v1.0",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "theme": {
+      "enum": [
+        "light",
+        "dark"
+      ]
+    },
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "canvas": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "surface": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "border": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "success": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "warning": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "danger": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "info": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "maxProperties": 100
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "subtitle": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "aspect": {
+            "enum": [
+              "auto",
+              "16:9",
+              "4:3",
+              "1:1"
+            ]
+          },
+          "root": {
+            "$ref": "#/definitions/node"
+          }
+        },
+        "required": [
+          "id",
+          "root"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 20
+    }
+  },
+  "required": [
+    "version",
+    "title",
+    "slides"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "stack"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "gap": {
+                  "enum": [
+                    "compact",
+                    "normal",
+                    "loose"
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "gap"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/node"
+              },
+              "minItems": 0,
+              "maxItems": 50
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props",
+            "children"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "row"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "gap": {
+                  "enum": [
+                    "compact",
+                    "normal",
+                    "loose"
+                  ]
+                },
+                "align": {
+                  "enum": [
+                    "start",
+                    "center",
+                    "end"
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "gap",
+                  "align"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/node"
+              },
+              "minItems": 0,
+              "maxItems": 50
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props",
+            "children"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "grid"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 4
+                },
+                "gap": {
+                  "enum": [
+                    "compact",
+                    "normal",
+                    "loose"
+                  ]
+                }
+              },
+              "required": [
+                "columns"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "columns",
+                  "gap"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/node"
+              },
+              "minItems": 0,
+              "maxItems": 50
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props",
+            "children"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "section"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "gap": {
+                  "enum": [
+                    "compact",
+                    "normal",
+                    "loose"
+                  ]
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "title",
+                  "description",
+                  "gap"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/node"
+              },
+              "minItems": 0,
+              "maxItems": 50
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props",
+            "children"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "card"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "icon": {
+                  "enum": [
+                    "monitor",
+                    "database",
+                    "settings",
+                    "workflow",
+                    "layers",
+                    "server",
+                    "cloud",
+                    "shield",
+                    "check",
+                    "warning",
+                    "code",
+                    "folder",
+                    "file",
+                    "user",
+                    "users",
+                    "chart",
+                    "clock",
+                    "target",
+                    "zap",
+                    "globe",
+                    "lock",
+                    "mail",
+                    "search",
+                    "box",
+                    "arrow-down",
+                    "arrow-up",
+                    "arrow-left",
+                    "arrow-right",
+                    "git-branch",
+                    "cpu",
+                    "book",
+                    "calendar",
+                    "link",
+                    "list",
+                    "circle",
+                    "sparkles",
+                    "refresh",
+                    "credit-card",
+                    "package",
+                    "info"
+                  ]
+                },
+                "tone": {
+                  "enum": [
+                    "neutral",
+                    "success",
+                    "warning",
+                    "danger",
+                    "info"
+                  ]
+                },
+                "align": {
+                  "enum": [
+                    "start",
+                    "center",
+                    "end"
+                  ]
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "title",
+                  "description",
+                  "icon",
+                  "tone",
+                  "align"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/node"
+              },
+              "minItems": 0,
+              "maxItems": 50
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props",
+            "children"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "text"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 2500
+                },
+                "variant": {
+                  "enum": [
+                    "body",
+                    "heading",
+                    "caption",
+                    "title"
+                  ]
+                },
+                "align": {
+                  "enum": [
+                    "start",
+                    "center",
+                    "end"
+                  ]
+                },
+                "tone": {
+                  "enum": [
+                    "neutral",
+                    "success",
+                    "warning",
+                    "danger",
+                    "info"
+                  ]
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "text",
+                  "variant",
+                  "align",
+                  "tone"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "icon"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "enum": [
+                    "monitor",
+                    "database",
+                    "settings",
+                    "workflow",
+                    "layers",
+                    "server",
+                    "cloud",
+                    "shield",
+                    "check",
+                    "warning",
+                    "code",
+                    "folder",
+                    "file",
+                    "user",
+                    "users",
+                    "chart",
+                    "clock",
+                    "target",
+                    "zap",
+                    "globe",
+                    "lock",
+                    "mail",
+                    "search",
+                    "box",
+                    "arrow-down",
+                    "arrow-up",
+                    "arrow-left",
+                    "arrow-right",
+                    "git-branch",
+                    "cpu",
+                    "book",
+                    "calendar",
+                    "link",
+                    "list",
+                    "circle",
+                    "sparkles",
+                    "refresh",
+                    "credit-card",
+                    "package",
+                    "info"
+                  ]
+                },
+                "size": {
+                  "enum": [
+                    "sm",
+                    "md",
+                    "lg",
+                    "xl"
+                  ]
+                },
+                "tone": {
+                  "enum": [
+                    "neutral",
+                    "success",
+                    "warning",
+                    "danger",
+                    "info"
+                  ]
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "name",
+                  "size",
+                  "tone"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "badge"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "tone": {
+                  "enum": [
+                    "neutral",
+                    "success",
+                    "warning",
+                    "danger",
+                    "info"
+                  ]
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "label",
+                  "tone"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "divider"
+            },
+            "props": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "not": {}
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "arrow"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "enum": [
+                    "up",
+                    "down",
+                    "left",
+                    "right"
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "direction"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "metric"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "change": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "tone": {
+                  "enum": [
+                    "neutral",
+                    "success",
+                    "warning",
+                    "danger",
+                    "info"
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "label",
+                  "value",
+                  "change",
+                  "tone"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "progress"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "tone": {
+                  "enum": [
+                    "neutral",
+                    "success",
+                    "warning",
+                    "danger",
+                    "info"
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "label",
+                  "value",
+                  "tone"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "table"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "minItems": 1,
+                  "maxItems": 8
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 8
+                  },
+                  "minItems": 0,
+                  "maxItems": 40
+                },
+                "caption": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "columns",
+                "rows"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "columns",
+                  "rows",
+                  "caption"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "chart"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "bar",
+                    "line",
+                    "area",
+                    "pie"
+                  ]
+                },
+                "series": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "maxLength": 120
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "label"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 6
+                },
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "values": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                        },
+                        "additionalProperties": {
+                          "type": "number",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "maxProperties": 6
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "values"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 100
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "unit": {
+                  "type": "string",
+                  "maxLength": 20
+                }
+              },
+              "required": [
+                "kind",
+                "series",
+                "data"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "kind",
+                  "series",
+                  "data",
+                  "title",
+                  "unit"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "flow"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "enum": [
+                    "down",
+                    "right"
+                  ]
+                },
+                "nodes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "icon": {
+                        "enum": [
+                          "monitor",
+                          "database",
+                          "settings",
+                          "workflow",
+                          "layers",
+                          "server",
+                          "cloud",
+                          "shield",
+                          "check",
+                          "warning",
+                          "code",
+                          "folder",
+                          "file",
+                          "user",
+                          "users",
+                          "chart",
+                          "clock",
+                          "target",
+                          "zap",
+                          "globe",
+                          "lock",
+                          "mail",
+                          "search",
+                          "box",
+                          "arrow-down",
+                          "arrow-up",
+                          "arrow-left",
+                          "arrow-right",
+                          "git-branch",
+                          "cpu",
+                          "book",
+                          "calendar",
+                          "link",
+                          "list",
+                          "circle",
+                          "sparkles",
+                          "refresh",
+                          "credit-card",
+                          "package",
+                          "info"
+                        ]
+                      },
+                      "tone": {
+                        "enum": [
+                          "neutral",
+                          "success",
+                          "warning",
+                          "danger",
+                          "info"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 30
+                },
+                "edges": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      },
+                      "target": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "maxLength": 80
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0,
+                  "maxItems": 60
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 120
+                }
+              },
+              "required": [
+                "nodes",
+                "edges"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "direction",
+                  "nodes",
+                  "edges",
+                  "title"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "timeline"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "time": {
+                        "type": "string",
+                        "maxLength": 60
+                      },
+                      "tone": {
+                        "enum": [
+                          "neutral",
+                          "success",
+                          "warning",
+                          "danger",
+                          "info"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 30
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "items"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "tree"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      },
+                      "parent": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "label": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "icon": {
+                        "enum": [
+                          "monitor",
+                          "database",
+                          "settings",
+                          "workflow",
+                          "layers",
+                          "server",
+                          "cloud",
+                          "shield",
+                          "check",
+                          "warning",
+                          "code",
+                          "folder",
+                          "file",
+                          "user",
+                          "users",
+                          "chart",
+                          "clock",
+                          "target",
+                          "zap",
+                          "globe",
+                          "lock",
+                          "mail",
+                          "search",
+                          "box",
+                          "arrow-down",
+                          "arrow-up",
+                          "arrow-left",
+                          "arrow-right",
+                          "git-branch",
+                          "cpu",
+                          "book",
+                          "calendar",
+                          "link",
+                          "list",
+                          "circle",
+                          "sparkles",
+                          "refresh",
+                          "credit-card",
+                          "package",
+                          "info"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "parent",
+                      "label"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 80
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "items"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "callout"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 2500
+                },
+                "tone": {
+                  "enum": [
+                    "neutral",
+                    "success",
+                    "warning",
+                    "danger",
+                    "info"
+                  ]
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "title",
+                  "text",
+                  "tone"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "list"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "minItems": 1,
+                  "maxItems": 40
+                },
+                "ordered": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "items",
+                  "ordered"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "markdown"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 2500
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "text"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "code"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "language": {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                "code": {
+                  "type": "string",
+                  "maxLength": 4000
+                }
+              },
+              "required": [
+                "code"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "language",
+                  "code"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "hero"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "eyebrow": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 600
+                },
+                "icon": {
+                  "enum": [
+                    "monitor",
+                    "database",
+                    "settings",
+                    "workflow",
+                    "layers",
+                    "server",
+                    "cloud",
+                    "shield",
+                    "check",
+                    "warning",
+                    "code",
+                    "folder",
+                    "file",
+                    "user",
+                    "users",
+                    "chart",
+                    "clock",
+                    "target",
+                    "zap",
+                    "globe",
+                    "lock",
+                    "mail",
+                    "search",
+                    "box",
+                    "arrow-down",
+                    "arrow-up",
+                    "arrow-left",
+                    "arrow-right",
+                    "git-branch",
+                    "cpu",
+                    "book",
+                    "calendar",
+                    "link",
+                    "list",
+                    "circle",
+                    "sparkles",
+                    "refresh",
+                    "credit-card",
+                    "package",
+                    "info"
+                  ]
+                },
+                "align": {
+                  "enum": [
+                    "start",
+                    "center",
+                    "end"
+                  ]
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "eyebrow",
+                  "title",
+                  "description",
+                  "icon",
+                  "align"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "comparison"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "icon": {
+                        "enum": [
+                          "monitor",
+                          "database",
+                          "settings",
+                          "workflow",
+                          "layers",
+                          "server",
+                          "cloud",
+                          "shield",
+                          "check",
+                          "warning",
+                          "code",
+                          "folder",
+                          "file",
+                          "user",
+                          "users",
+                          "chart",
+                          "clock",
+                          "target",
+                          "zap",
+                          "globe",
+                          "lock",
+                          "mail",
+                          "search",
+                          "box",
+                          "arrow-down",
+                          "arrow-up",
+                          "arrow-left",
+                          "arrow-right",
+                          "git-branch",
+                          "cpu",
+                          "book",
+                          "calendar",
+                          "link",
+                          "list",
+                          "circle",
+                          "sparkles",
+                          "refresh",
+                          "credit-card",
+                          "package",
+                          "info"
+                        ]
+                      },
+                      "points": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 250
+                        },
+                        "minItems": 0,
+                        "maxItems": 10
+                      },
+                      "tone": {
+                        "enum": [
+                          "neutral",
+                          "success",
+                          "warning",
+                          "danger",
+                          "info"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "points"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 2,
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "items"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "type": {
+              "const": "connector"
+            },
+            "props": {
+              "type": "object",
+              "properties": {
+                "branches": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 4
+                }
+              },
+              "required": [
+                "branches"
+              ],
+              "additionalProperties": false
+            },
+            "bind": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "branches"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(/([^~/]|~[01])*)+$",
+                "maxLength": 300
+              },
+              "maxProperties": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "props"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

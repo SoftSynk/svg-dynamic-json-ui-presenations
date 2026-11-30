@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "title": "Grid component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n82",
+        "type": "grid",
+        "props": {
+          "columns": 3
+        },
+        "children": [
+          {
+            "id": "n81",
+            "type": "text",
+            "props": {
+              "text": "Nested content",
+              "variant": "body"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

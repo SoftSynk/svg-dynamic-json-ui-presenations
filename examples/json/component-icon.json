@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "title": "Icon component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n88",
+        "type": "icon",
+        "props": {
+          "name": "layers"
+        }
+      }
+    }
+  ]
+}

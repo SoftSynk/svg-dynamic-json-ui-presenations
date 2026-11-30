@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "title": "Invalid pie",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n109",
+        "type": "chart",
+        "props": {
+          "kind": "pie",
+          "series": [
+            {
+              "key": "x",
+              "label": "X"
+            }
+          ],
+          "data": [
+            {
+              "label": "A",
+              "values": {
+                "x": -1
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

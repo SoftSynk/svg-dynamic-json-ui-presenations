@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "title": "Markdown component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n101",
+        "type": "markdown",
+        "props": {
+          "text": "## Design principles\n\n- Clear hierarchy\n- Predictable layouts"
+        }
+      }
+    }
+  ]
+}

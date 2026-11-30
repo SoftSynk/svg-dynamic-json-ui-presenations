@@ -1,0 +1,125 @@
+{
+  "version": "1.0",
+  "title": "Presentation engine capabilities",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n48",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "n38",
+            "type": "hero",
+            "props": {
+              "eyebrow": "PRODUCT CAPABILITIES",
+              "title": "One contract. Many visual compositions.",
+              "description": "A deterministic SVG system for dynamic content.",
+              "icon": "sparkles"
+            }
+          },
+          {
+            "id": "n45",
+            "type": "grid",
+            "props": {
+              "columns": 3
+            },
+            "children": [
+              {
+                "id": "n39",
+                "type": "card",
+                "props": {
+                  "title": "Layouts",
+                  "description": "Stacks, grids and panels",
+                  "icon": "layers",
+                  "align": "start",
+                  "tone": "neutral"
+                },
+                "children": []
+              },
+              {
+                "id": "n40",
+                "type": "card",
+                "props": {
+                  "title": "Diagrams",
+                  "description": "Connected systems and hierarchies",
+                  "icon": "workflow",
+                  "align": "start",
+                  "tone": "neutral"
+                },
+                "children": []
+              },
+              {
+                "id": "n41",
+                "type": "card",
+                "props": {
+                  "title": "Charts",
+                  "description": "Quantitative comparisons",
+                  "icon": "chart",
+                  "align": "start",
+                  "tone": "neutral"
+                },
+                "children": []
+              },
+              {
+                "id": "n42",
+                "type": "card",
+                "props": {
+                  "title": "Themes",
+                  "description": "Semantic light and dark tokens",
+                  "icon": "settings",
+                  "align": "start",
+                  "tone": "neutral"
+                },
+                "children": []
+              },
+              {
+                "id": "n43",
+                "type": "card",
+                "props": {
+                  "title": "Validation",
+                  "description": "Versioned JSON contracts",
+                  "icon": "shield",
+                  "align": "start",
+                  "tone": "neutral"
+                },
+                "children": []
+              },
+              {
+                "id": "n44",
+                "type": "card",
+                "props": {
+                  "title": "Export",
+                  "description": "Portable SVG and PNG",
+                  "icon": "file",
+                  "align": "start",
+                  "tone": "neutral"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "n46",
+            "type": "divider",
+            "props": {}
+          },
+          {
+            "id": "n47",
+            "type": "badge",
+            "props": {
+              "label": "Frontend only",
+              "tone": "success"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

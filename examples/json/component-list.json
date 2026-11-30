@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "title": "List component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n100",
+        "type": "list",
+        "props": {
+          "items": [
+            "Validate input",
+            "Render SVG"
+          ]
+        }
+      }
+    }
+  ]
+}

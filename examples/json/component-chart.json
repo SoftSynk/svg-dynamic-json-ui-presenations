@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "title": "Chart component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n95",
+        "type": "chart",
+        "props": {
+          "kind": "bar",
+          "series": [
+            {
+              "key": "count",
+              "label": "Requests"
+            }
+          ],
+          "data": [
+            {
+              "label": "Mon",
+              "values": {
+                "count": 12
+              }
+            },
+            {
+              "label": "Tue",
+              "values": {
+                "count": 20
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

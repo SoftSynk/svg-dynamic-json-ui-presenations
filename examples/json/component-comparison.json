@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "title": "Comparison component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "slide1",
+      "subtitle": "",
+      "aspect": "auto",
+      "root": {
+        "id": "n104",
+        "type": "comparison",
+        "props": {
+          "items": [
+            {
+              "title": "Static",
+              "points": [
+                "Fixed layout"
+              ]
+            },
+            {
+              "title": "Dynamic",
+              "points": [
+                "Reusable components"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

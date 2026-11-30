@@ -1,0 +1,7 @@
+# Build and deployment
+
+Prerequisite Node 22 or newer. Offline playground requires only a modern browser. Root `npm run preview` starts loopback static file server; not a production HTTP server. Serve `playground/` with its sibling modules and examples or distribute `playground/offline.html` only. To ship production React app: `cd frontend && npm install && npm run build`, then host `frontend/dist/` on a static HTTPS host. Vite base is relative for subpath deployment. `npm run preview` inside frontend tests built output locally. Lock dependency versions and audit before release. No backend environment variables, tokens, API calls or private credentials.
+
+Recommended production security headers: Content-Security-Policy `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: no-referrer`. Confirm actual production Vite chunks, CSS and blob PNG work under CSP. The offline single-file page necessarily contains trusted inline JS/CSS; do not use that CSP unchanged for it. It is not a browser extension or executable download.
+
+Verify published artifact checksums, correct MIME types for .svg/.js/.json, no broken relative references, offline behavior, and data not sent externally. Maintain schema version and fixture manifest. Update browser compatibility matrix at each release.
