@@ -14,7 +14,7 @@ npm run dev
 
 Open the address printed by Vite. Use the example picker to load a presentation or component, or choose **Import JSON** to load a local file. The preview keeps its last successful render while you fix input or view errors. **Export SVG** and **Export PNG** use that visible render. **Export JSON** saves the current editor text, including unfinished edits. **Restore draft** restores the most recent validated local draft.
 
-Build with `npm run build` in `frontend/`. Serve `frontend/dist/` on a static host. The build supports a subdirectory. See the [deployment guide](deployment/README.md) for headers and the local subpath acceptance test.
+Build with `npm run build` in `frontend/`. From the project root, `npm run review` serves that production build at [the local review URL](http://127.0.0.1:4178/studio/). Serve `frontend/dist/` on a static host. The build supports a subdirectory. See the [deployment guide](deployment/README.md) for headers and the local subpath acceptance test.
 
 ## Open the portable studio
 
@@ -38,4 +38,4 @@ The [JSON contract](specifications/JSON_CONTRACT.md) describes v1.0 input and bi
 | Rendering boundaries and extension points | [Architecture](architecture/ARCHITECTURE.md) |
 | Verification and coverage limits | [Release review](quality-assurance/REVIEW.md) |
 
-Run `npm run check` at the project root for the contract and deterministic fixtures. Use the [testing guide](testing/README.md) to reproduce schema, browser, accessibility and performance checks. See [release notes](RELEASE_NOTES.md) for changes in 1.0.0.
+Run `npm run check` at the project root for the contract and deterministic fixtures. Use the [testing guide](testing/README.md) to reproduce schema, browser, accessibility and performance checks. See [release notes](RELEASE_NOTES.md) for changes in 1.0.1.

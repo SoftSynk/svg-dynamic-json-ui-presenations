@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dtus8/emo6o/rmC9qBkL0s8icPskkJJO1ngyDuUajZI='; style-src 'sha256-dbfg+WPVQhITXrhWuzIqO/4ooLO/4QysbQqGrO1RPqg='; img-src data: blob:; connect-src blob:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WjbLflls7AH3j3VrdopiQevdIkYBF4t/61L+3+8RZVo='; style-src 'sha256-Hf18YMViAtspiOmyS71QvEx3BapGuv9/Xs1It4bZW3Y='; img-src data: blob:; base-uri 'none'; form-action 'none'">
   <title>Visual Studio · Offline</title>
   <style>:root{color-scheme:light;--canvas:#fff;--surface:#f5f5f5;--border:#dedede;--text:#171717;--muted:#626262;--danger:#b91c1c;--success:#15803d;--key:#5b21b6;--string:#166534;--number:#1d4ed8;--literal:#a16207}html[data-theme=dark]{color-scheme:dark;--canvas:#171717;--surface:#262626;--border:#454545;--text:#fafafa;--muted:#b5b5b5;--danger:#fca5a5;--success:#86efac;--key:#c4b5fd;--string:#86efac;--number:#93c5fd;--literal:#fcd34d}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--text);font:14px/1.5 Arial,sans-serif}button,select,input{font:inherit}button,.button,select{border:1px solid var(--border);background:var(--canvas);color:var(--text);border-radius:8px;padding:8px 12px;cursor:pointer}button:hover,.button:hover{background:var(--surface)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--text);color:var(--canvas);border-color:var(--text)}.primary:hover{opacity:.85;background:var(--text)}:focus-visible{outline:2px solid #2563eb;outline-offset:2px}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--border);gap:16px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.mark{width:36px;height:36px;border:1px solid var(--border);border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:20px;background:var(--surface)}strong{font-size:16px}small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.07em}.brand small{font-weight:400;letter-spacing:0}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.workspace{display:grid;grid-template-columns:minmax(310px,390px) minmax(0,1fr);min-height:calc(100vh - 125px)}.editor,.preview{padding:24px;min-width:0}.editor{border-right:1px solid var(--border)}.preview{background:var(--surface)}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.section-head h1,.section-head h2{margin:4px 0 0;font-size:20px;line-height:1.25;font-weight:600}.chip{border:1px solid var(--border);border-radius:7px;padding:4px 8px;font-size:11px;color:var(--muted);white-space:nowrap}.chip[data-state=valid]{color:var(--success)}.chip[data-state=invalid]{color:var(--danger)}.editor>label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}#examples{width:100%;margin-bottom:12px}.editor-wrap{position:relative;height:clamp(280px,58vh,650px);border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface);margin-bottom:12px}.editor-wrap textarea,.editor-wrap pre{position:absolute;inset:0;margin:0;padding:14px;white-space:pre;overflow:auto;font:12px/1.55 ui-monospace,monospace;tab-size:2;letter-spacing:0;border:0;resize:none;background:transparent;box-sizing:border-box}.editor-wrap textarea{color:transparent;caret-color:var(--text);-webkit-text-fill-color:transparent;z-index:2}.editor-wrap textarea::selection{background:#93c5fd66}.editor-wrap pre{pointer-events:none;color:var(--text);overflow:hidden}.key{color:var(--key)}.string{color:var(--string)}.number{color:var(--number)}.literal{color:var(--literal)}.error{border:1px solid var(--danger);color:var(--danger);padding:10px;border-radius:8px;margin-top:12px;overflow-wrap:anywhere}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}.toolbar label{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}.toolbar select{padding:6px 8px;font-size:12px}.checkbox{white-space:nowrap}.preview-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.preview-grid.compare{grid-template-columns:repeat(2,minmax(0,1fr))}.preview-col{min-width:0}.preview-col>small{margin-bottom:7px}.canvas,.preview-col img{display:block;max-width:100%;border:1px solid var(--border);border-radius:12px;background:var(--canvas);overflow:hidden}.canvas{padding:0;width:max-content;min-height:120px}.canvas>svg{display:block;max-width:100%;height:auto}.preview-col img{width:100%}.export-actions{margin:14px 0}details{border-top:1px solid var(--border);padding:10px 0;margin-top:8px}summary{cursor:pointer;font-weight:600}.source{overflow:auto;max-height:300px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.muted{color:var(--muted);font-size:12px}#tokenControls{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tokenControls label{display:flex;justify-content:space-between;align-items:center;font-size:12px}input[type=color]{border:0;width:30px;height:24px;background:transparent}.inspect [data-node]{cursor:crosshair}.inspect [data-node]:hover{opacity:.8}footer{text-align:center;color:var(--muted);font-size:12px;padding:14px;border-top:1px solid var(--border)}[hidden]{display:none!important}@media(max-width:900px){.workspace{grid-template-columns:1fr}.editor{border-right:0;border-bottom:1px solid var(--border)}.editor-wrap{height:300px}.editor,.preview{padding:16px}.preview-grid.compare{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
@@ -16,6 +16,7 @@
 .preview-col { margin: 0; align-content: start; }
 .preview-col figcaption { margin-top: 6px; color: var(--muted); font-size: 12px; }
 .notice:empty { margin: 0; }
+.view-error { margin: 0 0 14px; }
 .inspector-control { display: block; margin: 10px 0 4px; }
 #inspectNode { max-width: 100%; }
 .inspect [data-inspected] { outline: 2px dashed #2563eb; outline-offset: -1px; }
@@ -126,34 +127,54 @@ function assertUnicode(s, path) {
       fail(path, 'XML-incompatible character');
   }
 }
+function hasIntrinsicPrototype(prototype, intrinsic) {
+  if (prototype === intrinsic.prototype) return true;
+  if (!prototype) return false;
+  const constructor = Object.getOwnPropertyDescriptor(
+    prototype,
+    'constructor',
+  )?.value;
+  // Native prototypes from another realm have different identities but own their native constructors.
+  return (
+    typeof constructor === 'function' &&
+    Object.getOwnPropertyDescriptor(constructor, 'prototype')?.value ===
+      prototype &&
+    Function.prototype.toString.call(constructor) ===
+      Function.prototype.toString.call(intrinsic)
+  );
+}
 /** @param {unknown} doc */
 function preflight(doc) {
   let count = 0;
   let characters = 0;
+  let keyCharacters = 0;
   const queue = [{ value: doc, depth: 0, path: '$' }];
   while (queue.length) {
     const { value, depth, path } = queue.pop();
     if (++count > limits.entries || depth > limits.depth)
       fail(path, 'resource limit exceeded');
     if (typeof value === 'string') {
-      assertUnicode(value, path);
       characters += value.length;
       if (characters > limits.maxText) fail(path, 'text budget exceeded');
+      assertUnicode(value, path);
     } else if (typeof value === 'number') {
       if (!Number.isFinite(value)) fail(path, 'non-finite number');
     } else if (value && typeof value === 'object') {
       const array = Array.isArray(value);
+      const remaining = limits.entries - count - queue.length;
+      if (array && value.length > remaining)
+        fail(path, 'resource limit exceeded');
       const prototype = Object.getPrototypeOf(value);
       if (
         array
-          ? prototype !== Array.prototype
-          : prototype !== Object.prototype && prototype !== null
+          ? !hasIntrinsicPrototype(prototype, Array)
+          : prototype !== null && !hasIntrinsicPrototype(prototype, Object)
       )
         fail(path, 'non-JSON object');
       const keys = Reflect.ownKeys(value);
       if (array && keys.length - 1 !== value.length)
         fail(path, 'expected a dense JSON array');
-      if (count + queue.length + keys.length - Number(array) > limits.entries)
+      if (keys.length - Number(array) > remaining)
         fail(path, 'resource limit exceeded');
       for (const key of keys) {
         if (array && key === 'length') continue;
@@ -161,6 +182,9 @@ function preflight(doc) {
         if (blocked.has(key)) fail(path, 'reserved key');
         if (array && (!arrayIndex.test(key) || Number(key) >= value.length))
           fail(path, 'expected a dense JSON array');
+        keyCharacters += key.length;
+        if (keyCharacters > limits.bytes)
+          fail(path, 'key text budget exceeded');
         const childPath = `${path}/${key}`;
         assertUnicode(key, childPath);
         const property = Object.getOwnPropertyDescriptor(value, key);
@@ -251,7 +275,10 @@ function validateValue(v, s, p = '$') {
   if (Array.isArray(v)) {
     if (v.length < (s.minItems ?? 0) || v.length > (s.maxItems ?? Infinity))
       fail(p, 'array length outside limits');
-    if (s.items) v.forEach((x, i) => validateValue(x, s.items, `${p}/${i}`));
+    if (s.items) {
+      for (let i = 0; i < v.length; i++)
+        validateValue(v[i], s.items, `${p}/${i}`);
+    }
   }
   if (plain(v)) {
     if (Object.keys(v).length > (s.maxProperties ?? Infinity))
@@ -415,6 +442,8 @@ function normalize(input) {
   let count = 0;
   const ids = new Set();
   const bindings = [];
+  /** @type {{ type: NormalizedNode['type'], props: NormalizedNode['props'], path: string }[]} */
+  const resolvedProps = [];
   /**
    * @param {RawNode} node
    * @param {number} depth
@@ -433,8 +462,7 @@ function normalize(input) {
       if (props[key] && typeof props[key] === 'object')
         bindings.push({ props, key });
     }
-    validateValue(props, contract.propsSchema, path + '/props');
-    semantic(node.type, props, path);
+    resolvedProps.push({ type: node.type, props, path });
     return {
       id: node.id,
       type: node.type,
@@ -460,8 +488,12 @@ function normalize(input) {
       root: visit(slide.root, 1, `$/slides/${i}/root`),
     })),
   };
+  // Bound repeated references before validating or independently copying their values.
   preflight(normalized);
-  // Apply the expanded resource budget before making independent binding copies.
+  for (const { type, props, path } of resolvedProps) {
+    validateValue(props, contracts[type].propsSchema, `${path}/props`);
+    semantic(type, props, path);
+  }
   for (const { props, key } of bindings)
     props[key] = structuredClone(props[key]);
   return normalized;
@@ -488,6 +520,7 @@ return {limits,InputError,preflight,validateValue,contrast,resolveTheme,normaliz
 const __studioModule3=(()=>{
 const { tokens }=__studioModule0;
 const { glyphs }=__studioModule1;
+const { InputError, limits }=__studioModule2;
 const esc = (x) =>
   String(x ?? '')
     .replaceAll('&', '&amp;')
@@ -499,6 +532,10 @@ const num = (n) => {
   if (!Number.isFinite(n)) throw new Error('non-finite geometry');
   return String(Math.round(n * 100) / 100);
 };
+function assertLayoutHeight(height, path = '$slide') {
+  if (!Number.isFinite(height) || height < 0 || height > limits.maxHeight)
+    throw new InputError(path, 'layout height exceeds limit');
+}
 const g = (x, y, body, attrs = '') =>
   `<g transform="translate(${num(x)} ${num(y)})"${attrs}>${body}</g>`;
 const rect = (x, y, w, h, fill, stroke = 'none', r = 0, sw = 1) =>
@@ -516,59 +553,74 @@ const icon = (name, x, y, size, color) =>
     `<g transform="scale(${num(size / 24)})">${path(glyphs[name] || glyphs.circle, color, tokens.iconStroke)}</g>`,
     ' aria-hidden="true"',
   );
-// Conservative deterministic width estimation; no DOM/font metrics needed. Character wrap fallback for long tokens.
-function textWidth(str, size, mono = false) {
-  let total = 0;
-  for (const c of str) {
-    const cp = c.codePointAt(0);
-    total += mono
-      ? 0.67
-      : /[\p{Mark}\u200d\ufe0f]/u.test(c)
-        ? 0
-        : /[ilI.,:;'!|` ]/.test(c)
-          ? 0.35
-          : /[MW@%#&]/.test(c)
-            ? 0.96
-            : cp > 0x2e80
-              ? 1.15
-              : /[A-Z]/.test(c)
-                ? 0.76
-                : 0.62;
-  }
-  return total * size;
+// Use hundredths of an em so layout can sum widths without floating-point drift.
+const gapAdvance = 35;
+
+function glyphAdvance(character, mono) {
+  const codePoint = character.codePointAt(0);
+  if (codePoint > 127 && /[\p{Mark}\u200d]/u.test(character)) return 0;
+  if (codePoint > 0x2e80) return mono ? 134 : 115;
+  if (mono) return 67;
+  if (/[ilI.,:;'!|` ]/.test(character)) return gapAdvance;
+  if (/[MW@%#&]/.test(character)) return 96;
+  return /[A-Z]/.test(character) ? 76 : 62;
 }
+
+function textAdvance(text, mono) {
+  let advance = 0;
+  for (const character of text) advance += glyphAdvance(character, mono);
+  return advance;
+}
+
+function textWidth(str, size, mono = false) {
+  return (textAdvance(str, mono) * size) / 100;
+}
+
 function wrapText(str, width, size, mono = false) {
-  const max = Math.max(1, width - 3);
+  const maxAdvance = (Math.max(1, width - 3) * 100) / size;
   const rows = [];
-  const push = (segment) => {
-    let row = '';
-    for (const ch of segment) {
-      if (row && textWidth(row + ch, size, mono) > max) {
-        rows.push(row);
-        row = '';
+  const splitLongWord = (text) => {
+    let advance = 0;
+    let start = 0;
+    let position = 0;
+    for (const character of text) {
+      const nextAdvance = glyphAdvance(character, mono);
+      if (position > start && advance + nextAdvance > maxAdvance) {
+        rows.push(text.slice(start, position));
+        start = position;
+        advance = 0;
       }
-      row += ch;
+      position += character.length;
+      advance += nextAdvance;
     }
-    return row;
+    return { tail: text.slice(start), advance };
   };
   for (const raw of String(str ?? '')
     .replace(/\r\n?/g, '\n')
     .split('\n')) {
     if (mono) {
-      rows.push(push(raw.replaceAll('\t', '    ')));
+      rows.push(splitLongWord(raw.replaceAll('\t', '    ')).tail);
       continue;
     }
     const words = raw.trim().split(/\s+/);
     let row = '';
+    let advance = 0;
     for (const word of words) {
       if (!word) continue;
-      if (row && textWidth(row + ' ' + word, size) > max) {
+      const wordAdvance = textAdvance(word, mono);
+      if (row && advance + gapAdvance + wordAdvance > maxAdvance) {
         rows.push(row);
         row = '';
+        advance = 0;
       }
-      if (textWidth(word, size) > max) {
-        row = push(word);
-      } else row += (row ? ' ' : '') + word;
+      if (wordAdvance > maxAdvance) {
+        const result = splitLongWord(word);
+        row = result.tail;
+        advance = result.advance;
+      } else {
+        advance += wordAdvance + (row ? gapAdvance : 0);
+        row += (row ? ' ' : '') + word;
+      }
     }
     rows.push(row);
   }
@@ -585,6 +637,7 @@ function textBlock(str, w, ctx, opt = {}) {
   } = opt;
   const lines = wrapText(str, w, size, mono);
   const height = Math.ceil(lines.length * size * lh);
+  assertLayoutHeight(height, ctx.nodeId);
   const x = align === 'center' ? w / 2 : align === 'end' ? w : 0;
   const anchor =
     align === 'center' ? 'middle' : align === 'end' ? 'end' : 'start';
@@ -599,14 +652,16 @@ function textBlock(str, w, ctx, opt = {}) {
   };
 }
 const empty = () => ({ height: 0, svg: '' });
-function stack(blocks, gap = 12) {
+function stack(blocks, gap = 12, path = '$slide') {
   let y = 0,
     svg = '';
   for (const b of blocks) {
     if (!b || !b.height) continue;
     if (y) y += gap;
+    const end = y + b.height;
+    assertLayoutHeight(end, path);
     svg += g(0, y, b.svg);
-    y += b.height;
+    y = end;
   }
   return { height: y, svg };
 }
@@ -616,8 +671,11 @@ function columns(
   desired,
   gap,
   make,
-  align = 'start',
-  minWidth = tokens.breakpoints.minColumn,
+  {
+    align = 'start',
+    minWidth = tokens.breakpoints.minColumn,
+    path = '$slide',
+  } = {},
 ) {
   if (!items.length) return empty();
   const cols = Math.max(
@@ -634,6 +692,10 @@ function columns(
   for (let i = 0; i < items.length; i += cols) {
     const row = items.slice(i, i + cols).map((a) => make(a, cw));
     const h = Math.max(...row.map((b) => b.height));
+    if (!h) continue;
+    if (y) y += gap;
+    const end = y + h;
+    assertLayoutHeight(end, path);
     row.forEach((b, j) => {
       const oy =
         align === 'center'
@@ -643,7 +705,7 @@ function columns(
             : 0;
       svg += g(j * (cw + gap), y + oy, b.svg);
     });
-    y += h + (i + cols < items.length ? gap : 0);
+    y = end;
   }
   return { height: y, svg };
 }
@@ -658,7 +720,7 @@ function arrowHead(x, y, dir, color) {
   return path(d, color, 1.5);
 }
 
-return {esc,num,g,rect,line,path,circle,icon,textWidth,wrapText,textBlock,empty,stack,columns,tone,space,arrowHead};
+return {esc,num,assertLayoutHeight,g,rect,line,path,circle,icon,textWidth,wrapText,textBlock,empty,stack,columns,tone,space,arrowHead};
 })();
 const __studioModule4=(()=>{
 const { tokens }=__studioModule0;
@@ -678,6 +740,7 @@ const {
   space,
   arrowHead,
   textWidth,
+  assertLayoutHeight,
 }=__studioModule3;
 const tb = textBlock;
 const T = tokens.type;
@@ -713,8 +776,7 @@ function nodeColumns(
     count,
     gap,
     (node, w) => render(node, w, ctx),
-    align,
-    minimum,
+    { align, minWidth: minimum, path: ctx.nodeId },
   );
 }
 
@@ -729,36 +791,47 @@ function panel(
     radius = tokens.radius.card,
   } = {},
 ) {
+  const height = body.height + padding * 2;
+  assertLayoutHeight(height, ctx.nodeId);
   return {
-    height: body.height + padding * 2,
+    height,
     svg:
-      rect(0, 0, w, body.height + padding * 2, fill, border, radius) +
+      rect(0, 0, w, height, fill, border, radius) +
       g(padding, padding, body.svg),
   };
 }
-function cardBody(p, w, ctx, children = []) {
-  let parts = [];
+function* childBlocks(children, width, ctx, render) {
+  for (const child of children) yield render(child, width, ctx);
+}
+function* sectionBlocks(p, w, ctx, children, render) {
+  yield tb(p.title, w, ctx, { size: T.section, weight: 600 });
+  if (p.description)
+    yield tb(p.description, w, ctx, { size: T.caption, color: ctx.c.muted });
+  yield* childBlocks(children, w, ctx, render);
+}
+function* cardBlocks(p, w, ctx, children) {
   if (p.icon) {
     const x =
       p.align === 'center' ? (w - 24) / 2 : p.align === 'end' ? w - 24 : 0;
-    parts.push({ height: 24, svg: icon(p.icon, x, 0, 24, tone(ctx, p.tone)) });
+    yield { height: 24, svg: icon(p.icon, x, 0, 24, tone(ctx, p.tone)) };
   }
-  parts.push(
-    tb(p.title, w, ctx, { weight: 600, size: T.card, align: p.align }),
-  );
+  yield tb(p.title, w, ctx, { weight: 600, size: T.card, align: p.align });
   if (p.description)
-    parts.push(
-      tb(p.description, w, ctx, {
-        size: T.caption,
-        color: ctx.c.muted,
-        align: p.align,
-      }),
-    );
-  parts.push(...children);
-  return stack(parts, 7);
+    yield tb(p.description, w, ctx, {
+      size: T.caption,
+      color: ctx.c.muted,
+      align: p.align,
+    });
+  yield* children;
 }
+/** @param {Iterable<{height: number, svg: string}>} [children] */
 function card(p, w, ctx, children = []) {
-  return panel(w, ctx, cardBody(p, w - cardInset, ctx, children), {
+  const body = stack(
+    cardBlocks(p, w - cardInset, ctx, children),
+    7,
+    ctx.nodeId,
+  );
+  return panel(w, ctx, body, {
     border: p.tone && p.tone !== 'neutral' ? tone(ctx, p.tone) : ctx.c.border,
   });
 }
@@ -768,78 +841,87 @@ function list(p, w, ctx) {
     ? Math.max(23, Math.ceil(textWidth(`${p.items.length}.`, markerSize) + 3))
     : 23;
   const indent = markerWidth + 4;
-  const items = p.items.map((s, i) => {
-    const mark = p.ordered ? `${i + 1}.` : '•';
-    const b = tb(s, w - indent, ctx);
-    return {
-      height: b.height,
-      svg:
-        g(
-          0,
-          0,
-          tb(mark, markerWidth, ctx, { color: ctx.c.muted, size: markerSize })
-            .svg,
-        ) + g(indent, 0, b.svg),
-    };
-  });
-  return stack(items, 8);
+  function* items() {
+    for (const [i, s] of p.items.entries()) {
+      const mark = p.ordered ? `${i + 1}.` : '•';
+      const b = tb(s, w - indent, ctx);
+      yield {
+        height: b.height,
+        svg:
+          g(
+            0,
+            0,
+            tb(mark, markerWidth, ctx, { color: ctx.c.muted, size: markerSize })
+              .svg,
+          ) + g(indent, 0, b.svg),
+      };
+    }
+  }
+  return stack(items(), 8, ctx.nodeId);
 }
-function table(p, w, ctx) {
-  const mobile = w < Math.max(420, p.columns.length * 96);
-  const parts = [];
-  if (mobile) {
-    for (let ri = 0; ri < p.rows.length; ri++) {
-      const body = stack(
-        p.rows[ri].map((v, i) =>
-          stack(
-            [
-              tb(p.columns[i], w - 24, ctx, {
-                size: 12,
-                weight: 600,
-                color: ctx.c.muted,
-              }),
-              tb(String(v ?? '—'), w - 24, ctx, { size: 14 }),
-            ],
-            2,
-          ),
-        ),
-        9,
-      );
-      parts.push(
-        panel(w, ctx, body, {
-          padding: 12,
-          fill: ri % 2 ? ctx.c.surface : ctx.c.canvas,
+function* tableFields(row, columns, width, ctx) {
+  for (const [index, value] of row.entries()) {
+    yield stack(
+      [
+        tb(columns[index], width, ctx, {
+          size: 12,
+          weight: 600,
+          color: ctx.c.muted,
         }),
+        tb(String(value ?? '—'), width, ctx, { size: 14 }),
+      ],
+      2,
+      ctx.nodeId,
+    );
+  }
+}
+function tableGrid(p, w, ctx) {
+  const cw = w / p.columns.length;
+  let y = 0;
+  let svg = '';
+  for (const [ri, row] of [p.columns, ...p.rows].entries()) {
+    const header = ri === 0;
+    const blocks = row.map((value) =>
+      tb(String(value ?? '—'), cw - 20, ctx, {
+        size: 13,
+        weight: header ? 600 : 400,
+        color: header ? ctx.c.muted : ctx.c.text,
+      }),
+    );
+    const height = Math.max(...blocks.map((block) => block.height)) + 20;
+    const end = y + height;
+    assertLayoutHeight(end, ctx.nodeId);
+    svg += rect(0, y, w, height, header ? ctx.c.surface : ctx.c.canvas);
+    for (const [index, block] of blocks.entries())
+      svg += g(index * cw + 10, y + 10, block.svg);
+    svg += line(0, end, w, end, ctx.c.border);
+    y = end;
+  }
+  return { height: y, svg };
+}
+function* tableBlocks(p, w, ctx) {
+  const mobile = w < Math.max(420, p.columns.length * 96);
+  if (mobile) {
+    for (const [index, row] of p.rows.entries()) {
+      const body = stack(
+        tableFields(row, p.columns, w - 24, ctx),
+        9,
+        ctx.nodeId,
       );
+      yield panel(w, ctx, body, {
+        padding: 12,
+        fill: index % 2 ? ctx.c.surface : ctx.c.canvas,
+      });
     }
     if (!p.rows.length)
-      parts.push(tb(p.columns.join(' • '), w, ctx, { weight: 600 }));
+      yield tb(p.columns.join(' • '), w, ctx, { weight: 600 });
   } else {
-    const cw = w / p.columns.length;
-    let y = 0,
-      svg = '';
-    const rows = [p.columns, ...p.rows];
-    rows.forEach((r, ri) => {
-      const blocks = r.map((v) =>
-        tb(String(v ?? '—'), cw - 20, ctx, {
-          size: 13,
-          weight: ri === 0 ? 600 : 400,
-          color: ri === 0 ? ctx.c.muted : ctx.c.text,
-        }),
-      );
-      const h = Math.max(...blocks.map((b) => b.height)) + 20;
-      svg += rect(0, y, w, h, ri === 0 ? ctx.c.surface : ctx.c.canvas);
-      blocks.forEach((b, i) => {
-        svg += g(i * cw + 10, y + 10, b.svg);
-      });
-      svg += line(0, y + h, w, y + h, ctx.c.border);
-      y += h;
-    });
-    parts.push({ height: y, svg });
+    yield tableGrid(p, w, ctx);
   }
-  if (p.caption)
-    parts.push(tb(p.caption, w, ctx, { size: 12, color: ctx.c.muted }));
-  return stack(parts, 8);
+  if (p.caption) yield tb(p.caption, w, ctx, { size: 12, color: ctx.c.muted });
+}
+function table(p, w, ctx) {
+  return stack(tableBlocks(p, w, ctx), 8, ctx.nodeId);
 }
 function chartLegend(items, width, ctx, gap) {
   return stack(
@@ -851,6 +933,7 @@ function chartLegend(items, width, ctx, gap) {
       };
     }),
     gap,
+    ctx.nodeId,
   );
 }
 
@@ -891,7 +974,11 @@ function pieChart(p, width, ctx) {
     label: `${label} · ${value} (${((100 * value) / total).toFixed(1)}%)`,
     color,
   }));
-  return [{ height: 2 * radius + 20, svg }, chartLegend(legend, width, ctx, 5)];
+  return [
+    { height: 2 * radius + 20, svg },
+    p.unit ? tb(p.unit, width, ctx, { size: 12, color: ctx.c.muted }) : null,
+    chartLegend(legend, width, ctx, 5),
+  ];
 }
 
 function cartesianChart(p, width, ctx) {
@@ -1007,7 +1094,7 @@ function chart(p, w, ctx) {
   const title = p.title ? tb(p.title, width, ctx, { weight: 600 }) : null;
   const chartBlocks =
     p.kind === 'pie' ? pieChart(p, width, ctx) : cartesianChart(p, width, ctx);
-  const body = stack([title, ...chartBlocks], 10);
+  const body = stack([title, ...chartBlocks], 10, ctx.nodeId);
   const values = p.data
     .map(
       (point) =>
@@ -1060,15 +1147,15 @@ function flow(p, w, ctx) {
     rows.some((r, i) => i > 0 && r.length > 1 && rows[i - 1].length > 1)
   ) {
     // Dense/labelled graphs use readable topology list, retaining all edge semantics without ambiguous crossings.
-    const blocks = rows.flatMap((r) =>
-      r.map((n) => {
+    function* fallbackCards() {
+      for (const n of rows.flat()) {
         const incoming = edges
           .filter((e) => e.target === n.id)
           .map(
             (e) =>
               `${byId.get(e.source).title} → ${n.title}${e.label ? ` (${e.label})` : ''}`,
           );
-        return card(
+        yield card(
           { ...n, align: 'start' },
           w,
           ctx,
@@ -1081,9 +1168,9 @@ function flow(p, w, ctx) {
               ]
             : [],
         );
-      }),
-    );
-    result = stack(blocks, 10);
+      }
+    }
+    result = stack(fallbackCards(), 10, ctx.nodeId);
   } else {
     const geom = new Map(),
       rowEnds = new Map();
@@ -1163,6 +1250,7 @@ function flow(p, w, ctx) {
   return stack(
     [p.title ? tb(p.title, w, ctx, { size: 20, weight: 600 }) : null, result],
     12,
+    ctx.nodeId,
   );
 }
 function timeline(p, w, ctx) {
@@ -1181,10 +1269,13 @@ function timeline(p, w, ctx) {
           : null,
       ],
       4,
+      ctx.nodeId,
     );
+    const end = y + body.height;
+    assertLayoutHeight(end, ctx.nodeId);
     points.push({ y: y + 8, color: tone(ctx, item.tone) });
     svg += g(30, y, body.svg);
-    y += body.height + 16;
+    y = end + 16;
   }
   return {
     height: y - 16,
@@ -1205,6 +1296,8 @@ function tree(p, w, ctx) {
   function walk(n, depth) {
     const x = Math.min(depth * 20, Math.max(0, w - 110));
     const label = tb(n.label, w - x - 28, ctx, { size: 13, mono: true });
+    const end = y + label.height;
+    assertLayoutHeight(end, ctx.nodeId);
     svg +=
       icon(
         n.icon || ((children.get(n.id) || []).length ? 'folder' : 'file'),
@@ -1213,31 +1306,25 @@ function tree(p, w, ctx) {
         16,
         ctx.c.muted,
       ) + g(x + 25, y, label.svg);
-    y += label.height + 7;
+    y = end + 7;
     for (const c of children.get(n.id) || []) walk(c, depth + 1);
   }
   for (const n of children.get(null) || []) walk(n, 0);
   return { height: y - 7, svg };
 }
-function markdown(p, w, ctx) {
-  const blocks = p.text
-    .split(/\r?\n/)
-    .filter((x) => x.trim())
-    .map((s) => {
-      const heading = s.match(/^#{1,6}\s+(.*)$/);
-      if (heading) return tb(heading[1], w, ctx, { size: 18, weight: 600 });
-      const bullet = s.match(/^[-*]\s+(.*)$/);
-      if (bullet) return list({ items: [bullet[1]], ordered: false }, w, ctx);
-      return tb(s, w, ctx);
-    });
-  return stack(blocks, 8);
+function* markdownBlocks(text, w, ctx) {
+  for (const source of text.split(/\r?\n/)) {
+    if (!source.trim()) continue;
+    const heading = source.match(/^#{1,6}\s+(.*)$/);
+    const bullet = source.match(/^[-*]\s+(.*)$/);
+    if (heading) yield tb(heading[1], w, ctx, { size: 18, weight: 600 });
+    else if (bullet) yield list({ items: [bullet[1]], ordered: false }, w, ctx);
+    else yield tb(source, w, ctx);
+  }
 }
 const renderers = Object.freeze({
   stack: (p, w, c, children, render) =>
-    stack(
-      children.map((n) => render(n, w, c)),
-      space(p.gap),
-    ),
+    stack(childBlocks(children, w, c, render), space(p.gap), c.nodeId),
   row: (p, w, c, children, render) =>
     nodeColumns(
       children,
@@ -1251,23 +1338,9 @@ const renderers = Object.freeze({
   grid: (p, w, c, children, render) =>
     nodeColumns(children, w, p.columns, space(p.gap), c, render),
   section: (p, w, c, children, render) =>
-    stack(
-      [
-        tb(p.title, w, c, { size: T.section, weight: 600 }),
-        p.description
-          ? tb(p.description, w, c, { size: T.caption, color: c.c.muted })
-          : null,
-        ...children.map((n) => render(n, w, c)),
-      ],
-      space(p.gap),
-    ),
+    stack(sectionBlocks(p, w, c, children, render), space(p.gap), c.nodeId),
   card: (p, w, c, children, render) =>
-    card(
-      p,
-      w,
-      c,
-      children.map((n) => render(n, w - cardInset, c)),
-    ),
+    card(p, w, c, childBlocks(children, w - cardInset, c, render)),
   text: (p, w, c) =>
     tb(p.text, w, c, {
       size: {
@@ -1328,6 +1401,7 @@ const renderers = Object.freeze({
             : null,
         ],
         4,
+        c.nodeId,
       ),
     ),
   progress: (p, w, c) => {
@@ -1371,6 +1445,7 @@ const renderers = Object.freeze({
           tb(p.text, w - cardInset, c),
         ],
         5,
+        c.nodeId,
       ),
       {
         border: p.tone === 'neutral' ? c.c.border : tone(c, p.tone),
@@ -1378,7 +1453,7 @@ const renderers = Object.freeze({
       },
     ),
   list,
-  markdown,
+  markdown: (p, w, c) => stack(markdownBlocks(p.text, w, c), 8, c.nodeId),
   code: (p, w, c) =>
     panel(
       w,
@@ -1389,6 +1464,7 @@ const renderers = Object.freeze({
           tb(p.code, w - cardInset, c, { size: 12, mono: true }),
         ],
         8,
+        c.nodeId,
       ),
       { fill: c.c.surface },
     ),
@@ -1419,18 +1495,24 @@ const renderers = Object.freeze({
       parts.push(
         tb(p.description, w, c, { size: 16, color: c.c.muted, align: p.align }),
       );
-    return stack(parts, 10);
+    return stack(parts, 10, c.nodeId);
   },
   comparison: (p, w, c) =>
-    columns(p.items, w, p.items.length, 12, (item, cw) =>
-      card(
-        { ...item, align: 'start' },
-        cw,
-        c,
-        item.points.length
-          ? [list({ items: item.points, ordered: false }, cw - cardInset, c)]
-          : [],
-      ),
+    columns(
+      p.items,
+      w,
+      p.items.length,
+      12,
+      (item, cw) =>
+        card(
+          { ...item, align: 'start' },
+          cw,
+          c,
+          item.points.length
+            ? [list({ items: item.points, ordered: false }, cw - cardInset, c)]
+            : [],
+        ),
+      { path: c.nodeId },
     ),
   connector: (p, w, c) => {
     if (w < p.branches * 220 + (p.branches - 1) * 12)
@@ -1462,13 +1544,20 @@ const {
 }=__studioModule2;
 const { minimumComponentWidth, renderers }=__studioModule4;
 const { tokens }=__studioModule0;
-const { esc, g, rect, textBlock, stack }=__studioModule3;
+const {
+  assertLayoutHeight,
+  esc,
+  g,
+  rect,
+  textBlock,
+  stack,
+}=__studioModule3;
 
 
 /** @import { NormalizedNode, NormalizedPresentation, Theme } from './validate.mjs' */
 /** @typedef {{ width?: number, theme?: Theme, slideIndex?: number }} RenderOptions */
 /** @typedef {{ svg: string, width: number, height: number, slideId: string }} RenderedSlide */
-/** @typedef {{ c: ReturnType<typeof resolveTheme> }} RenderContext */
+/** @typedef {{ c: ReturnType<typeof resolveTheme>, nodeId?: string }} RenderContext */
 
 /** @param {NormalizedNode} node @param {number} width @param {RenderContext} ctx */
 function renderNode(node, width, ctx) {
@@ -1476,13 +1565,14 @@ function renderNode(node, width, ctx) {
     throw new InputError(node.id, 'container too narrow; reduce nested cards');
   const fn = renderers[node.type];
   if (!fn) throw new InputError(node.id, 'renderer missing');
-  const block = fn(node.props, width, ctx, node.children || [], renderNode);
-  if (
-    !Number.isFinite(block.height) ||
-    block.height < 0 ||
-    block.height > limits.maxHeight
-  )
-    throw new InputError(node.id, 'layout height exceeds limit');
+  const block = fn(
+    node.props,
+    width,
+    { ...ctx, nodeId: node.id },
+    node.children || [],
+    renderNode,
+  );
+  assertLayoutHeight(block.height, node.id);
   return {
     height: block.height,
     svg: `<g data-node="${esc(node.id)}" data-type="${esc(node.type)}">${block.svg}</g>`,
@@ -1629,10 +1719,18 @@ function transcript(doc, slideIndex = 0) {
         break;
       }
       case 'tree': {
-        const m = new Map(p.items.map((x) => [x.id, x.label]));
-        s = p.items
-          .map((x) => `${x.parent ? m.get(x.parent) + ' / ' : ''}${x.label}`)
-          .join('\n');
+        const byId = new Map(p.items.map((item) => [item.id, item]));
+        const paths = new Map();
+        function labelPath(item) {
+          if (paths.has(item.id)) return paths.get(item.id);
+          const label =
+            item.parent === null
+              ? item.label
+              : `${labelPath(byId.get(item.parent))} / ${item.label}`;
+          paths.set(item.id, label);
+          return label;
+        }
+        s = p.items.map(labelPath).join('\n');
         break;
       }
       case 'timeline':
@@ -1715,6 +1813,32 @@ function saveDraft(raw) {
 
 function loadDraft() {
   try { return localStorage.getItem(storageKey); } catch { return null; }
+}
+
+/**
+ * Report the current stored draft when another same-origin tab changes the slot.
+ * @param {(draft: string | null) => void} onChange
+ */
+function observeDraft(onChange) {
+  /** @param {Storage | null} [area] */
+  function reportCurrentDraft(area) {
+    let draft;
+    try {
+      const storage = window.localStorage;
+      if (area !== undefined && area !== storage) return;
+      draft = storage.getItem(storageKey);
+    } catch { return; }
+    onChange(draft);
+  }
+
+  /** @param {StorageEvent} event */
+  function onStorage(event) {
+    if (event.key === storageKey || event.key === null) reportCurrentDraft(event.storageArea);
+  }
+
+  window.addEventListener('storage', onStorage);
+  reportCurrentDraft();
+  return () => window.removeEventListener('storage', onStorage);
 }
 
 function resetDraft() {
@@ -1811,35 +1935,88 @@ async function fetchJson(url) {
   return response.json();
 }
 
-/**
- * Identify JSON tokens for a text-only syntax overlay.
- * @param {string} raw
- * @returns {Array<['plain'|'key'|'string'|'literal'|'number', string]>}
- */
-function highlightJson(raw) {
-  const pattern = /("(?:\\.|[^"\\])*"\s*:|"(?:\\.|[^"\\])*"|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|\b(?:true|false|null)\b)/g;
-  const result = [];
-  let position = 0;
-  for (const match of raw.matchAll(pattern)) {
-    if (match.index > position) result.push(['plain', raw.slice(position, match.index)]);
-    const token = match[0];
-    const kind = token.startsWith('"')
-      ? (token.trimEnd().endsWith(':') ? 'key' : 'string')
-      : (/^(true|false|null)$/.test(token) ? 'literal' : 'number');
-    result.push([kind, token]);
-    position = match.index + token.length;
+/** @param {string} raw @param {number} start */
+function afterString(raw, start) {
+  for (let index = start + 1; index < raw.length; index++) {
+    if (raw[index] === '\\') index++;
+    else if (raw[index] === '"') return index + 1;
   }
-  if (position < raw.length) result.push(['plain', raw.slice(position)]);
+  return -1;
+}
+
+/** @typedef {Array<['plain'|'key'|'string'|'literal'|'number', string]>} HighlightPieces */
+/** @param {string} raw @param {number} limit @returns {HighlightPieces | null} */
+function scanHighlight(raw, limit) {
+  const scalar = /-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|\b(?:true|false|null)\b/y;
+  const result = [];
+  let index = 0;
+  let plainStart = 0;
+  while (index < raw.length) {
+    let end;
+    let kind;
+    if (raw[index] === '"') {
+      const closing = afterString(raw, index);
+      end = closing === -1 ? raw.length : closing;
+      kind = 'string';
+      if (closing !== -1) {
+        let next = closing;
+        while (next < raw.length && /\s/.test(raw[next])) next++;
+        if (raw[next] === ':') {
+          kind = 'key';
+          end = next + 1;
+        }
+      }
+    } else {
+      scalar.lastIndex = index;
+      const match = scalar.exec(raw);
+      if (!match) {
+        index++;
+        continue;
+      }
+      end = scalar.lastIndex;
+      kind = match[0] === 'true' || match[0] === 'false' || match[0] === 'null' ? 'literal' : 'number';
+    }
+    const hasPlain = index > plainStart;
+    if (result.length + (hasPlain ? 2 : 1) > limit) return null;
+    if (hasPlain) result.push(['plain', raw.slice(plainStart, index)]);
+    result.push([kind, raw.slice(index, end)]);
+    index = end;
+    plainStart = end;
+  }
+  if (plainStart < raw.length) {
+    if (result.length === limit) return null;
+    result.push(['plain', raw.slice(plainStart)]);
+  }
   return result;
 }
 
-return {storageKey,renderDraft,evaluate,saveDraft,loadDraft,resetDraft,download,exportPng,readImport,fetchJson,highlightJson};
+/**
+ * Identify JSON tokens without changing the original source text.
+ * @param {string} raw
+ * @returns {HighlightPieces}
+ */
+function highlightJson(raw) {
+  return scanHighlight(raw, Infinity) ?? [];
+}
+
+/**
+ * Return overlay fragments, or null to keep the native textarea visible.
+ * @param {string} raw
+ * @returns {HighlightPieces | null}
+ */
+function highlightEditorJson(raw) {
+  if (raw.length > 40_000) return null;
+  return scanHighlight(raw + '\n', 4_000);
+}
+
+return {storageKey,renderDraft,evaluate,saveDraft,loadDraft,observeDraft,resetDraft,download,exportPng,readImport,fetchJson,highlightJson,highlightEditorJson};
 })();
 const __studioModule8=(()=>{
 // @ts-check
 const { limits }=__studioModule5;
 
 const jsonToken = /"(?:\\[\s\S]|[^"\\])*"|[{}\[\],:]|[^{}\[\],:\s"]+/g;
+const sizeError = 'JSON exceeds 256 KiB';
 /** @param {string} value */
 const isOpen = value => value === '{' || value === '[';
 /** @param {string} value */
@@ -1848,7 +2025,7 @@ const isClose = value => value === '}' || value === ']';
 /** @param {string} raw */
 function checkSize(raw) {
   if (raw.length > limits.bytes || new TextEncoder().encode(raw).length > limits.bytes) {
-    throw new Error('JSON exceeds 256 KiB');
+    throw new Error(sizeError);
   }
   return raw;
 }
@@ -1867,24 +2044,26 @@ function readSource(raw) {
  * @returns {string}
  */
 function formatJson(raw) {
-  const { tokens } = readSource(raw);
+  JSON.parse(checkSize(raw));
   const output = [];
+  let previous = '';
   let depth = 0;
-  for (const [index, { value }] of tokens.entries()) {
+  let length = 0;
+  for (const [value] of raw.matchAll(jsonToken)) {
+    const closing = isClose(value);
+    if (closing) depth -= 1;
+    const needsLineBreak = closing ? !isOpen(previous) : isOpen(previous) || previous === ',';
+    const separator = needsLineBreak ? '\n' + '  '.repeat(depth) : previous === ':' ? ' ' : '';
+    length += separator.length + value.length;
+    // Code units are a lower bound on UTF-8 bytes. Stop before accumulating
+    // enough expanded indentation to exceed the document budget.
+    if (length > limits.bytes) throw new Error(sizeError);
+    output.push(separator + value);
     if (isOpen(value)) {
       depth += 1;
       if (depth > limits.depth + 1) throw new Error('JSON nesting exceeds the formatting limit');
-      output.push(value);
-      if (!isClose(tokens[index + 1].value)) output.push('\n' + '  '.repeat(depth));
-    } else if (isClose(value)) {
-      depth -= 1;
-      if (!isOpen(tokens[index - 1].value)) output.push('\n' + '  '.repeat(depth));
-      output.push(value);
-    } else if (value === ',') {
-      output.push(',\n' + '  '.repeat(depth));
-    } else {
-      output.push(value === ':' ? ': ' : value);
     }
+    previous = value;
   }
   return checkSize(output.join(''));
 }
@@ -1986,6 +2165,7 @@ const markup = `
       <button id="format">Format</button>
     </div>
     <div id="error" role="alert" class="error" hidden></div>
+    <p id="editorNotice" class="muted notice" role="status"></p>
     <details>
       <summary>Theme tokens</summary>
       <p class="muted">Save color overrides in the JSON. Colors must meet the contrast requirements.</p>
@@ -2026,6 +2206,7 @@ const markup = `
       <label class="checkbox"><input id="compare" type="checkbox">Reference</label>
       <label class="checkbox"><input id="debug" type="checkbox">Inspect</label>
     </div>
+    <p id="viewError" class="error view-error" role="alert" hidden></p>
     <div class="preview-grid" id="previewGrid">
       <div class="preview-col">
         <div id="canvas" class="canvas"></div>
@@ -2056,7 +2237,7 @@ return {markup};
 })();
 const __studioModule10=(()=>{
 const {
-  renderDraft, saveDraft, loadDraft, resetDraft, download, exportPng, readImport, fetchJson, highlightJson,
+  renderDraft, saveDraft, observeDraft, resetDraft, download, exportPng, readImport, fetchJson, highlightEditorJson,
 }=__studioModule7;
 const { tokens, contracts }=__studioModule0;
 const { parsePresentation }=__studioModule5;
@@ -2073,8 +2254,10 @@ function mountStudio(root, { assetBase = '../' } = {}) {
   const editorWrap = editor.parentElement;
   const highlight = byId('highlight');
   const validationAlert = byId('error');
+  const viewAlert = byId('viewError');
   const status = byId('status');
   const notice = byId('notice');
+  const editorNotice = byId('editorNotice');
   const canvas = byId('canvas');
   const catalog = byId('examples');
   const slide = byId('slide');
@@ -2089,9 +2272,9 @@ function mountStudio(root, { assetBase = '../' } = {}) {
   let manifest = [];
   let activeExample;
   let last;
-  let previewedRaw;
+  let controlsDocument;
   let parsedSource;
-  let savedDraft = loadDraft();
+  let savedDraft = null;
   let needsSave = false;
   let renderTimer;
   let sourceRevision = 0;
@@ -2099,7 +2282,8 @@ function mountStudio(root, { assetBase = '../' } = {}) {
   let inspectable = new Map();
   let selectedNode;
 
-  restore.disabled = savedDraft === null;
+  const stopDraftObserver = observeDraft(updateSavedDraft);
+  if (window.matchMedia('(max-width: 36rem)').matches) byId('width').value = '360';
 
   function options() {
     return {
@@ -2110,19 +2294,23 @@ function mountStudio(root, { assetBase = '../' } = {}) {
     };
   }
 
-  function showValidation(message = '') {
-    if (message) {
+  function showOutcome({ sourceError = '', viewError = '' } = {}) {
+    if (sourceError) {
       editor.setAttribute('aria-invalid', 'true');
       editor.setAttribute('aria-describedby', 'error');
     } else {
       editor.removeAttribute('aria-invalid');
       editor.removeAttribute('aria-describedby');
     }
-    validationAlert.textContent = message;
-    validationAlert.hidden = !message;
-    const nextStatus = message ? (last ? 'Invalid · last valid preview' : 'Invalid') : 'Valid';
+    validationAlert.textContent = sourceError;
+    validationAlert.hidden = !sourceError;
+    viewAlert.textContent = viewError && last ? viewError + ' Showing the last valid preview.' : viewError;
+    viewAlert.hidden = !viewError;
+    let nextStatus = 'Valid';
+    if (sourceError) nextStatus = last ? 'Invalid · last valid preview' : 'Invalid source';
+    else if (viewError) nextStatus = 'View error';
     if (status.textContent !== nextStatus) status.textContent = nextStatus;
-    status.dataset.state = message ? 'invalid' : 'valid';
+    status.dataset.state = sourceError || viewError ? 'invalid' : 'valid';
   }
 
   function syncScroll() {
@@ -2131,10 +2319,9 @@ function mountStudio(root, { assetBase = '../' } = {}) {
   }
 
   function syncHighlight() {
-    const pieces = editor.value.length <= 65_536 ? highlightJson(editor.value + '\n') : [];
-    const useHighlight = pieces.length > 0 && pieces.length <= 4000;
-    editorWrap.classList.toggle('is-plaintext', !useHighlight);
-    if (!useHighlight) {
+    const pieces = highlightEditorJson(editor.value);
+    editorWrap.classList.toggle('is-plaintext', pieces === null);
+    if (pieces === null) {
       highlight.replaceChildren();
     } else {
       const fragment = document.createDocumentFragment();
@@ -2213,29 +2400,75 @@ function mountStudio(root, { assetBase = '../' } = {}) {
     return parsedSource.doc;
   }
 
+  function updateSavedDraft(raw) {
+    savedDraft = raw;
+    restore.disabled = raw === null;
+  }
+
+  function persistDraft(raw) {
+    if (!needsSave) return;
+    saveDraft(raw);
+    updateSavedDraft(raw);
+    needsSave = false;
+  }
+
+  function flushDraft() {
+    if (!needsSave) return;
+    const raw = editor.value;
+    try {
+      parseSource(raw);
+      persistDraft(raw);
+    } catch {
+      // Preserve the last saved source when the pending edit is invalid.
+    }
+  }
+
+  function onVisibilityChange() {
+    if (document.visibilityState === 'hidden') flushDraft();
+  }
+
+  function updateDocumentControls(doc, view) {
+    if (controlsDocument !== doc) {
+      controlsDocument = doc;
+      slide.replaceChildren(...doc.slides.map((entry, index) => (
+        new Option(entry.title || 'Slide ' + (index + 1), String(index))
+      )));
+      slide.disabled = doc.slides.length < 2;
+    }
+    view.slideIndex = Math.min(view.slideIndex, doc.slides.length - 1);
+    slide.value = String(view.slideIndex);
+    const theme = view.theme ?? doc.theme;
+    for (const [key, input] of tokenInputs) {
+      input.value = doc.tokens[key] ?? tokens[theme][key];
+      input.disabled = false;
+    }
+  }
+
   function render() {
     clearTimeout(renderTimer);
     if (disposed) return;
     const raw = editor.value;
-    let next;
+    let doc;
     try {
-      const doc = parseSource(raw);
-      if (needsSave) {
-        saveDraft(raw);
-        savedDraft = raw;
-        restore.disabled = false;
-        needsSave = false;
-      }
-      next = renderDraft(doc, options());
+      doc = parseSource(raw);
+      persistDraft(raw);
     } catch (error) {
-      showValidation(error.message);
+      showOutcome({ sourceError: error.message });
       return;
     }
 
-    const refreshSlideOptions = previewedRaw !== raw;
+    const view = options();
+    updateDocumentControls(doc, view);
+    let next;
+    try {
+      next = renderDraft(doc, view);
+    } catch (error) {
+      showOutcome({ viewError: error.message });
+      return;
+    }
+
     const svgChanged = next.output.svg !== last?.output.svg;
     last = next;
-    previewedRaw = raw;
     if (svgChanged) {
       // This is the sole insertion boundary for the engine's validated SVG.
       canvas.innerHTML = next.output.svg;
@@ -2245,26 +2478,15 @@ function mountStudio(root, { assetBase = '../' } = {}) {
       if (debug.checked) refreshInspector();
     }
     byId('transcript').textContent = next.transcript;
-    if (refreshSlideOptions) {
-      slide.replaceChildren(...next.doc.slides.map((entry, index) => (
-        new Option(entry.title || 'Slide ' + (index + 1), String(index))
-      )));
-    }
-    slide.value = String(next.slideIndex);
-    slide.disabled = next.doc.slides.length < 2;
     for (const id of ['exportSvg', 'exportPng', 'copySvg']) byId(id).disabled = false;
-    const theme = options().theme ?? next.doc.theme;
-    for (const [key, input] of tokenInputs) {
-      input.value = next.doc.tokens[key] ?? tokens[theme][key];
-      input.disabled = false;
-    }
-    showValidation();
+    showOutcome();
     updateReference();
   }
 
   function setRaw(raw, { persist = true, firstSlide = false } = {}) {
     sourceRevision++;
     notice.textContent = '';
+    editorNotice.textContent = '';
     needsSave = persist;
     if (firstSlide) slide.value = '0';
     editor.value = raw;
@@ -2281,14 +2503,13 @@ function mountStudio(root, { assetBase = '../' } = {}) {
       if (disposed || revision !== sourceRevision) return;
       if (clearDraft) {
         resetDraft();
-        savedDraft = null;
-        restore.disabled = true;
+        updateSavedDraft(null);
       }
       activeExample = selected;
       setRaw(JSON.stringify(data, null, 2), { persist: false, firstSlide: true });
     } catch (error) {
       if (!disposed && revision === sourceRevision) {
-        notice.textContent = error.message;
+        editorNotice.textContent = error.message;
         if (!last && !editor.value) status.textContent = 'Waiting for JSON';
       }
     }
@@ -2298,7 +2519,7 @@ function mountStudio(root, { assetBase = '../' } = {}) {
     try {
       setRaw(setThemeToken(editor.value, key, value));
     } catch (error) {
-      showValidation(error.message);
+      editorNotice.textContent = error.message;
     }
   }
 
@@ -2317,6 +2538,7 @@ function mountStudio(root, { assetBase = '../' } = {}) {
   function onEdit() {
     sourceRevision++;
     notice.textContent = '';
+    editorNotice.textContent = '';
     needsSave = true;
     syncHighlight();
     clearTimeout(renderTimer);
@@ -2325,6 +2547,8 @@ function mountStudio(root, { assetBase = '../' } = {}) {
 
   editor.addEventListener('input', onEdit);
   editor.addEventListener('scroll', syncScroll);
+  window.addEventListener('pagehide', flushDraft);
+  document.addEventListener('visibilitychange', onVisibilityChange);
   catalog.addEventListener('change', () => { void selectExample(); });
   for (const id of ['width', 'theme', 'slide', 'aspect']) byId(id).addEventListener('change', render);
   byId('compare').addEventListener('change', updateReference);
@@ -2350,19 +2574,19 @@ function mountStudio(root, { assetBase = '../' } = {}) {
     fileInput.value = '';
     if (!file) return;
     const revision = ++sourceRevision;
-    notice.textContent = '';
+    editorNotice.textContent = '';
     try {
       const raw = await readImport(file);
       if (!disposed && revision === sourceRevision) setRaw(raw, { firstSlide: true });
     } catch (error) {
-      if (!disposed && revision === sourceRevision) notice.textContent = error.message;
+      if (!disposed && revision === sourceRevision) editorNotice.textContent = error.message;
     }
   });
   byId('format').addEventListener('click', () => {
     try {
       setRaw(formatJson(editor.value));
     } catch (error) {
-      showValidation(error.message);
+      editorNotice.textContent = error.message;
     }
   });
 
@@ -2435,7 +2659,7 @@ function mountStudio(root, { assetBase = '../' } = {}) {
       if (sourceRevision === 0) await selectExample();
     } catch (error) {
       if (!disposed) {
-        notice.textContent = error.message;
+        editorNotice.textContent = error.message;
         if (!last) status.textContent = 'Waiting for JSON';
       }
     }
@@ -2445,6 +2669,9 @@ function mountStudio(root, { assetBase = '../' } = {}) {
   return () => {
     disposed = true;
     clearTimeout(renderTimer);
+    window.removeEventListener('pagehide', flushDraft);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    stopDraftObserver();
     root.replaceChildren();
   };
 }

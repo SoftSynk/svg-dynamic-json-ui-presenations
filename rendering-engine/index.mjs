@@ -7,13 +7,20 @@ import {
 } from './validate.mjs';
 import { minimumComponentWidth, renderers } from './components.mjs';
 import { tokens } from './contract.generated.mjs';
-import { esc, g, rect, textBlock, stack } from './primitives.mjs';
+import {
+  assertLayoutHeight,
+  esc,
+  g,
+  rect,
+  textBlock,
+  stack,
+} from './primitives.mjs';
 export { normalize, parsePresentation, InputError, limits };
 
 /** @import { NormalizedNode, NormalizedPresentation, Theme } from './validate.mjs' */
 /** @typedef {{ width?: number, theme?: Theme, slideIndex?: number }} RenderOptions */
 /** @typedef {{ svg: string, width: number, height: number, slideId: string }} RenderedSlide */
-/** @typedef {{ c: ReturnType<typeof resolveTheme> }} RenderContext */
+/** @typedef {{ c: ReturnType<typeof resolveTheme>, nodeId?: string }} RenderContext */
 
 /** @param {NormalizedNode} node @param {number} width @param {RenderContext} ctx */
 function renderNode(node, width, ctx) {
@@ -21,13 +28,14 @@ function renderNode(node, width, ctx) {
     throw new InputError(node.id, 'container too narrow; reduce nested cards');
   const fn = renderers[node.type];
   if (!fn) throw new InputError(node.id, 'renderer missing');
-  const block = fn(node.props, width, ctx, node.children || [], renderNode);
-  if (
-    !Number.isFinite(block.height) ||
-    block.height < 0 ||
-    block.height > limits.maxHeight
-  )
-    throw new InputError(node.id, 'layout height exceeds limit');
+  const block = fn(
+    node.props,
+    width,
+    { ...ctx, nodeId: node.id },
+    node.children || [],
+    renderNode,
+  );
+  assertLayoutHeight(block.height, node.id);
   return {
     height: block.height,
     svg: `<g data-node="${esc(node.id)}" data-type="${esc(node.type)}">${block.svg}</g>`,

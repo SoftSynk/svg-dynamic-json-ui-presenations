@@ -1,44 +1,44 @@
-# Visual Studio 1.0.0 verification
+# Visual Studio 1.0.1 verification
 
-Verified on 30 November 2026 on macOS Apple Silicon.
+Verified on 30 November 2026 on macOS Apple Silicon. The production build passed the local release checks at `/studio/`. The public JSON contract remains v1.0.
 
-## Runtime, contract and build
+## Findings resolved
+
+| Observed failure | Correction and regression coverage |
+| --- | --- |
+| Wrapping a valid table cell with 12,000 combining marks repeatedly measured its existing prefix. Wide monospace characters could escape a mobile panel. | Width calculation now advances through each word in linear time, with separate estimates for wide monospace glyphs. The Node case took 4.64 ms in the recorded run. |
+| Large bound values and over-height content could consume substantial work before rejection. Empty grid rows added gaps. | The renderer checks the expanded document before validating and copying bound properties. Layout stops when a measured block or cumulative row height exceeds the contract. |
+| Reusing ordinary JSON objects constructed in another window failed. Some pie chart units and ambiguous tree paths were only partly represented. | The public object API accepts ordinary cross-realm objects and dense arrays. Pie charts display their supplied units and tree transcripts include the full ancestor path. |
+| A failed first slide left navigation and token controls attached to the previously rendered deck. Nested SVG inspector coordinates were relative to the group. | Navigation and theme controls follow the validated document. Inspection uses canvas coordinates. Image export and transcript continue to describe the displayed slide. |
+| Immediate reload could lose a valid pending edit. Restore could point to an older draft after another tab saved or cleared it. Delayed clipboard results could displace newer notices. | Both shells flush valid pending edits on page hide and subscribe to same-origin storage changes. The active editor text is preserved. React associates notices with their initiating action. |
+| Dense compact JSON created thousands of highlight elements. Unfinished escaped strings caused repeated rescanning, and formatting could allocate far beyond its final output limit. | Both editors scan forward and fall back to plain text before 4,000 overlay fragments are exceeded. Formatting stops when output would exceed the document budget. A scroll-position regression covers re-enabling the overlay while editing. |
+| The release ZIP could include unrelated local files or an obsolete bundle. Every HTTP request fetched the full asset again. | The packager selects the release source inventory, rebuilds it in isolation, verifies the offline bundle, and compares every static asset with the tested build. The loopback host supports immutable hashed assets and conditional revalidation. |
+
+## Release evidence
 
 | Check | Result |
 | --- | --- |
-| Runtime and generated contract | 126 passing Node tests. The generated schema and module match the registry. The 24 component types, 40 glyphs and all 90 original SVG byte fixtures pass. |
-| Independent parse | Python Draft-07 accepted all 36 example documents. ElementTree parsed all 90 generated SVGs and six reference assets and checked the SVG allowlist. |
-| Production build | Clean lockfile install, JavaScript type checks for the shell and core, and Vite production build passed. Node 22.23.4 and 26.10.0 produced identical static build files. Frontend and browser QA registry audits reported zero vulnerabilities on the review date. |
-| Portable build | The generated HTML is current. Eight Chrome checks passed from actual file or loopback origins, covering saved downloads, clipboard, drafts across reloads, invalid preview recovery, keyboard inspection, hashed CSP, restricted assets and literal preservation. |
-| Reference fidelity | The schema, component registry and design tokens match the supplied archive. Regenerating all 90 reference SVGs produced no byte changes. |
+| Contract and runtime | 142 Node tests passed. The derived schema and module match the registry. All 90 original SVG fixtures, the schema, registry and tokens matched the supplied ZIP byte-for-byte. |
+| Independent validation | Draft-07 validated 36 example documents. ElementTree parsed 90 fixture SVGs and six reference SVGs and checked their allowed elements and attributes. |
+| Build and distribution | Fresh lockfile installs, JavaScript type checks and Vite build passed. Node 22.23.4 and 26.10.0 produced identical distribution files. Three packaging regressions passed. Both npm audits reported zero known advisories. |
+| React app | 81 Playwright checks passed, zero failed and 11 were skipped for profile or browser capabilities. Coverage includes Chrome 158, Edge 158, Playwright Chromium 159, Firefox 159 and WebKit 27.2, plus Pixel 7 and iPhone 15 touch profiles. |
+| Portable app | Twelve Chrome checks passed against file and loopback origins, including actual downloads, UTF-8 JSON import, clipboard, drafts, keyboard inspection and the offline content policy. |
+| Visual and accessibility | Eight reviewed image baselines matched. Browser geometry checks exercised 228 catalog renders plus a stress case per engine. Axe reported zero violations in the tested themes. Direct checks of editor and SVG colors supplemented axe's incomplete overlay contrast assessment, measuring minima of 5.59:1 in light and 7.38:1 in dark. Keyboard, transcript and 200% text-size reflow checks passed. |
+| Local delivery | The served build answered 192 requests from 16 concurrent loopback clients with identical HTML and script bytes across clients and correct conditional cache responses. |
 
-See [Node output](node-check.log), [independent parser and portable smoke output](browser-check.log), [real portable flows](portable-check.log), [build log](react-build.log), [frontend audit](frontend-audit.json) and [QA audit](testing-audit.json).
+Runtime evidence is in the [Node log](node-check.log), [build log](react-build.log), [independent check log](browser-check.log), [portable flows](portable-check.log), [browser matrix](browser-matrix.log) and [delivery check](delivery-check.log). The [testing guide](../testing/README.md) contains reproduction commands and the [visual baselines](../testing/browser/visual-baselines/) cover the supplied design language.
 
-## Browser and design coverage
+## Performance
 
-The final Playwright matrix recorded 51 passes, zero failures and nine skips for browser-specific capabilities and test profiles.
+The Node benchmark measured 0.35 ms p95 on representative data and 2.54 ms p95 on a 200-component, ten-slide document. The browser benchmark measures from editor input through the first frame with the updated slide, including the 160 ms debounce. The stress slide includes 200 components, a 100-point chart, graph fallback and long text.
 
-| Target | Coverage |
-| --- | --- |
-| Desktop Chrome 158 and Microsoft Edge 158 | Branded-browser React workflows against the static build, served at `/studio/` under the deployment CSP. |
-| Playwright Chromium, Firefox and WebKit | Drafts, source changes, slide and view controls, tokens, inspector, transcript, actual downloaded JSON, SVG and PNG, console and request checks. |
-| Pixel 7 and iPhone 15 browser profiles | Emulated touch, 360 px preview, mobile reflow and SVG rendering. |
-| Accessibility | Axe in both shell themes, keyboard operation, focus and an accessibility-tree transcript. The 200% root text test checks for page overflow. Tested editor and SVG text colors had minimum contrast of 5.59:1 in light and 7.38:1 in dark. Clipboard coverage uses Chromium permission support. |
-| Visual regression | Eight reviewed PNG baselines at 360, 840 or 1280 px, including light and dark presentations. Layout tests checked all 228 catalog renders plus a stress case for canvas bounds and meaningful text overlap in all three Playwright engines. |
-
-The supplied screenshots guided the neutral panels, typography, outlines and semantic accents. The visual baselines were captured on the host above. See the [browser matrix log](browser-matrix.log), [browser guide](../testing/browser/README.md), [visual baselines](../testing/browser/visual-baselines/) and [catalog contact sheets](catalog-visuals/).
-
-## Performance and resource limits
-
-The Node benchmark on this host recorded 0.29 ms p95 on representative data and 4.04 ms p95 on the 200-node, 10-slide stress case. The browser performance check measures input through the first updated animation frame. The stress document includes 200 components, a 100-point chart, long text and graph fallback. The same test verifies the raster size cap and last-valid recovery after exceeding the node limit.
-
-| Browser input-to-frame p95 | Normal speed | Simulated 4× CPU slowdown |
+| Chromium input-to-updated-frame p95 | Host CPU | Simulated 4× slowdown |
 | --- | ---: | ---: |
-| Ordinary editor update | 168 ms | 172 ms |
-| Stress document | 172 ms | 201 ms |
+| Ordinary edit | 167 ms | 173 ms |
+| Stress edit | 172 ms | 193 ms |
+
+After 60 width changes with the inspector enabled on the 200-component slide, Chromium reported 8,515 DOM nodes and 199 event listeners both before and after collection at the two checkpoints. Retained JavaScript heap moved from 5.11 MiB to 5.48 MiB. A separate 33 KB editor case with 16,000 numeric values verifies that the native textarea remains usable and syntax highlighting returns for smaller inputs. These measurements apply to this machine and the documented document limits.
 
 ## Remaining acceptance
 
-The verified deployment is a local static subpath. A public HTTPS origin and target low-end hardware were outside the available environment. Safari 26.5 on this Mac required its disabled remote automation setting for scripted testing. The Playwright WebKit run covers that engine and an iPhone viewport profile. Standalone Safari, physical iOS and Android browsers, and a manual screen-reader session remain open.
-
-The v1.0 renderer uses conservative font metrics, system glyphs and JavaScript number semantics. Dense graphs can fall back to readable edge lists, and aspect ratios set a minimum height. Exact cross-platform shaping and RTL layout remain outside the rendering contract.
+Public HTTPS/CDN delivery capacity, performance on target low-end hardware, standalone Safari, physical iOS and Android devices, and manual screen-reader use remain unverified. The local checks include WebKit and mobile emulation. The renderer uses deterministic font-width estimates and JavaScript number precision. Complex shaping and bidirectional layout have the limits described in the [layout contract](../layout-engine/LAYOUT.md).

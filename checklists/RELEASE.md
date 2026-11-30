@@ -1,4 +1,4 @@
-# Visual Studio 1.0.0 release checklist
+# Visual Studio 1.0.1 release checklist
 
 - [x] Install pinned frontend and QA dependencies, review the dependency audit and include the lockfiles.
 - [x] Build the React production artifact and smoke-test it locally at a subpath with the deployment CSP.

@@ -12,11 +12,32 @@ import { Button, Disclosure } from './ui.jsx';
 
 /** @param {RenderedNode} node */
 function nodeDetails(node) {
+  const canvasTransform = node.ownerSVGElement?.getScreenCTM();
+  const nodeTransform = node.getScreenCTM();
+  if (!canvasTransform || !nodeTransform) return null;
+  const transform = canvasTransform.inverse().multiply(nodeTransform);
   const box = node.getBBox();
+  const corners = [
+    [box.x, box.y],
+    [box.x + box.width, box.y],
+    [box.x, box.y + box.height],
+    [box.x + box.width, box.y + box.height],
+  ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(transform));
+  const horizontal = corners.map(point => point.x);
+  const vertical = corners.map(point => point.y);
+  const left = Math.min(...horizontal);
+  const top = Math.min(...vertical);
+  /** @param {number} value */
+  const round = value => Math.round(value * 100) / 100;
   return {
     id: node.dataset.node,
     type: node.dataset.type,
-    bounds: { x: box.x, y: box.y, width: box.width, height: box.height },
+    bounds: {
+      x: round(left),
+      y: round(top),
+      width: round(Math.max(...horizontal) - left),
+      height: round(Math.max(...vertical) - top),
+    },
   };
 }
 
@@ -95,14 +116,14 @@ const MemoizedCanvas = memo(Canvas);
 
 /** @param {{studio: Studio}} props */
 export default function Preview({ studio }) {
-  const { view, last, error, sourceInvalid, templateId, run, updateView } = studio;
+  const { view, last, document, error, sourceInvalid, templateId, run, updateView } = studio;
   const [compare, setCompare] = useState(false);
   const [debug, setDebug] = useState(false);
   const [isExporting, setExporting] = useState(false);
   const output = last?.output;
-  const slideIndex = last?.slideIndex ?? 0;
-  const slides = last?.doc.slides ?? [];
-  const reference = compare ? referenceFor(templateId, slideIndex) : undefined;
+  const { slides } = document;
+  const slideIndex = Math.min(view.slideIndex, slides.length - 1);
+  const reference = compare ? referenceFor(templateId, last.slideIndex) : undefined;
 
   async function savePng() {
     if (!output || isExporting) return;
@@ -154,7 +175,7 @@ export default function Preview({ studio }) {
                 onClick={() => updateView({ slideIndex: slideIndex - 1 })}>
                 <ChevronLeft size={17} aria-hidden="true" />
               </Button>
-              <select id="slide" value={Math.min(view.slideIndex, Math.max(0, slides.length - 1))}
+              <select id="slide" value={slideIndex}
                 onChange={event => updateView({ slideIndex: +event.currentTarget.value })}>
                 {slides.map((slide, index) => (
                   <option key={slide.id} value={index}>{slide.title || `Slide ${index + 1}`}</option>

@@ -1,8 +1,8 @@
 // @ts-check
-import { memo, useMemo, useRef } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import { Braces, Upload } from 'lucide-react';
 import { tokens } from '../../rendering-engine/contract.generated.mjs';
-import { download, highlightJson } from '../../playground/shared.mjs';
+import { download, highlightEditorJson } from '../../playground/shared.mjs';
 import { formatJson, setThemeToken } from '../../playground/source.mjs';
 import { components, templates } from './catalog.js';
 import { Button, Disclosure } from './ui.jsx';
@@ -12,22 +12,33 @@ import { Button, Disclosure } from './ui.jsx';
 const colorKeys = /** @type {const} */ ([
   'canvas', 'surface', 'border', 'text', 'muted', 'success', 'warning', 'danger', 'info',
 ]);
-const highlightLimit = 40_000;
+
+/** @param {HTMLTextAreaElement | null} editor @param {HTMLPreElement | null} overlay */
+function syncScroll(editor, overlay) {
+  if (!editor || !overlay) return;
+  overlay.scrollTop = editor.scrollTop;
+  overlay.scrollLeft = editor.scrollLeft;
+}
 
 /** @param {{raw: string, edit: Studio['edit'], error: string}} props */
 function JsonEditor({ raw, edit, error }) {
+  const editor = useRef(/** @type {HTMLTextAreaElement | null} */ (null));
   const highlight = useRef(/** @type {HTMLPreElement | null} */ (null));
-  const useHighlight = raw.length <= highlightLimit;
-  const spans = useMemo(() => useHighlight ? highlightJson(raw + '\n') : [], [raw, useHighlight]);
+  const spans = useMemo(() => highlightEditorJson(raw), [raw]);
+
+  const highlighted = spans !== null;
+  // A remounted overlay starts at the origin even when the native textarea is scrolled.
+  useLayoutEffect(() => syncScroll(editor.current, highlight.current), [highlighted]);
 
   return (
-    <div className="json-editor" data-highlight={useHighlight}>
-      {useHighlight && (
+    <div className="json-editor" data-highlight={highlighted}>
+      {spans && (
         <pre ref={highlight} aria-hidden="true">{spans.map(([kind, value], index) =>
           kind === 'plain' ? value : <span key={index} className={`syntax-${kind}`}>{value}</span>,
         )}</pre>
       )}
       <textarea
+        ref={editor}
         id="source"
         aria-labelledby="source-title"
         aria-invalid={Boolean(error)}
@@ -38,11 +49,7 @@ function JsonEditor({ raw, edit, error }) {
         wrap="off"
         value={raw}
         onChange={event => edit(event.currentTarget.value)}
-        onScroll={event => {
-          if (!highlight.current) return;
-          highlight.current.scrollTop = event.currentTarget.scrollTop;
-          highlight.current.scrollLeft = event.currentTarget.scrollLeft;
-        }}
+        onScroll={event => syncScroll(event.currentTarget, highlight.current)}
       />
     </div>
   );
@@ -52,9 +59,9 @@ const MemoizedJsonEditor = memo(JsonEditor);
 
 /** @param {{studio: Studio}} props */
 export default function Editor({ studio }) {
-  const { raw, view, last, error, pending, sourceInvalid, templateId, edit, run } = studio;
+  const { raw, view, document, error, pending, sourceInvalid, templateId, edit, run } = studio;
   const fileInput = useRef(/** @type {HTMLInputElement | null} */ (null));
-  const theme = view.theme === 'document' ? (last?.doc.theme ?? 'light') : view.theme;
+  const theme = view.theme === 'document' ? document.theme : view.theme;
   const state = pending ? 'pending' : error ? 'invalid' : 'valid';
 
   /** @param {(typeof colorKeys)[number]} key @param {string} value */
@@ -116,7 +123,7 @@ export default function Editor({ studio }) {
               <input
                 aria-label={`${key} color`}
                 type="color"
-                value={last?.doc.tokens?.[key] ?? tokens[theme === 'dark' ? 'dark' : 'light'][key]}
+                value={document.tokens?.[key] ?? tokens[theme === 'dark' ? 'dark' : 'light'][key]}
                 onChange={event => updateToken(key, event.currentTarget.value)}
               />
             </label>

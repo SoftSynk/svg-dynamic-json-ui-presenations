@@ -9,6 +9,7 @@
 .preview-col { margin: 0; align-content: start; }
 .preview-col figcaption { margin-top: 6px; color: var(--muted); font-size: 12px; }
 .notice:empty { margin: 0; }
+.view-error { margin: 0 0 14px; }
 .inspector-control { display: block; margin: 10px 0 4px; }
 #inspectNode { max-width: 100%; }
 .inspect [data-inspected] { outline: 2px dashed #2563eb; outline-offset: -1px; }

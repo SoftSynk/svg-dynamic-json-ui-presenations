@@ -24,7 +24,7 @@ const publicFiles = new Set([
   '/templates/registry.json',
 ]);
 const publicAssets = [
-  /^\/rendering-engine\/[a-z0-9.-]+\.mjs$/,
+  /^\/rendering-engine\/[a-z][a-z0-9.-]*\.mjs$/,
   /^\/examples\/json\/[a-z0-9-]+\.json$/,
   /^\/examples\/svg\/[a-z0-9-]+\.svg$/,
 ];
@@ -48,7 +48,7 @@ const server = createServer(async (request, response) => {
 
   try {
     let path = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
-    if (path === '/') {
+    if (path === '/' || path === '/playground') {
       response.writeHead(302, { ...headers, Location: '/playground/' }).end();
       return;
     }

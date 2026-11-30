@@ -1,13 +1,17 @@
 test_draft_is_saved_when_only_the_preview_override_fails (__main__.PortableFlows.test_draft_is_saved_when_only_the_preview_override_fails) ... ok
 test_file_origin_downloads_create_portable_artifacts (__main__.PortableFlows.test_file_origin_downloads_create_portable_artifacts) ... ok
+test_immediate_reload_saves_only_a_valid_pending_draft (__main__.PortableFlows.test_immediate_reload_saves_only_a_valid_pending_draft) ... ok
 test_initial_example_does_not_overwrite_previous_draft (__main__.PortableFlows.test_initial_example_does_not_overwrite_previous_draft) ... ok
 test_inspector_supports_native_keyboard_selection (__main__.PortableFlows.test_inspector_supports_native_keyboard_selection) ... ok
 test_local_preview_serves_assets_and_keeps_private_project_files_out (__main__.PortableFlows.test_local_preview_serves_assets_and_keeps_private_project_files_out) ... ok
+test_loopback_draft_updates_across_tabs_without_editing_the_other_tab (__main__.PortableFlows.test_loopback_draft_updates_across_tabs_without_editing_the_other_tab) ... ok
+test_mobile_opens_with_the_responsive_presentation_width (__main__.PortableFlows.test_mobile_opens_with_the_responsive_presentation_width) ... ok
 test_obsolete_import_failure_cannot_invalidate_a_newer_edit (__main__.PortableFlows.test_obsolete_import_failure_cannot_invalidate_a_newer_edit) ... ok
 test_offline_content_security_policy_blocks_untrusted_inline_script (__main__.PortableFlows.test_offline_content_security_policy_blocks_untrusted_inline_script) ... ok
+test_preview_failure_keeps_valid_deck_navigation_available (__main__.PortableFlows.test_preview_failure_keeps_valid_deck_navigation_available) ... ok
 test_source_actions_preserve_unrelated_number_literals_and_escapes (__main__.PortableFlows.test_source_actions_preserve_unrelated_number_literals_and_escapes) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 4.141s
+Ran 12 tests in 6.696s
 
 OK

@@ -24,7 +24,7 @@
 
 Defaults are applied first, raw props second, binding values last. No inherited child properties (except document theme and inherited SVG font). Binding values are copied, revalidated against component schema, and semantic checks run on resolved values. Missing pointer, reserved key, wrong type or invalid value fails; never silently uses fallback if binding is declared but missing. Escape `~` as `~0` and `/` as `~1`. Arrays support zero-based RFC 6901 indices. Source JSON remains unchanged and normalized output strips bindings and data. Re-normalize the original document when data changes.
 
-The JavaScript object API accepts ordinary data objects containing JSON values and dense arrays. Accessor properties, sparse arrays, and symbol keys fail input validation. Budget checks apply to the resolved document before the engine copies values used in multiple bindings. Use the JSON text API for imported or otherwise untrusted serialized input.
+The JavaScript object API accepts ordinary data objects containing JSON values and dense arrays, including ordinary values from another JavaScript realm. Accessor properties, sparse arrays, custom prototypes, and symbol keys fail input validation. Cumulative property names are limited to 262,144 UTF-16 code units. The engine applies the resolved document budget before validating component properties against their schemas or copying values used in multiple bindings. Use the JSON text API for imported or otherwise untrusted serialized input. Numeric fields use JavaScript `Number`. Use a string in a metric or table cell when a displayed integer needs exact digits beyond the safe-integer range.
 
 ## Semantic rules and bounds
 | Scope | Limit / check |

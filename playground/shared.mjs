@@ -49,6 +49,32 @@ export function loadDraft() {
   try { return localStorage.getItem(storageKey); } catch { return null; }
 }
 
+/**
+ * Report the current stored draft when another same-origin tab changes the slot.
+ * @param {(draft: string | null) => void} onChange
+ */
+export function observeDraft(onChange) {
+  /** @param {Storage | null} [area] */
+  function reportCurrentDraft(area) {
+    let draft;
+    try {
+      const storage = window.localStorage;
+      if (area !== undefined && area !== storage) return;
+      draft = storage.getItem(storageKey);
+    } catch { return; }
+    onChange(draft);
+  }
+
+  /** @param {StorageEvent} event */
+  function onStorage(event) {
+    if (event.key === storageKey || event.key === null) reportCurrentDraft(event.storageArea);
+  }
+
+  window.addEventListener('storage', onStorage);
+  reportCurrentDraft();
+  return () => window.removeEventListener('storage', onStorage);
+}
+
 export function resetDraft() {
   try { localStorage.removeItem(storageKey); } catch { /* Storage may be unavailable on file origins. */ }
 }
@@ -143,24 +169,76 @@ export async function fetchJson(url) {
   return response.json();
 }
 
+/** @param {string} raw @param {number} start */
+function afterString(raw, start) {
+  for (let index = start + 1; index < raw.length; index++) {
+    if (raw[index] === '\\') index++;
+    else if (raw[index] === '"') return index + 1;
+  }
+  return -1;
+}
+
+/** @typedef {Array<['plain'|'key'|'string'|'literal'|'number', string]>} HighlightPieces */
+/** @param {string} raw @param {number} limit @returns {HighlightPieces | null} */
+function scanHighlight(raw, limit) {
+  const scalar = /-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|\b(?:true|false|null)\b/y;
+  const result = [];
+  let index = 0;
+  let plainStart = 0;
+  while (index < raw.length) {
+    let end;
+    let kind;
+    if (raw[index] === '"') {
+      const closing = afterString(raw, index);
+      end = closing === -1 ? raw.length : closing;
+      kind = 'string';
+      if (closing !== -1) {
+        let next = closing;
+        while (next < raw.length && /\s/.test(raw[next])) next++;
+        if (raw[next] === ':') {
+          kind = 'key';
+          end = next + 1;
+        }
+      }
+    } else {
+      scalar.lastIndex = index;
+      const match = scalar.exec(raw);
+      if (!match) {
+        index++;
+        continue;
+      }
+      end = scalar.lastIndex;
+      kind = match[0] === 'true' || match[0] === 'false' || match[0] === 'null' ? 'literal' : 'number';
+    }
+    const hasPlain = index > plainStart;
+    if (result.length + (hasPlain ? 2 : 1) > limit) return null;
+    if (hasPlain) result.push(['plain', raw.slice(plainStart, index)]);
+    result.push([kind, raw.slice(index, end)]);
+    index = end;
+    plainStart = end;
+  }
+  if (plainStart < raw.length) {
+    if (result.length === limit) return null;
+    result.push(['plain', raw.slice(plainStart)]);
+  }
+  return result;
+}
+
 /**
- * Identify JSON tokens for a text-only syntax overlay.
+ * Identify JSON tokens without changing the original source text.
  * @param {string} raw
- * @returns {Array<['plain'|'key'|'string'|'literal'|'number', string]>}
+ * @returns {HighlightPieces}
  */
 export function highlightJson(raw) {
-  const pattern = /("(?:\\.|[^"\\])*"\s*:|"(?:\\.|[^"\\])*"|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|\b(?:true|false|null)\b)/g;
-  const result = [];
-  let position = 0;
-  for (const match of raw.matchAll(pattern)) {
-    if (match.index > position) result.push(['plain', raw.slice(position, match.index)]);
-    const token = match[0];
-    const kind = token.startsWith('"')
-      ? (token.trimEnd().endsWith(':') ? 'key' : 'string')
-      : (/^(true|false|null)$/.test(token) ? 'literal' : 'number');
-    result.push([kind, token]);
-    position = match.index + token.length;
-  }
-  if (position < raw.length) result.push(['plain', raw.slice(position)]);
-  return result;
+  return scanHighlight(raw, Infinity) ?? [];
+}
+
+/**
+ * Return overlay fragments, or null to keep the native textarea visible.
+ * @param {string} raw
+ * @returns {HighlightPieces | null}
+ */
+export function highlightEditorJson(raw) {
+  if (raw.length > 40_000) return null;
+  return scanHighlight(raw + '\n', 4_000);
 }

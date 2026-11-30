@@ -3,9 +3,11 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
+import shutil
+import subprocess
+import sys
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -32,40 +34,62 @@ def checksum(path):
         return stream_checksum(source)
 
 
-def require_build():
-    dist = PROJECT / 'frontend/dist'
-    expected = [dist / 'index.html']
-    assets = dist / 'assets'
-    for extension in ('js', 'css'):
-        matches = list(assets.glob(f'*.{extension}'))
-        if not matches:
-            raise ValueError('Build frontend/dist before packaging the release.')
-        expected.extend(matches)
-    if any(not file.is_file() or file.stat().st_size == 0 for file in expected):
-        raise ValueError('Build frontend/dist before packaging the release.')
+def source_files(project):
+    """Select intentional release sources from a checkout or a distributed archive."""
+    if (project / '.git').exists():
+        result = subprocess.run(['git', 'ls-files', '-z', '--', '.'], cwd=project,
+                                capture_output=True, check=True)
+        names = result.stdout.decode('utf-8').rstrip('\0').split('\0')
+    else:
+        names = json.loads((project / MANIFEST).read_text(encoding='utf-8')).keys()
 
-
-def project_files():
     files = {}
-    for directory, children, entries in os.walk(PROJECT, followlinks=False):
-        children[:] = [name for name in children if name not in EXCLUDED_DIRECTORIES]
-        parent = Path(directory)
-        for name in children:
-            path = parent / name
-            if path.is_symlink():
-                raise ValueError(f'Refusing to package a symbolic link: {path.relative_to(PROJECT)}')
-        for name in entries:
-            if name in EXCLUDED_FILES or name.startswith('.env.') or name.endswith('.pyc'):
-                continue
-            file = parent / name
-            relative = file.relative_to(PROJECT).as_posix()
-            if file.is_symlink():
-                raise ValueError(f'Refusing to package a symbolic link: {relative}')
-            if not file.is_file():
-                raise ValueError(f'Refusing to package a non-regular file: {relative}')
-            if relative != MANIFEST:
-                files[relative] = file
-    return dict(sorted(files.items()))
+    for name in names:
+        path = Path(name)
+        if not name or path.as_posix() != name or path.is_absolute() or '..' in path.parts:
+            raise ValueError(f'Invalid release path: {name}')
+        if (name == MANIFEST or name.startswith('frontend/dist/')
+                or EXCLUDED_DIRECTORIES.intersection(path.parts)
+                or path.name in EXCLUDED_FILES or path.name.startswith('.env.')
+                or path.suffix == '.pyc'):
+            continue
+        file = project / path
+        if not file.is_file() or file.resolve() != file:
+            raise ValueError(f'Expected regular release source: {name}')
+        files[name] = file
+    return files
+
+
+def build_files(directory):
+    files = {}
+    for file in directory.rglob('*'):
+        if file.is_symlink():
+            raise ValueError(f'Unexpected symbolic link in build: {file.name}')
+        if file.is_file():
+            files[file.relative_to(directory).as_posix()] = file
+    return files
+
+
+def verify_build(project, sources, staging):
+    """Rebuild the exact distribution sources and compare to the browser-tested dist."""
+    modules = project / 'frontend/node_modules'
+    if not modules.is_dir():
+        raise ValueError('Install the locked frontend dependencies before packaging.')
+    for relative, source in sources.items():
+        target = staging / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    (staging / 'frontend/node_modules').symlink_to(modules, target_is_directory=True)
+    subprocess.run(['npm', 'run', 'build'], cwd=staging / 'frontend', check=True,
+                   stdout=subprocess.DEVNULL)
+    clean = build_files(staging / 'frontend/dist')
+    tested = build_files(project / 'frontend/dist')
+    if 'index.html' not in clean or clean.keys() != tested.keys():
+        raise ValueError('Built file list differs from a clean build of the release sources. Rebuild and retest.')
+    for name, path in clean.items():
+        if checksum(path) != checksum(tested[name]):
+            raise ValueError(f'Tested asset differs from the release build: {name}. Rebuild and retest.')
+    return {f'frontend/dist/{name}': path for name, path in clean.items()}
 
 
 def atomic_write(path, content):
@@ -111,8 +135,7 @@ def verify_archive(archive_path, manifest):
 def package(output_dir):
     if output_dir.is_relative_to(PROJECT):
         raise ValueError('Choose a release directory outside the project tree.')
-    require_build()
-    files = project_files()
+    sources = source_files(PROJECT)
     metadata = json.loads((PROJECT / 'package.json').read_text(encoding='utf-8'))
     name = metadata['name']
     version = metadata['version']
@@ -120,18 +143,23 @@ def package(output_dir):
         raise ValueError('The package name and release version must be valid filename components.')
     archive = output_dir / f'{name}-v{version}.zip'
 
-    manifest = {relative: checksum(path) for relative, path in files.items()}
-    manifest_bytes = (json.dumps(manifest, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
-    manifest_path = PROJECT / MANIFEST
-    atomic_write(manifest_path, manifest_bytes)
-    files[MANIFEST] = manifest_path
-
     output_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output_dir) as directory:
+        staging = Path(directory) / 'source'
+        assets = verify_build(PROJECT, sources, staging)
+        subprocess.run([sys.executable, 'scripts/build-offline.py', '--check'], cwd=staging, check=True)
+        files = {name: staging / name for name in sources}
+        files.update(assets)
+        manifest = {name: checksum(path) for name, path in sorted(files.items())}
+        manifest_bytes = (json.dumps(manifest, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
+        staged_manifest = staging / MANIFEST
+        staged_manifest.write_bytes(manifest_bytes)
+        files[MANIFEST] = staged_manifest
         staged = Path(directory) / archive.name
         write_archive(staged, files, manifest)
         verify_archive(staged, manifest)
         digest = checksum(staged)
+        atomic_write(PROJECT / MANIFEST, manifest_bytes)
         staged.replace(archive)
         checksum_file = archive.with_suffix('.zip.sha256')
         atomic_write(checksum_file, f'{digest}  {archive.name}\n'.encode('utf-8'))
@@ -148,5 +176,5 @@ if __name__ == '__main__':
     arguments = parser.parse_args()
     try:
         package(arguments.output_dir.resolve())
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f'{error}\n')

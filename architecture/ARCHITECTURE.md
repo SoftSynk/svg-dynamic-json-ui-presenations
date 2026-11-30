@@ -33,7 +33,10 @@ flowchart TD
 | `playground` | Native HTML reference shell and generated offline harness |
 
 ## Runtime sequence
-`evaluate` parses once per debounced edit (160 ms), validates raw shape, normalizes defaults and bindings, resolves theme, selects/clamps slide, renders SVG and transcript. UI commits output only after success. Presentation state is separate from editor draft; invalid text does not destroy the last valid output. Changing view options rerenders the same document (aspect/theme overrides are preview-only). Export SVG/PNG uses last valid rendered selection; JSON export preserves current text, even invalid, for recovery. The shells autosave validated edits independently of preview rendering. Restore draft loads the most recent validated local edit on request. Storage is best effort. Reference baseline is the selected template's original desktop light SVG, not a computed diff.
+Each shell keeps the editor text, its most recent validated document, the requested viewport and the last successful SVG render. Source edits are debounced for 160 ms. View changes reuse the validated document. The slide picker and theme controls follow that document even if layout fails. The SVG, inspector, transcript and image exports describe the last successfully rendered slide. JSON export preserves the current editor text.
+
+The browser stores one validated recovery draft per origin. A pending source edit is validated and saved when the page is hidden. Other open tabs update the availability of **Restore draft** while keeping the text the user is editing. When two tabs save, the last write owns the recovery slot. Recovery is best effort when browser storage is restricted. The selected catalog example supplies the desktop light reference and the target of **Reset example**.
+
 
 ## Technical choices
 - Pure JS SVG serializer rather than React Flow: portable native SVG, deterministic output, dependency-free testing, no HTML graph nodes. DAG auto layout uses topological rank, not arbitrary coordinates; dense graphs degrade to a relationship list.

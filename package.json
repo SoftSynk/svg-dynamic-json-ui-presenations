@@ -1,1 +1,16 @@
-{"name":"visual-presentation-system","version":"1.0.0","private":true,"type":"module","scripts":{"test":"node --test testing/*.test.mjs","fixtures":"node scripts/generate-fixtures.mjs","check":"node scripts/check-contract.mjs && node --test testing/*.test.mjs","preview":"node scripts/serve.mjs"},"engines":{"node":">=22"}}
+{
+  "name": "visual-presentation-system",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test testing/*.test.mjs",
+    "fixtures": "node scripts/generate-fixtures.mjs",
+    "check": "node scripts/sync-contract.mjs --check && node scripts/check-contract.mjs && node --test testing/*.test.mjs",
+    "preview": "node scripts/serve.mjs",
+    "review": "node testing/serve-production.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

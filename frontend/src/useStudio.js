@@ -1,7 +1,7 @@
 // @ts-check
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { parsePresentation } from '../../rendering-engine/index.mjs';
-import { loadDraft, readImport, renderDraft, resetDraft, saveDraft } from '../../playground/shared.mjs';
+import { loadDraft, observeDraft, readImport, renderDraft, resetDraft, saveDraft } from '../../playground/shared.mjs';
 import { exampleSource, templates } from './catalog.js';
 
 /** @typedef {{ raw: string, persist: boolean }} Source */
@@ -9,7 +9,7 @@ import { exampleSource, templates } from './catalog.js';
 /** @typedef {NonNullable<import('../../playground/shared.mjs').PreviewOptions['aspect']>} Aspect */
 /** @typedef {{ width: number, theme: Theme, aspect: Aspect, slideIndex: number }} View */
 /** @typedef {ReturnType<typeof renderDraft>} Rendered */
-/** @typedef {{ source: Source, view: View, last: Rendered, error: string, sourceInvalid: boolean }} Evaluation */
+/** @typedef {{ source: Source, view: View, document: Document, last: Rendered, error: string, sourceInvalid: boolean }} Evaluation */
 /** @typedef {ReturnType<typeof parsePresentation>} Document */
 /** @typedef {{ kind: 'error'|'success', message: string }} Notice */
 
@@ -49,46 +49,85 @@ export function useStudio() {
   }));
   const [savedDraft, setSavedDraft] = useState(loadDraft);
   const [notice, setNotice] = useState(/** @type {Notice | null} */ (null));
-  const [evaluation, setEvaluation] = useState(/** @returns {Evaluation} */ () => ({
-    source, view, last: renderView(parsePresentation(source.raw), view), error: '', sourceInvalid: false,
-  }));
+  const [evaluation, setEvaluation] = useState(/** @returns {Evaluation} */ () => {
+    const document = parsePresentation(source.raw);
+    return { source, view, document, last: renderView(document, view), error: '', sourceInvalid: false };
+  });
   const evaluated = useRef({ source, view });
-  const parsed = useRef({ source, doc: evaluation.last.doc });
+  const parsed = useRef({ source, doc: evaluation.document });
+  const latestSource = useRef(source);
+  const persistedSource = useRef(/** @type {Source | null} */ (null));
   const revision = useRef(0);
+  const noticeRevision = useRef(0);
+
+  useEffect(() => observeDraft(setSavedDraft), []);
+
+  const parseAndSave = useCallback(/** @param {Source} snapshot */ (snapshot) => {
+    if (parsed.current.source !== snapshot) {
+      parsed.current = { source: snapshot, doc: parsePresentation(snapshot.raw) };
+    }
+    if (snapshot.persist && persistedSource.current !== snapshot) {
+      saveDraft(snapshot.raw);
+      persistedSource.current = snapshot;
+      setSavedDraft(snapshot.raw);
+    }
+    return parsed.current.doc;
+  }, []);
+
+  useEffect(() => {
+    function flushDraft() {
+      const snapshot = latestSource.current;
+      if (!snapshot.persist || persistedSource.current === snapshot) return;
+      try {
+        parseAndSave(snapshot);
+      } catch { /* Invalid input leaves the preceding valid draft in storage. */ }
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === 'hidden') flushDraft();
+    }
+    window.addEventListener('pagehide', flushDraft);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('pagehide', flushDraft);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [parseAndSave]);
 
   useEffect(() => {
     if (evaluated.current.source === source && evaluated.current.view === view) return;
     const timer = setTimeout(() => {
+      if (latestSource.current !== source) return;
       evaluated.current = { source, view };
       try {
-        // Persist validated content independently of preview-only options.
-        if (parsed.current.source !== source) {
-          parsed.current = { source, doc: parsePresentation(source.raw) };
-          if (source.persist) {
-            saveDraft(source.raw);
-            setSavedDraft(source.raw);
-          }
-        }
-        const last = renderView(parsed.current.doc, view);
+        const document = parseAndSave(source);
+        const last = renderView(document, view);
         const resolvedView = last.slideIndex === view.slideIndex ? view : { ...view, slideIndex: last.slideIndex };
         if (resolvedView !== view) {
           evaluated.current = { source, view: resolvedView };
           setView(current => current === view ? resolvedView : current);
         }
-        setEvaluation({ source, view: resolvedView, last, error: '', sourceInvalid: false });
+        setEvaluation({ source, view: resolvedView, document, last, error: '', sourceInvalid: false });
       } catch (error) {
+        const document = parsed.current.doc;
         const sourceInvalid = parsed.current.source !== source;
-        setEvaluation(previous => ({ source, view, last: previous.last, error: errorMessage(error), sourceInvalid }));
+        setEvaluation(previous => ({ source, view, document, last: previous.last, error: errorMessage(error), sourceInvalid }));
       }
     }, evaluated.current.source === source ? 0 : editDelay);
     return () => clearTimeout(timer);
-  }, [source, view]);
+  }, [source, view, parseAndSave]);
+
+  const clearNotice = useCallback(() => {
+    setNotice(null);
+    return ++noticeRevision.current;
+  }, []);
 
   const edit = useCallback(/** @param {string} raw @param {boolean} [persist] */ (raw, persist = true) => {
     revision.current += 1;
-    setNotice(null);
-    setSource({ raw, persist });
-  }, []);
+    clearNotice();
+    const next = { raw, persist };
+    latestSource.current = next;
+    setSource(next);
+  }, [clearNotice]);
 
   /** @param {Partial<View>} changes */
   function updateView(changes) {
@@ -104,26 +143,28 @@ export function useStudio() {
 
   /** @param {() => void | Promise<void>} action @param {string} [success] */
   async function run(action, success) {
-    setNotice(null);
+    const request = clearNotice();
     try {
       await action();
-      if (success) setNotice({ kind: 'success', message: success });
+      if (success && request === noticeRevision.current) setNotice({ kind: 'success', message: success });
     } catch (error) {
-      setNotice({ kind: 'error', message: errorMessage(error) });
+      if (request === noticeRevision.current) setNotice({ kind: 'error', message: errorMessage(error) });
     }
   }
 
   /** @param {File} file */
   async function importFile(file) {
     const request = ++revision.current;
-    setNotice(null);
+    const noticeRequest = clearNotice();
     try {
       const raw = await readImport(file);
       if (request !== revision.current) return;
       updateView({ slideIndex: 0 });
       edit(raw);
     } catch (error) {
-      if (request === revision.current) setNotice({ kind: 'error', message: errorMessage(error) });
+      if (request === revision.current && noticeRequest === noticeRevision.current) {
+        setNotice({ kind: 'error', message: errorMessage(error) });
+      }
     }
   }
 
@@ -143,6 +184,7 @@ export function useStudio() {
   const error = pending ? '' : evaluation.error;
   return {
     raw: source.raw, view, templateId, notice, error, pending, last: evaluation.last,
+    document: evaluation.document,
     sourceInvalid: !pending && evaluation.sourceInvalid,
     canRestore: savedDraft !== null,
     edit, updateView, openExample, importFile, restore, reset, run,

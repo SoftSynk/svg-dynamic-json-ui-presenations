@@ -71,34 +71,54 @@ function assertUnicode(s, path) {
       fail(path, 'XML-incompatible character');
   }
 }
+function hasIntrinsicPrototype(prototype, intrinsic) {
+  if (prototype === intrinsic.prototype) return true;
+  if (!prototype) return false;
+  const constructor = Object.getOwnPropertyDescriptor(
+    prototype,
+    'constructor',
+  )?.value;
+  // Native prototypes from another realm have different identities but own their native constructors.
+  return (
+    typeof constructor === 'function' &&
+    Object.getOwnPropertyDescriptor(constructor, 'prototype')?.value ===
+      prototype &&
+    Function.prototype.toString.call(constructor) ===
+      Function.prototype.toString.call(intrinsic)
+  );
+}
 /** @param {unknown} doc */
 export function preflight(doc) {
   let count = 0;
   let characters = 0;
+  let keyCharacters = 0;
   const queue = [{ value: doc, depth: 0, path: '$' }];
   while (queue.length) {
     const { value, depth, path } = queue.pop();
     if (++count > limits.entries || depth > limits.depth)
       fail(path, 'resource limit exceeded');
     if (typeof value === 'string') {
-      assertUnicode(value, path);
       characters += value.length;
       if (characters > limits.maxText) fail(path, 'text budget exceeded');
+      assertUnicode(value, path);
     } else if (typeof value === 'number') {
       if (!Number.isFinite(value)) fail(path, 'non-finite number');
     } else if (value && typeof value === 'object') {
       const array = Array.isArray(value);
+      const remaining = limits.entries - count - queue.length;
+      if (array && value.length > remaining)
+        fail(path, 'resource limit exceeded');
       const prototype = Object.getPrototypeOf(value);
       if (
         array
-          ? prototype !== Array.prototype
-          : prototype !== Object.prototype && prototype !== null
+          ? !hasIntrinsicPrototype(prototype, Array)
+          : prototype !== null && !hasIntrinsicPrototype(prototype, Object)
       )
         fail(path, 'non-JSON object');
       const keys = Reflect.ownKeys(value);
       if (array && keys.length - 1 !== value.length)
         fail(path, 'expected a dense JSON array');
-      if (count + queue.length + keys.length - Number(array) > limits.entries)
+      if (keys.length - Number(array) > remaining)
         fail(path, 'resource limit exceeded');
       for (const key of keys) {
         if (array && key === 'length') continue;
@@ -106,6 +126,9 @@ export function preflight(doc) {
         if (blocked.has(key)) fail(path, 'reserved key');
         if (array && (!arrayIndex.test(key) || Number(key) >= value.length))
           fail(path, 'expected a dense JSON array');
+        keyCharacters += key.length;
+        if (keyCharacters > limits.bytes)
+          fail(path, 'key text budget exceeded');
         const childPath = `${path}/${key}`;
         assertUnicode(key, childPath);
         const property = Object.getOwnPropertyDescriptor(value, key);
@@ -196,7 +219,10 @@ export function validateValue(v, s, p = '$') {
   if (Array.isArray(v)) {
     if (v.length < (s.minItems ?? 0) || v.length > (s.maxItems ?? Infinity))
       fail(p, 'array length outside limits');
-    if (s.items) v.forEach((x, i) => validateValue(x, s.items, `${p}/${i}`));
+    if (s.items) {
+      for (let i = 0; i < v.length; i++)
+        validateValue(v[i], s.items, `${p}/${i}`);
+    }
   }
   if (plain(v)) {
     if (Object.keys(v).length > (s.maxProperties ?? Infinity))
@@ -360,6 +386,8 @@ export function normalize(input) {
   let count = 0;
   const ids = new Set();
   const bindings = [];
+  /** @type {{ type: NormalizedNode['type'], props: NormalizedNode['props'], path: string }[]} */
+  const resolvedProps = [];
   /**
    * @param {RawNode} node
    * @param {number} depth
@@ -378,8 +406,7 @@ export function normalize(input) {
       if (props[key] && typeof props[key] === 'object')
         bindings.push({ props, key });
     }
-    validateValue(props, contract.propsSchema, path + '/props');
-    semantic(node.type, props, path);
+    resolvedProps.push({ type: node.type, props, path });
     return {
       id: node.id,
       type: node.type,
@@ -405,8 +432,12 @@ export function normalize(input) {
       root: visit(slide.root, 1, `$/slides/${i}/root`),
     })),
   };
+  // Bound repeated references before validating or independently copying their values.
   preflight(normalized);
-  // Apply the expanded resource budget before making independent binding copies.
+  for (const { type, props, path } of resolvedProps) {
+    validateValue(props, contracts[type].propsSchema, `${path}/props`);
+    semantic(type, props, path);
+  }
   for (const { props, key } of bindings)
     props[key] = structuredClone(props[key]);
   return normalized;

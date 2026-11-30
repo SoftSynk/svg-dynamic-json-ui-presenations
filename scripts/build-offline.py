@@ -96,7 +96,7 @@ def build_offline():
         "default-src 'none'; "
         f"script-src {csp_hash(script)}; "
         f"style-src {csp_hash(style)}; "
-        "img-src data: blob:; connect-src blob:; base-uri 'none'; form-action 'none'"
+        "img-src data: blob:; base-uri 'none'; form-action 'none'"
     )
     return f"""<!doctype html>
 <html lang="en">

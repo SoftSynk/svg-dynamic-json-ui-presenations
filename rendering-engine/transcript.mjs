@@ -83,10 +83,18 @@ export function transcript(doc, slideIndex = 0) {
         break;
       }
       case 'tree': {
-        const m = new Map(p.items.map((x) => [x.id, x.label]));
-        s = p.items
-          .map((x) => `${x.parent ? m.get(x.parent) + ' / ' : ''}${x.label}`)
-          .join('\n');
+        const byId = new Map(p.items.map((item) => [item.id, item]));
+        const paths = new Map();
+        function labelPath(item) {
+          if (paths.has(item.id)) return paths.get(item.id);
+          const label =
+            item.parent === null
+              ? item.label
+              : `${labelPath(byId.get(item.parent))} / ${item.label}`;
+          paths.set(item.id, label);
+          return label;
+        }
+        s = p.items.map(labelPath).join('\n');
         break;
       }
       case 'timeline':

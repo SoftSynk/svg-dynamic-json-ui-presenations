@@ -31,6 +31,7 @@ export const markup = `
       <button id="format">Format</button>
     </div>
     <div id="error" role="alert" class="error" hidden></div>
+    <p id="editorNotice" class="muted notice" role="status"></p>
     <details>
       <summary>Theme tokens</summary>
       <p class="muted">Save color overrides in the JSON. Colors must meet the contrast requirements.</p>
@@ -71,6 +72,7 @@ export const markup = `
       <label class="checkbox"><input id="compare" type="checkbox">Reference</label>
       <label class="checkbox"><input id="debug" type="checkbox">Inspect</label>
     </div>
+    <p id="viewError" class="error view-error" role="alert" hidden></p>
     <div class="preview-grid" id="previewGrid">
       <div class="preview-col">
         <div id="canvas" class="canvas"></div>

@@ -1,0 +1,194 @@
+import { expect, test } from '@playwright/test';
+import { openStudio, studioPage } from './studio-page.mjs';
+
+test('a view failure does not block navigation within a validated deck', async ({ page }) => {
+  const studio = await openStudio(page);
+  await studio.select('Width').selectOption('360');
+  await expect(studio.svg).toHaveAttribute('width', '360');
+  const leaf = { id: 'inner-text', type: 'text', props: { text: 'Nested content' } };
+  const narrowRoot = Array.from({ length: 8 }).reduce((child, _, index) => ({
+    id: 'card-' + index,
+    type: 'card',
+    props: { title: 'Container ' + index },
+    children: [child],
+  }), leaf);
+  const deck = {
+    version: '1.0',
+    title: 'Two-slide draft',
+    slides: [
+      { id: 'narrow', title: 'Too narrow', root: narrowRoot },
+      { id: 'ordinary', title: 'Fits mobile', root: { ...leaf, id: 'ordinary-text' } },
+    ],
+  };
+  await studio.editor.fill(JSON.stringify(deck));
+  await expect(studio.status).toHaveText('View error');
+  await expect(studio.editor).toHaveAttribute('aria-invalid', 'false');
+  await expect(studio.svgTitle).toHaveText('AI system architecture');
+  await expect(studio.select('Slide').locator('option')).toHaveText(['Too narrow', 'Fits mobile']);
+  await studio.button('Next slide').click();
+  await expect(studio.svgTitle).toHaveText('Fits mobile');
+  await expect(studio.status).toHaveAttribute('data-state', 'valid');
+
+  await studio.button('Previous slide').click();
+  await expect(studio.status).toHaveText('View error');
+  await expect(studio.svgTitle).toHaveText('Fits mobile');
+  await studio.button('Next slide').click();
+  await expect(studio.status).toHaveAttribute('data-state', 'valid');
+});
+
+test('theme controls retain the validated override when its requested preview fails', async ({ page }) => {
+  const studio = await openStudio(page);
+  await studio.select('Theme').selectOption('dark');
+  await expect(studio.svg.locator(':scope > rect')).toHaveAttribute('fill', '#171717');
+  await studio.details('Theme tokens').click();
+
+  const draft = JSON.parse(await studio.editor.inputValue());
+  draft.tokens = { text: '#242424' };
+  await studio.editor.fill(JSON.stringify(draft));
+  await expect(studio.status).toHaveText('View error');
+  await expect(page.getByLabel('text color', { exact: true })).toHaveValue('#242424');
+  await studio.select('Theme').selectOption('document');
+  await expect(studio.status).toHaveAttribute('data-state', 'valid');
+  await expect(studio.svg.locator('text[fill="#242424"]').first()).toBeVisible();
+});
+
+test('a delayed copy cannot replace the result of a newer editor action', async ({ page }) => {
+  const studio = await openStudio(page);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => new Promise(resolve => { window.testFinishCopy = resolve; }) },
+    });
+  });
+  await studio.button('Copy SVG').click();
+  await expect.poll(() => page.evaluate(() => typeof window.testFinishCopy)).toBe('function');
+  await studio.editor.fill('{');
+  await studio.button('Format').click();
+  const notice = page.locator('.workspace-notice');
+  await expect(notice).toHaveAttribute('role', 'alert');
+  const newMessage = await notice.textContent();
+  await page.evaluate(async () => {
+    window.testFinishCopy();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await expect(notice).toHaveText(newMessage);
+});
+
+test('a page hidden before the debounce preserves the pending valid draft', async ({ page }) => {
+  const studio = await openStudio(page);
+  const initial = await studio.editor.inputValue();
+  const draft = JSON.stringify({ ...JSON.parse(initial), title: 'Draft without waiting for preview' });
+  const storageKey = 'visual-presentation-draft-v1';
+
+  const setInputDuringPageHide = (raw) => page.evaluate(({ raw, storageKey }) => {
+    const editor = document.querySelector('textarea');
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(editor, raw);
+    editor.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    window.dispatchEvent(new PageTransitionEvent('pagehide'));
+    return localStorage.getItem(storageKey);
+  }, { raw, storageKey });
+
+  expect(await setInputDuringPageHide(draft)).toBe(draft);
+  expect(await setInputDuringPageHide('{')).toBe(draft);
+  await page.reload();
+  await studio.button('Restore draft').click();
+  await expect(studio.editor).toHaveValue(draft);
+  await expect(studio.svgTitle).toHaveText('Draft without waiting for preview');
+});
+
+test('inspection reports nested cards in the presentation canvas coordinate space', async ({ page }) => {
+  const studio = await openStudio(page);
+  await studio.template.selectOption('deck');
+  await expect(studio.svgTitle).toHaveText('Executive overview');
+  await studio.checkbox('Inspect').check();
+  const inspect = studio.select('Inspect node');
+  const detail = page.getByRole('region', { name: 'Layout inspection' }).locator('pre');
+  const boundsOf = async (id) => {
+    await inspect.selectOption(id);
+    return JSON.parse(await detail.textContent()).bounds;
+  };
+  const left = await boundsOf('n30');
+  const right = await boundsOf('n31');
+  expect(left.x).toBeGreaterThan(0);
+  expect(left.y).toBeGreaterThan(0);
+  expect(right.x).toBeGreaterThan(left.x + left.width - 1);
+  expect(right.y).toBeCloseTo(left.y);
+
+  // The SVG scales to fit this viewport without changing its 840 px native layout.
+  await page.setViewportSize({ width: 760, height: 900 });
+  expect(await boundsOf('n30')).toEqual(left);
+  expect(await boundsOf('n31')).toEqual(right);
+});
+
+test('same-origin tabs share the latest draft without replacing active source', async ({ page, context }) => {
+  const studio = await openStudio(page);
+  const otherPage = await context.newPage();
+  await otherPage.goto(page.url());
+  const other = studioPage(otherPage);
+  await expect(other.status).toHaveAttribute('data-state', 'valid');
+  const initial = await studio.editor.inputValue();
+  const draft = JSON.parse(initial);
+  const restore = studio.button('Restore draft');
+
+  await expect(restore).toBeDisabled();
+  await other.editor.fill(JSON.stringify({ ...draft, title: 'Draft from another tab' }));
+  await expect(other.svgTitle).toHaveText('Draft from another tab');
+  await expect(restore).toBeEnabled();
+  await expect(studio.editor).toHaveValue(initial);
+
+  await studio.editor.fill('{');
+  await other.editor.fill(JSON.stringify({ ...draft, title: 'Newer draft from another tab' }));
+  await expect(other.svgTitle).toHaveText('Newer draft from another tab');
+  await expect(studio.editor).toHaveValue('{');
+  await restore.click();
+  await expect(studio.svgTitle).toHaveText('Newer draft from another tab');
+
+  await other.button('Reset example').click();
+  await expect(restore).toBeDisabled();
+  await expect(studio.svgTitle).toHaveText('Newer draft from another tab');
+
+  await other.editor.fill(JSON.stringify({ ...draft, title: 'Draft before storage clear' }));
+  await expect(other.svgTitle).toHaveText('Draft before storage clear');
+  await expect(restore).toBeEnabled();
+  await otherPage.evaluate(() => localStorage.clear());
+  await expect(restore).toBeDisabled();
+  await expect(studio.svgTitle).toHaveText('Newer draft from another tab');
+  await otherPage.close();
+});
+
+test('dense but compact valid JSON keeps the editor responsive without an unbounded syntax overlay', async ({ page }) => {
+  const studio = await openStudio(page);
+  const original = await studio.editor.inputValue();
+  const draft = { ...JSON.parse(original), data: { values: Array(16_000).fill(0) } };
+  const dense = JSON.stringify(draft);
+  expect(dense.length).toBeLessThan(40_000);
+  const editorFrame = page.locator('.json-editor');
+
+  await studio.editor.fill(dense);
+  await expect(studio.status).toHaveAttribute('data-state', 'valid');
+  await expect(editorFrame).toHaveAttribute('data-highlight', 'false');
+  await expect(editorFrame.locator('pre')).toHaveCount(0);
+  await expect(studio.editor).toHaveValue(dense);
+
+  await studio.editor.fill(original);
+  await expect(editorFrame).toHaveAttribute('data-highlight', 'true');
+  await expect(editorFrame.locator('.syntax-key').first()).toBeVisible();
+});
+
+test('restored syntax overlay follows the scrolled editor', async ({ page }) => {
+  const studio = await openStudio(page);
+  const source = ((await studio.editor.inputValue()) + '\n'.repeat(600)).padEnd(40_001, ' ');
+  await studio.editor.fill(source);
+  const frame = page.locator('.json-editor');
+  await expect(frame).toHaveAttribute('data-highlight', 'false');
+  await studio.editor.evaluate(editor => { editor.scrollTop = 600; });
+  await expect.poll(() => studio.editor.evaluate(editor => editor.scrollTop)).toBe(600);
+
+  // Simulate an edit at the current scroll position that crosses the overlay threshold.
+  await studio.editor.evaluate(editor => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+    setter.call(editor, editor.value.slice(0, -1));
+    editor.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  });
+  await expect(frame).toHaveAttribute('data-highlight', 'true');
+  await expect.poll(() => frame.locator('pre').evaluate(pre => pre.scrollTop)).toBe(600);
+});

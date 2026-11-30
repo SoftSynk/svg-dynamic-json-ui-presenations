@@ -228,3 +228,24 @@ test('light and dark interface states pass axe WCAG A/AA rules', async ({ page }
   await expect(studio.svg.locator(':scope > rect')).toHaveAttribute('fill', '#171717');
   await audit('dark');
 });
+
+test('static deployment revalidates the entry and caches content-addressed assets', async ({ request, baseURL }) => {
+  const redirect = await request.get(baseURL.slice(0, -1), { maxRedirects: 0 });
+  expect(redirect.status()).toBe(308);
+  expect(new URL(redirect.headers().location, baseURL).href).toBe(baseURL);
+
+  const html = await request.get(baseURL);
+  expect(html.status()).toBe(200);
+  expect(html.headers()['cache-control']).toBe('no-cache');
+  expect(html.headers()['content-security-policy']).toContain("style-src 'self';");
+  const conditional = await request.get(baseURL, { headers: { 'If-None-Match': 'W/' + html.headers().etag } });
+  expect(conditional.status()).toBe(304);
+  expect(await conditional.body()).toHaveLength(0);
+
+  const script = (await html.text()).match(/<script[^>]+src="([^"]+)"/)[1];
+  const asset = await request.head(new URL(script, baseURL).href);
+  expect(asset.status()).toBe(200);
+  expect(asset.headers()['cache-control']).toContain('immutable');
+  expect(Number(asset.headers()['content-length'])).toBeGreaterThan(0);
+  expect(await asset.body()).toHaveLength(0);
+});

@@ -20,7 +20,7 @@ npm --prefix testing test -- --project=chromium --update-snapshots=changed visua
 
 Set `STUDIO_CAPTURE_CATALOG=1` when running `fixtures.spec.mjs` to capture six contact sheets alongside the 228-case SVG geometry check. The viewport matrix covers all catalog slides and component fixtures at 360, 840, and 1280 px in both themes. The geometry check uses actual browser SVG bounds and tests for meaningful intersections of text boxes.
 
-The performance test records input-to-render-frame p50 and p95 for ordinary edits and a 200-node document with a 100-point chart, long text, and a graph fallback. It measures the local host at its normal speed and with Chromium's 4× CPU slowdown. It also verifies that a tall PNG is bounded and that a 201-node document fails without replacing the last valid preview.
+The performance test records input-to-render-frame p50 and p95 for ordinary edits and a 200-node document with a 100-point chart, long text, and a graph fallback. It measures the local host at its normal speed and with Chromium's 4× CPU slowdown. A retention check changes the layout of a 200-component slide 60 times with inspection enabled and compares DOM nodes and event listeners after garbage collection. It also verifies that a tall PNG is bounded and that a 201-node document fails without replacing the last valid preview.
 
 Screen-reader and physical device checks require actual assistive technology and devices. The automated suite checks the accessibility tree and transcript, keyboard use, WCAG rules with axe, and narrow-layout reflow at 200% root text size.
 

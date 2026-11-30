@@ -1,0 +1,2 @@
+Passed 192 requests from 16 concurrent loopback clients in 57 ms.
+Entry HTML, content-hashed JavaScript and conditional cache responses matched the same build.

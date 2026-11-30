@@ -1,5 +1,6 @@
 import { tokens } from './contract.generated.mjs';
 import { glyphs } from './icons.mjs';
+import { InputError, limits } from './validate.mjs';
 export const esc = (x) =>
   String(x ?? '')
     .replaceAll('&', '&amp;')
@@ -11,6 +12,10 @@ export const num = (n) => {
   if (!Number.isFinite(n)) throw new Error('non-finite geometry');
   return String(Math.round(n * 100) / 100);
 };
+export function assertLayoutHeight(height, path = '$slide') {
+  if (!Number.isFinite(height) || height < 0 || height > limits.maxHeight)
+    throw new InputError(path, 'layout height exceeds limit');
+}
 export const g = (x, y, body, attrs = '') =>
   `<g transform="translate(${num(x)} ${num(y)})"${attrs}>${body}</g>`;
 export const rect = (x, y, w, h, fill, stroke = 'none', r = 0, sw = 1) =>
@@ -28,59 +33,74 @@ export const icon = (name, x, y, size, color) =>
     `<g transform="scale(${num(size / 24)})">${path(glyphs[name] || glyphs.circle, color, tokens.iconStroke)}</g>`,
     ' aria-hidden="true"',
   );
-// Conservative deterministic width estimation; no DOM/font metrics needed. Character wrap fallback for long tokens.
-export function textWidth(str, size, mono = false) {
-  let total = 0;
-  for (const c of str) {
-    const cp = c.codePointAt(0);
-    total += mono
-      ? 0.67
-      : /[\p{Mark}\u200d\ufe0f]/u.test(c)
-        ? 0
-        : /[ilI.,:;'!|` ]/.test(c)
-          ? 0.35
-          : /[MW@%#&]/.test(c)
-            ? 0.96
-            : cp > 0x2e80
-              ? 1.15
-              : /[A-Z]/.test(c)
-                ? 0.76
-                : 0.62;
-  }
-  return total * size;
+// Use hundredths of an em so layout can sum widths without floating-point drift.
+const gapAdvance = 35;
+
+function glyphAdvance(character, mono) {
+  const codePoint = character.codePointAt(0);
+  if (codePoint > 127 && /[\p{Mark}\u200d]/u.test(character)) return 0;
+  if (codePoint > 0x2e80) return mono ? 134 : 115;
+  if (mono) return 67;
+  if (/[ilI.,:;'!|` ]/.test(character)) return gapAdvance;
+  if (/[MW@%#&]/.test(character)) return 96;
+  return /[A-Z]/.test(character) ? 76 : 62;
 }
+
+function textAdvance(text, mono) {
+  let advance = 0;
+  for (const character of text) advance += glyphAdvance(character, mono);
+  return advance;
+}
+
+export function textWidth(str, size, mono = false) {
+  return (textAdvance(str, mono) * size) / 100;
+}
+
 export function wrapText(str, width, size, mono = false) {
-  const max = Math.max(1, width - 3);
+  const maxAdvance = (Math.max(1, width - 3) * 100) / size;
   const rows = [];
-  const push = (segment) => {
-    let row = '';
-    for (const ch of segment) {
-      if (row && textWidth(row + ch, size, mono) > max) {
-        rows.push(row);
-        row = '';
+  const splitLongWord = (text) => {
+    let advance = 0;
+    let start = 0;
+    let position = 0;
+    for (const character of text) {
+      const nextAdvance = glyphAdvance(character, mono);
+      if (position > start && advance + nextAdvance > maxAdvance) {
+        rows.push(text.slice(start, position));
+        start = position;
+        advance = 0;
       }
-      row += ch;
+      position += character.length;
+      advance += nextAdvance;
     }
-    return row;
+    return { tail: text.slice(start), advance };
   };
   for (const raw of String(str ?? '')
     .replace(/\r\n?/g, '\n')
     .split('\n')) {
     if (mono) {
-      rows.push(push(raw.replaceAll('\t', '    ')));
+      rows.push(splitLongWord(raw.replaceAll('\t', '    ')).tail);
       continue;
     }
     const words = raw.trim().split(/\s+/);
     let row = '';
+    let advance = 0;
     for (const word of words) {
       if (!word) continue;
-      if (row && textWidth(row + ' ' + word, size) > max) {
+      const wordAdvance = textAdvance(word, mono);
+      if (row && advance + gapAdvance + wordAdvance > maxAdvance) {
         rows.push(row);
         row = '';
+        advance = 0;
       }
-      if (textWidth(word, size) > max) {
-        row = push(word);
-      } else row += (row ? ' ' : '') + word;
+      if (wordAdvance > maxAdvance) {
+        const result = splitLongWord(word);
+        row = result.tail;
+        advance = result.advance;
+      } else {
+        advance += wordAdvance + (row ? gapAdvance : 0);
+        row += (row ? ' ' : '') + word;
+      }
     }
     rows.push(row);
   }
@@ -97,6 +117,7 @@ export function textBlock(str, w, ctx, opt = {}) {
   } = opt;
   const lines = wrapText(str, w, size, mono);
   const height = Math.ceil(lines.length * size * lh);
+  assertLayoutHeight(height, ctx.nodeId);
   const x = align === 'center' ? w / 2 : align === 'end' ? w : 0;
   const anchor =
     align === 'center' ? 'middle' : align === 'end' ? 'end' : 'start';
@@ -111,14 +132,16 @@ export function textBlock(str, w, ctx, opt = {}) {
   };
 }
 export const empty = () => ({ height: 0, svg: '' });
-export function stack(blocks, gap = 12) {
+export function stack(blocks, gap = 12, path = '$slide') {
   let y = 0,
     svg = '';
   for (const b of blocks) {
     if (!b || !b.height) continue;
     if (y) y += gap;
+    const end = y + b.height;
+    assertLayoutHeight(end, path);
     svg += g(0, y, b.svg);
-    y += b.height;
+    y = end;
   }
   return { height: y, svg };
 }
@@ -128,8 +151,11 @@ export function columns(
   desired,
   gap,
   make,
-  align = 'start',
-  minWidth = tokens.breakpoints.minColumn,
+  {
+    align = 'start',
+    minWidth = tokens.breakpoints.minColumn,
+    path = '$slide',
+  } = {},
 ) {
   if (!items.length) return empty();
   const cols = Math.max(
@@ -146,6 +172,10 @@ export function columns(
   for (let i = 0; i < items.length; i += cols) {
     const row = items.slice(i, i + cols).map((a) => make(a, cw));
     const h = Math.max(...row.map((b) => b.height));
+    if (!h) continue;
+    if (y) y += gap;
+    const end = y + h;
+    assertLayoutHeight(end, path);
     row.forEach((b, j) => {
       const oy =
         align === 'center'
@@ -155,7 +185,7 @@ export function columns(
             : 0;
       svg += g(j * (cw + gap), y + oy, b.svg);
     });
-    y += h + (i + cols < items.length ? gap : 0);
+    y = end;
   }
   return { height: y, svg };
 }

@@ -1,13 +1,13 @@
 
-> visual-studio-react@1.0.0 build
+> visual-studio-react@1.0.1 build
 > vite build
 
 vite v7.3.8 building client environment for production...
 transforming...
-✓ 1830 modules transformed.
+✓ 1831 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                                                  0.55 kB │ gzip:  0.33 kB
+dist/index.html                                                  0.55 kB │ gzip:  0.34 kB
 dist/assets/component-divider--s1--840--light-CbJ2fmzO.svg       0.72 kB │ gzip:  0.40 kB
 dist/assets/component-text--s1--840--light-xRhS0SZF.svg          0.75 kB │ gzip:  0.39 kB
 dist/assets/component-row--s1--840--light-BR7Z5-li.svg           0.81 kB │ gzip:  0.39 kB
@@ -46,6 +46,6 @@ dist/assets/comparison--s1--840--light-Bp0yQB3c.svg              8.15 kB │ gzi
 dist/assets/deck--s2--840--light-BWH0jB18.svg                    8.15 kB │ gzip:  1.20 kB
 dist/assets/architecture--s1--840--light-D-rzXPdX.svg            8.70 kB │ gzip:  1.38 kB
 dist/assets/analytics--s1--840--light-BZ_VuuAR.svg              10.44 kB │ gzip:  1.49 kB
-dist/assets/index-Bnjur97B.css                                  12.91 kB │ gzip:  3.72 kB
-dist/assets/index-BevGyC-c.js                                  330.32 kB │ gzip: 97.68 kB
-✓ built in 682ms
+dist/assets/index-B1vWqZBq.css                                  13.38 kB │ gzip:  3.80 kB
+dist/assets/index-B9G-mvrJ.js                                  335.03 kB │ gzip: 99.49 kB
+✓ built in 784ms

@@ -2,6 +2,7 @@
 import { limits } from '../rendering-engine/index.mjs';
 
 const jsonToken = /"(?:\\[\s\S]|[^"\\])*"|[{}\[\],:]|[^{}\[\],:\s"]+/g;
+const sizeError = 'JSON exceeds 256 KiB';
 /** @param {string} value */
 const isOpen = value => value === '{' || value === '[';
 /** @param {string} value */
@@ -10,7 +11,7 @@ const isClose = value => value === '}' || value === ']';
 /** @param {string} raw */
 function checkSize(raw) {
   if (raw.length > limits.bytes || new TextEncoder().encode(raw).length > limits.bytes) {
-    throw new Error('JSON exceeds 256 KiB');
+    throw new Error(sizeError);
   }
   return raw;
 }
@@ -29,24 +30,26 @@ function readSource(raw) {
  * @returns {string}
  */
 export function formatJson(raw) {
-  const { tokens } = readSource(raw);
+  JSON.parse(checkSize(raw));
   const output = [];
+  let previous = '';
   let depth = 0;
-  for (const [index, { value }] of tokens.entries()) {
+  let length = 0;
+  for (const [value] of raw.matchAll(jsonToken)) {
+    const closing = isClose(value);
+    if (closing) depth -= 1;
+    const needsLineBreak = closing ? !isOpen(previous) : isOpen(previous) || previous === ',';
+    const separator = needsLineBreak ? '\n' + '  '.repeat(depth) : previous === ':' ? ' ' : '';
+    length += separator.length + value.length;
+    // Code units are a lower bound on UTF-8 bytes. Stop before accumulating
+    // enough expanded indentation to exceed the document budget.
+    if (length > limits.bytes) throw new Error(sizeError);
+    output.push(separator + value);
     if (isOpen(value)) {
       depth += 1;
       if (depth > limits.depth + 1) throw new Error('JSON nesting exceeds the formatting limit');
-      output.push(value);
-      if (!isClose(tokens[index + 1].value)) output.push('\n' + '  '.repeat(depth));
-    } else if (isClose(value)) {
-      depth -= 1;
-      if (!isOpen(tokens[index - 1].value)) output.push('\n' + '  '.repeat(depth));
-      output.push(value);
-    } else if (value === ',') {
-      output.push(',\n' + '  '.repeat(depth));
-    } else {
-      output.push(value === ':' ? ': ' : value);
     }
+    previous = value;
   }
   return checkSize(output.join(''));
 }

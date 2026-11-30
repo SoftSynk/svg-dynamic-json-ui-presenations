@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parsePresentation } from '../rendering-engine/index.mjs';
-import { evaluate, exportPng, readImport } from '../playground/shared.mjs';
+import { evaluate, exportPng, highlightEditorJson, highlightJson, readImport } from '../playground/shared.mjs';
 import * as studio from '../playground/shared.mjs';
 
 const deck = await readFile(new URL('../examples/json/deck.json', import.meta.url), 'utf8');
@@ -31,4 +31,35 @@ test('readImport preserves valid UTF-8 and refuses replacement of invalid bytes'
 test('PNG rejects invalid raster dimensions before creating browser resources', async () => {
   await assert.rejects(exportPng('<svg/>', 0, 360), /dimensions must be positive and finite/);
   await assert.rejects(exportPng('<svg/>', 360, Infinity), /dimensions must be positive and finite/);
+});
+
+test('syntax highlighting preserves escaped strings, numbers, and literal tokens', () => {
+  const raw = String.raw`{"name" : "A \"quote\"", "value":-12.5e+4, "states":[true,false,null]}`;
+  const tokens = highlightJson(raw);
+  assert.equal(tokens.map(([, text]) => text).join(''), raw);
+  assert.deepEqual(tokens.filter(([kind]) => kind !== 'plain'), [
+    ['key', '"name" :'],
+    ['string', String.raw`"A \"quote\""`],
+    ['key', '"value":'],
+    ['number', '-12.5e+4'],
+    ['key', '"states":'],
+    ['literal', 'true'],
+    ['literal', 'false'],
+    ['literal', 'null'],
+  ]);
+});
+
+test('syntax highlighting scans a long unfinished escaped string as one token', () => {
+  const raw = '"Unfinished ' + String.raw`\"`.repeat(8_000);
+  const [token, ...rest] = highlightJson(raw);
+  assert.equal(rest.length, 0);
+  assert.equal(token[0], 'string');
+  assert.equal(token[1], raw);
+});
+
+test('editor highlighting falls back to native text beyond character or fragment limits', () => {
+  const compact = '[' + '0,'.repeat(10_000) + '0]';
+  assert.equal(highlightEditorJson(compact), null);
+  assert.equal(highlightEditorJson(' '.repeat(40_001)), null);
+  assert.deepEqual(highlightEditorJson('[0]'), [['plain', '['], ['number', '0'], ['plain', ']\n']]);
 });

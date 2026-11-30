@@ -1,8 +1,9 @@
 """Regression and release checks for the standalone file-origin playground."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
-import select
 import struct
 import subprocess
 import unittest
@@ -69,6 +70,63 @@ class PortableFlows(unittest.TestCase):
         self.valid_preview()
         self.page.locator("#restore").click()
         expect(self.page.locator("#canvas svg title")).to_have_text("Runtime data binding")
+
+    def test_immediate_reload_saves_only_a_valid_pending_draft(self):
+        draft = (ROOT / "examples/json/bindings.json").read_text()
+        for source in (draft, "{"):
+            with self.page.expect_navigation(wait_until="domcontentloaded"):
+                self.page.evaluate(
+                    """source => {
+                      const editor = document.querySelector('#json');
+                      editor.value = source;
+                      editor.dispatchEvent(new InputEvent('input', {bubbles: true}));
+                      window.location.reload();
+                    }""",
+                    source,
+                )
+            self.valid_preview()
+            self.assertEqual(
+                self.page.evaluate("key => localStorage.getItem(key)", STORAGE_KEY),
+                draft,
+            )
+        self.page.locator("#restore").click()
+        expect(self.page.locator("#canvas svg title")).to_have_text("Runtime data binding")
+
+    def test_mobile_opens_with_the_responsive_presentation_width(self):
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.page.reload(wait_until="domcontentloaded")
+        self.valid_preview()
+        expect(self.page.locator("#canvas svg")).to_have_attribute("width", "360")
+
+    def test_preview_failure_keeps_valid_deck_navigation_available(self):
+        chart = json.loads((ROOT / "examples/json/component-chart.json").read_text())
+        root = chart["slides"][0]["root"]
+        for index in range(6):
+            root = {
+                "id": f"card-{index}", "type": "card",
+                "props": {"title": "Nested"}, "children": [root],
+            }
+        document = {
+            "version": "1.0",
+            "title": "Two slides",
+            "slides": [
+                {"id": "first", "title": "Nested chart", "root": root},
+                {
+                    "id": "second", "title": "Available slide",
+                    "root": {"id": "headline", "type": "text", "props": {"text": "Available"}},
+                },
+            ],
+        }
+        self.page.locator("#width").select_option("360")
+        editor = self.page.locator("#json")
+        editor.fill(json.dumps(document))
+        expect(self.page.locator("#status")).to_have_attribute("data-state", "invalid")
+        self.assertIsNone(editor.get_attribute("aria-invalid"))
+        selector = self.page.locator("#slide")
+        expect(selector).to_be_enabled()
+        selector.select_option("1")
+        self.valid_preview()
+        expect(self.page.locator("#canvas svg title")).to_have_text("Available slide")
 
     def test_obsolete_import_failure_cannot_invalidate_a_newer_edit(self):
         self.page.evaluate(
@@ -157,7 +215,8 @@ class PortableFlows(unittest.TestCase):
         )
         self.assertFalse(self.page.evaluate("Boolean(window.untrustedScriptRan)"))
 
-    def test_local_preview_serves_assets_and_keeps_private_project_files_out(self):
+    @contextmanager
+    def loopback_preview(self):
         environment = {**os.environ, "PORT": "0"}
         with subprocess.Popen(
             ["node", str(ROOT / "scripts/serve.mjs")],
@@ -165,21 +224,25 @@ class PortableFlows(unittest.TestCase):
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
-        ) as server:
+        ) as server, ThreadPoolExecutor(max_workers=1) as output:
             try:
-                ready, _, _ = select.select([server.stdout], [], [], 5)
-                self.assertTrue(ready, "Preview server did not announce readiness")
                 prefix = "Visual Studio: "
-                message = server.stdout.readline().strip()
+                message = output.submit(server.stdout.readline).result(timeout=5).strip()
                 self.assertTrue(message.startswith(prefix), message)
                 base_url = message.removeprefix(prefix)
                 self.assertTrue(base_url.startswith("http://127.0.0.1:"), base_url)
-                self.check_local_preview(base_url)
+                yield base_url
             finally:
                 server.terminate()
                 server.wait(timeout=5)
 
+    def test_local_preview_serves_assets_and_keeps_private_project_files_out(self):
+        with self.loopback_preview() as base_url:
+            self.check_local_preview(base_url)
+
     def check_local_preview(self, base_url):
+        with urlopen(base_url + "/playground", timeout=3) as redirect:
+            self.assertEqual(redirect.geturl(), base_url + "/playground/")
         for path in ("/README.md", "/package.json", "/examples/invalid/unknown-component.json"):
             with self.assertRaises(HTTPError) as response:
                 urlopen(base_url + path, timeout=3).close()
@@ -195,6 +258,32 @@ class PortableFlows(unittest.TestCase):
         expect(page.get_by_text("SVG copied", exact=True)).to_be_visible()
         svg = page.evaluate("navigator.clipboard.readText()")
         self.assertTrue(svg.startswith("<svg "))
+
+    def test_loopback_draft_updates_across_tabs_without_editing_the_other_tab(self):
+        context = self.browser.new_context()
+        self.addCleanup(context.close)
+        with self.loopback_preview() as base_url:
+            first = context.new_page()
+            second = context.new_page()
+            for tab in (first, second):
+                tab.goto(base_url, wait_until="domcontentloaded")
+                expect(tab.locator("#status")).to_have_attribute("data-state", "valid")
+            editor = second.locator("#json")
+            restore = second.locator("#restore")
+            original_source = editor.input_value()
+            expect(restore).to_be_disabled()
+
+            draft = (ROOT / "examples/json/bindings.json").read_text()
+            first.locator("#json").fill(draft)
+            expect(first.locator("#canvas svg title")).to_have_text("Runtime data binding")
+            expect(restore).to_be_enabled()
+            expect(editor).to_have_value(original_source)
+
+            restore.click()
+            expect(second.locator("#canvas svg title")).to_have_text("Runtime data binding")
+            first.locator("#reset").click()
+            expect(restore).to_be_disabled()
+            expect(editor).to_have_value(draft)
 
 
 if __name__ == "__main__":

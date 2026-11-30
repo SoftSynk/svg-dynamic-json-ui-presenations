@@ -15,6 +15,7 @@ import {
   space,
   arrowHead,
   textWidth,
+  assertLayoutHeight,
 } from './primitives.mjs';
 const tb = textBlock;
 const T = tokens.type;
@@ -50,8 +51,7 @@ function nodeColumns(
     count,
     gap,
     (node, w) => render(node, w, ctx),
-    align,
-    minimum,
+    { align, minWidth: minimum, path: ctx.nodeId },
   );
 }
 
@@ -66,36 +66,47 @@ function panel(
     radius = tokens.radius.card,
   } = {},
 ) {
+  const height = body.height + padding * 2;
+  assertLayoutHeight(height, ctx.nodeId);
   return {
-    height: body.height + padding * 2,
+    height,
     svg:
-      rect(0, 0, w, body.height + padding * 2, fill, border, radius) +
+      rect(0, 0, w, height, fill, border, radius) +
       g(padding, padding, body.svg),
   };
 }
-function cardBody(p, w, ctx, children = []) {
-  let parts = [];
+function* childBlocks(children, width, ctx, render) {
+  for (const child of children) yield render(child, width, ctx);
+}
+function* sectionBlocks(p, w, ctx, children, render) {
+  yield tb(p.title, w, ctx, { size: T.section, weight: 600 });
+  if (p.description)
+    yield tb(p.description, w, ctx, { size: T.caption, color: ctx.c.muted });
+  yield* childBlocks(children, w, ctx, render);
+}
+function* cardBlocks(p, w, ctx, children) {
   if (p.icon) {
     const x =
       p.align === 'center' ? (w - 24) / 2 : p.align === 'end' ? w - 24 : 0;
-    parts.push({ height: 24, svg: icon(p.icon, x, 0, 24, tone(ctx, p.tone)) });
+    yield { height: 24, svg: icon(p.icon, x, 0, 24, tone(ctx, p.tone)) };
   }
-  parts.push(
-    tb(p.title, w, ctx, { weight: 600, size: T.card, align: p.align }),
-  );
+  yield tb(p.title, w, ctx, { weight: 600, size: T.card, align: p.align });
   if (p.description)
-    parts.push(
-      tb(p.description, w, ctx, {
-        size: T.caption,
-        color: ctx.c.muted,
-        align: p.align,
-      }),
-    );
-  parts.push(...children);
-  return stack(parts, 7);
+    yield tb(p.description, w, ctx, {
+      size: T.caption,
+      color: ctx.c.muted,
+      align: p.align,
+    });
+  yield* children;
 }
+/** @param {Iterable<{height: number, svg: string}>} [children] */
 function card(p, w, ctx, children = []) {
-  return panel(w, ctx, cardBody(p, w - cardInset, ctx, children), {
+  const body = stack(
+    cardBlocks(p, w - cardInset, ctx, children),
+    7,
+    ctx.nodeId,
+  );
+  return panel(w, ctx, body, {
     border: p.tone && p.tone !== 'neutral' ? tone(ctx, p.tone) : ctx.c.border,
   });
 }
@@ -105,78 +116,87 @@ function list(p, w, ctx) {
     ? Math.max(23, Math.ceil(textWidth(`${p.items.length}.`, markerSize) + 3))
     : 23;
   const indent = markerWidth + 4;
-  const items = p.items.map((s, i) => {
-    const mark = p.ordered ? `${i + 1}.` : '•';
-    const b = tb(s, w - indent, ctx);
-    return {
-      height: b.height,
-      svg:
-        g(
-          0,
-          0,
-          tb(mark, markerWidth, ctx, { color: ctx.c.muted, size: markerSize })
-            .svg,
-        ) + g(indent, 0, b.svg),
-    };
-  });
-  return stack(items, 8);
+  function* items() {
+    for (const [i, s] of p.items.entries()) {
+      const mark = p.ordered ? `${i + 1}.` : '•';
+      const b = tb(s, w - indent, ctx);
+      yield {
+        height: b.height,
+        svg:
+          g(
+            0,
+            0,
+            tb(mark, markerWidth, ctx, { color: ctx.c.muted, size: markerSize })
+              .svg,
+          ) + g(indent, 0, b.svg),
+      };
+    }
+  }
+  return stack(items(), 8, ctx.nodeId);
 }
-function table(p, w, ctx) {
-  const mobile = w < Math.max(420, p.columns.length * 96);
-  const parts = [];
-  if (mobile) {
-    for (let ri = 0; ri < p.rows.length; ri++) {
-      const body = stack(
-        p.rows[ri].map((v, i) =>
-          stack(
-            [
-              tb(p.columns[i], w - 24, ctx, {
-                size: 12,
-                weight: 600,
-                color: ctx.c.muted,
-              }),
-              tb(String(v ?? '—'), w - 24, ctx, { size: 14 }),
-            ],
-            2,
-          ),
-        ),
-        9,
-      );
-      parts.push(
-        panel(w, ctx, body, {
-          padding: 12,
-          fill: ri % 2 ? ctx.c.surface : ctx.c.canvas,
+function* tableFields(row, columns, width, ctx) {
+  for (const [index, value] of row.entries()) {
+    yield stack(
+      [
+        tb(columns[index], width, ctx, {
+          size: 12,
+          weight: 600,
+          color: ctx.c.muted,
         }),
+        tb(String(value ?? '—'), width, ctx, { size: 14 }),
+      ],
+      2,
+      ctx.nodeId,
+    );
+  }
+}
+function tableGrid(p, w, ctx) {
+  const cw = w / p.columns.length;
+  let y = 0;
+  let svg = '';
+  for (const [ri, row] of [p.columns, ...p.rows].entries()) {
+    const header = ri === 0;
+    const blocks = row.map((value) =>
+      tb(String(value ?? '—'), cw - 20, ctx, {
+        size: 13,
+        weight: header ? 600 : 400,
+        color: header ? ctx.c.muted : ctx.c.text,
+      }),
+    );
+    const height = Math.max(...blocks.map((block) => block.height)) + 20;
+    const end = y + height;
+    assertLayoutHeight(end, ctx.nodeId);
+    svg += rect(0, y, w, height, header ? ctx.c.surface : ctx.c.canvas);
+    for (const [index, block] of blocks.entries())
+      svg += g(index * cw + 10, y + 10, block.svg);
+    svg += line(0, end, w, end, ctx.c.border);
+    y = end;
+  }
+  return { height: y, svg };
+}
+function* tableBlocks(p, w, ctx) {
+  const mobile = w < Math.max(420, p.columns.length * 96);
+  if (mobile) {
+    for (const [index, row] of p.rows.entries()) {
+      const body = stack(
+        tableFields(row, p.columns, w - 24, ctx),
+        9,
+        ctx.nodeId,
       );
+      yield panel(w, ctx, body, {
+        padding: 12,
+        fill: index % 2 ? ctx.c.surface : ctx.c.canvas,
+      });
     }
     if (!p.rows.length)
-      parts.push(tb(p.columns.join(' • '), w, ctx, { weight: 600 }));
+      yield tb(p.columns.join(' • '), w, ctx, { weight: 600 });
   } else {
-    const cw = w / p.columns.length;
-    let y = 0,
-      svg = '';
-    const rows = [p.columns, ...p.rows];
-    rows.forEach((r, ri) => {
-      const blocks = r.map((v) =>
-        tb(String(v ?? '—'), cw - 20, ctx, {
-          size: 13,
-          weight: ri === 0 ? 600 : 400,
-          color: ri === 0 ? ctx.c.muted : ctx.c.text,
-        }),
-      );
-      const h = Math.max(...blocks.map((b) => b.height)) + 20;
-      svg += rect(0, y, w, h, ri === 0 ? ctx.c.surface : ctx.c.canvas);
-      blocks.forEach((b, i) => {
-        svg += g(i * cw + 10, y + 10, b.svg);
-      });
-      svg += line(0, y + h, w, y + h, ctx.c.border);
-      y += h;
-    });
-    parts.push({ height: y, svg });
+    yield tableGrid(p, w, ctx);
   }
-  if (p.caption)
-    parts.push(tb(p.caption, w, ctx, { size: 12, color: ctx.c.muted }));
-  return stack(parts, 8);
+  if (p.caption) yield tb(p.caption, w, ctx, { size: 12, color: ctx.c.muted });
+}
+function table(p, w, ctx) {
+  return stack(tableBlocks(p, w, ctx), 8, ctx.nodeId);
 }
 function chartLegend(items, width, ctx, gap) {
   return stack(
@@ -188,6 +208,7 @@ function chartLegend(items, width, ctx, gap) {
       };
     }),
     gap,
+    ctx.nodeId,
   );
 }
 
@@ -228,7 +249,11 @@ function pieChart(p, width, ctx) {
     label: `${label} · ${value} (${((100 * value) / total).toFixed(1)}%)`,
     color,
   }));
-  return [{ height: 2 * radius + 20, svg }, chartLegend(legend, width, ctx, 5)];
+  return [
+    { height: 2 * radius + 20, svg },
+    p.unit ? tb(p.unit, width, ctx, { size: 12, color: ctx.c.muted }) : null,
+    chartLegend(legend, width, ctx, 5),
+  ];
 }
 
 function cartesianChart(p, width, ctx) {
@@ -344,7 +369,7 @@ function chart(p, w, ctx) {
   const title = p.title ? tb(p.title, width, ctx, { weight: 600 }) : null;
   const chartBlocks =
     p.kind === 'pie' ? pieChart(p, width, ctx) : cartesianChart(p, width, ctx);
-  const body = stack([title, ...chartBlocks], 10);
+  const body = stack([title, ...chartBlocks], 10, ctx.nodeId);
   const values = p.data
     .map(
       (point) =>
@@ -397,15 +422,15 @@ function flow(p, w, ctx) {
     rows.some((r, i) => i > 0 && r.length > 1 && rows[i - 1].length > 1)
   ) {
     // Dense/labelled graphs use readable topology list, retaining all edge semantics without ambiguous crossings.
-    const blocks = rows.flatMap((r) =>
-      r.map((n) => {
+    function* fallbackCards() {
+      for (const n of rows.flat()) {
         const incoming = edges
           .filter((e) => e.target === n.id)
           .map(
             (e) =>
               `${byId.get(e.source).title} → ${n.title}${e.label ? ` (${e.label})` : ''}`,
           );
-        return card(
+        yield card(
           { ...n, align: 'start' },
           w,
           ctx,
@@ -418,9 +443,9 @@ function flow(p, w, ctx) {
               ]
             : [],
         );
-      }),
-    );
-    result = stack(blocks, 10);
+      }
+    }
+    result = stack(fallbackCards(), 10, ctx.nodeId);
   } else {
     const geom = new Map(),
       rowEnds = new Map();
@@ -500,6 +525,7 @@ function flow(p, w, ctx) {
   return stack(
     [p.title ? tb(p.title, w, ctx, { size: 20, weight: 600 }) : null, result],
     12,
+    ctx.nodeId,
   );
 }
 function timeline(p, w, ctx) {
@@ -518,10 +544,13 @@ function timeline(p, w, ctx) {
           : null,
       ],
       4,
+      ctx.nodeId,
     );
+    const end = y + body.height;
+    assertLayoutHeight(end, ctx.nodeId);
     points.push({ y: y + 8, color: tone(ctx, item.tone) });
     svg += g(30, y, body.svg);
-    y += body.height + 16;
+    y = end + 16;
   }
   return {
     height: y - 16,
@@ -542,6 +571,8 @@ function tree(p, w, ctx) {
   function walk(n, depth) {
     const x = Math.min(depth * 20, Math.max(0, w - 110));
     const label = tb(n.label, w - x - 28, ctx, { size: 13, mono: true });
+    const end = y + label.height;
+    assertLayoutHeight(end, ctx.nodeId);
     svg +=
       icon(
         n.icon || ((children.get(n.id) || []).length ? 'folder' : 'file'),
@@ -550,31 +581,25 @@ function tree(p, w, ctx) {
         16,
         ctx.c.muted,
       ) + g(x + 25, y, label.svg);
-    y += label.height + 7;
+    y = end + 7;
     for (const c of children.get(n.id) || []) walk(c, depth + 1);
   }
   for (const n of children.get(null) || []) walk(n, 0);
   return { height: y - 7, svg };
 }
-function markdown(p, w, ctx) {
-  const blocks = p.text
-    .split(/\r?\n/)
-    .filter((x) => x.trim())
-    .map((s) => {
-      const heading = s.match(/^#{1,6}\s+(.*)$/);
-      if (heading) return tb(heading[1], w, ctx, { size: 18, weight: 600 });
-      const bullet = s.match(/^[-*]\s+(.*)$/);
-      if (bullet) return list({ items: [bullet[1]], ordered: false }, w, ctx);
-      return tb(s, w, ctx);
-    });
-  return stack(blocks, 8);
+function* markdownBlocks(text, w, ctx) {
+  for (const source of text.split(/\r?\n/)) {
+    if (!source.trim()) continue;
+    const heading = source.match(/^#{1,6}\s+(.*)$/);
+    const bullet = source.match(/^[-*]\s+(.*)$/);
+    if (heading) yield tb(heading[1], w, ctx, { size: 18, weight: 600 });
+    else if (bullet) yield list({ items: [bullet[1]], ordered: false }, w, ctx);
+    else yield tb(source, w, ctx);
+  }
 }
 export const renderers = Object.freeze({
   stack: (p, w, c, children, render) =>
-    stack(
-      children.map((n) => render(n, w, c)),
-      space(p.gap),
-    ),
+    stack(childBlocks(children, w, c, render), space(p.gap), c.nodeId),
   row: (p, w, c, children, render) =>
     nodeColumns(
       children,
@@ -588,23 +613,9 @@ export const renderers = Object.freeze({
   grid: (p, w, c, children, render) =>
     nodeColumns(children, w, p.columns, space(p.gap), c, render),
   section: (p, w, c, children, render) =>
-    stack(
-      [
-        tb(p.title, w, c, { size: T.section, weight: 600 }),
-        p.description
-          ? tb(p.description, w, c, { size: T.caption, color: c.c.muted })
-          : null,
-        ...children.map((n) => render(n, w, c)),
-      ],
-      space(p.gap),
-    ),
+    stack(sectionBlocks(p, w, c, children, render), space(p.gap), c.nodeId),
   card: (p, w, c, children, render) =>
-    card(
-      p,
-      w,
-      c,
-      children.map((n) => render(n, w - cardInset, c)),
-    ),
+    card(p, w, c, childBlocks(children, w - cardInset, c, render)),
   text: (p, w, c) =>
     tb(p.text, w, c, {
       size: {
@@ -665,6 +676,7 @@ export const renderers = Object.freeze({
             : null,
         ],
         4,
+        c.nodeId,
       ),
     ),
   progress: (p, w, c) => {
@@ -708,6 +720,7 @@ export const renderers = Object.freeze({
           tb(p.text, w - cardInset, c),
         ],
         5,
+        c.nodeId,
       ),
       {
         border: p.tone === 'neutral' ? c.c.border : tone(c, p.tone),
@@ -715,7 +728,7 @@ export const renderers = Object.freeze({
       },
     ),
   list,
-  markdown,
+  markdown: (p, w, c) => stack(markdownBlocks(p.text, w, c), 8, c.nodeId),
   code: (p, w, c) =>
     panel(
       w,
@@ -726,6 +739,7 @@ export const renderers = Object.freeze({
           tb(p.code, w - cardInset, c, { size: 12, mono: true }),
         ],
         8,
+        c.nodeId,
       ),
       { fill: c.c.surface },
     ),
@@ -756,18 +770,24 @@ export const renderers = Object.freeze({
       parts.push(
         tb(p.description, w, c, { size: 16, color: c.c.muted, align: p.align }),
       );
-    return stack(parts, 10);
+    return stack(parts, 10, c.nodeId);
   },
   comparison: (p, w, c) =>
-    columns(p.items, w, p.items.length, 12, (item, cw) =>
-      card(
-        { ...item, align: 'start' },
-        cw,
-        c,
-        item.points.length
-          ? [list({ items: item.points, ordered: false }, cw - cardInset, c)]
-          : [],
-      ),
+    columns(
+      p.items,
+      w,
+      p.items.length,
+      12,
+      (item, cw) =>
+        card(
+          { ...item, align: 'start' },
+          cw,
+          c,
+          item.points.length
+            ? [list({ items: item.points, ordered: false }, cw - cardInset, c)]
+            : [],
+        ),
+      { path: c.nodeId },
     ),
   connector: (p, w, c) => {
     if (w < p.branches * 220 + (p.branches - 1) * 12)

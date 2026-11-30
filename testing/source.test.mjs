@@ -18,6 +18,14 @@ test('formatting preserves exact number and string lexemes', () => {
   assert.throws(() => formatJson('[1,]'), SyntaxError);
 });
 
+test('formatting enforces the source byte budget after indentation', () => {
+  // This valid JSON is inside the input budget, but indentation expands it.
+  const nested = '['.repeat(40) + '0,'.repeat(120_000) + '0' + ']'.repeat(40);
+  assert.throws(() => formatJson(nested), /exceeds 256 KiB/);
+  const unicode = '{"entry":"' + 'é'.repeat(131_065) + '"}';
+  assert.throws(() => formatJson(unicode), /exceeds 256 KiB/);
+});
+
 test('editing a token preserves text outside the effective override', () => {
   const input = String.raw`{"tokens":{"text":"#ffffff"},"data":{"amount":9007199254740993},"tok\u0065ns":{"text":"#171717"}}`;
   const updated = setThemeToken(input, 'text', '#123456');

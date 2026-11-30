@@ -1,5 +1,5 @@
 import {
-  renderDraft, saveDraft, loadDraft, resetDraft, download, exportPng, readImport, fetchJson, highlightJson,
+  renderDraft, saveDraft, observeDraft, resetDraft, download, exportPng, readImport, fetchJson, highlightEditorJson,
 } from './shared.mjs';
 import { tokens, contracts } from '../rendering-engine/contract.generated.mjs';
 import { parsePresentation } from '../rendering-engine/index.mjs';
@@ -16,8 +16,10 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   const editorWrap = editor.parentElement;
   const highlight = byId('highlight');
   const validationAlert = byId('error');
+  const viewAlert = byId('viewError');
   const status = byId('status');
   const notice = byId('notice');
+  const editorNotice = byId('editorNotice');
   const canvas = byId('canvas');
   const catalog = byId('examples');
   const slide = byId('slide');
@@ -32,9 +34,9 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   let manifest = [];
   let activeExample;
   let last;
-  let previewedRaw;
+  let controlsDocument;
   let parsedSource;
-  let savedDraft = loadDraft();
+  let savedDraft = null;
   let needsSave = false;
   let renderTimer;
   let sourceRevision = 0;
@@ -42,7 +44,8 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   let inspectable = new Map();
   let selectedNode;
 
-  restore.disabled = savedDraft === null;
+  const stopDraftObserver = observeDraft(updateSavedDraft);
+  if (window.matchMedia('(max-width: 36rem)').matches) byId('width').value = '360';
 
   function options() {
     return {
@@ -53,19 +56,23 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     };
   }
 
-  function showValidation(message = '') {
-    if (message) {
+  function showOutcome({ sourceError = '', viewError = '' } = {}) {
+    if (sourceError) {
       editor.setAttribute('aria-invalid', 'true');
       editor.setAttribute('aria-describedby', 'error');
     } else {
       editor.removeAttribute('aria-invalid');
       editor.removeAttribute('aria-describedby');
     }
-    validationAlert.textContent = message;
-    validationAlert.hidden = !message;
-    const nextStatus = message ? (last ? 'Invalid · last valid preview' : 'Invalid') : 'Valid';
+    validationAlert.textContent = sourceError;
+    validationAlert.hidden = !sourceError;
+    viewAlert.textContent = viewError && last ? viewError + ' Showing the last valid preview.' : viewError;
+    viewAlert.hidden = !viewError;
+    let nextStatus = 'Valid';
+    if (sourceError) nextStatus = last ? 'Invalid · last valid preview' : 'Invalid source';
+    else if (viewError) nextStatus = 'View error';
     if (status.textContent !== nextStatus) status.textContent = nextStatus;
-    status.dataset.state = message ? 'invalid' : 'valid';
+    status.dataset.state = sourceError || viewError ? 'invalid' : 'valid';
   }
 
   function syncScroll() {
@@ -74,10 +81,9 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   }
 
   function syncHighlight() {
-    const pieces = editor.value.length <= 65_536 ? highlightJson(editor.value + '\n') : [];
-    const useHighlight = pieces.length > 0 && pieces.length <= 4000;
-    editorWrap.classList.toggle('is-plaintext', !useHighlight);
-    if (!useHighlight) {
+    const pieces = highlightEditorJson(editor.value);
+    editorWrap.classList.toggle('is-plaintext', pieces === null);
+    if (pieces === null) {
       highlight.replaceChildren();
     } else {
       const fragment = document.createDocumentFragment();
@@ -156,29 +162,75 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     return parsedSource.doc;
   }
 
+  function updateSavedDraft(raw) {
+    savedDraft = raw;
+    restore.disabled = raw === null;
+  }
+
+  function persistDraft(raw) {
+    if (!needsSave) return;
+    saveDraft(raw);
+    updateSavedDraft(raw);
+    needsSave = false;
+  }
+
+  function flushDraft() {
+    if (!needsSave) return;
+    const raw = editor.value;
+    try {
+      parseSource(raw);
+      persistDraft(raw);
+    } catch {
+      // Preserve the last saved source when the pending edit is invalid.
+    }
+  }
+
+  function onVisibilityChange() {
+    if (document.visibilityState === 'hidden') flushDraft();
+  }
+
+  function updateDocumentControls(doc, view) {
+    if (controlsDocument !== doc) {
+      controlsDocument = doc;
+      slide.replaceChildren(...doc.slides.map((entry, index) => (
+        new Option(entry.title || 'Slide ' + (index + 1), String(index))
+      )));
+      slide.disabled = doc.slides.length < 2;
+    }
+    view.slideIndex = Math.min(view.slideIndex, doc.slides.length - 1);
+    slide.value = String(view.slideIndex);
+    const theme = view.theme ?? doc.theme;
+    for (const [key, input] of tokenInputs) {
+      input.value = doc.tokens[key] ?? tokens[theme][key];
+      input.disabled = false;
+    }
+  }
+
   function render() {
     clearTimeout(renderTimer);
     if (disposed) return;
     const raw = editor.value;
-    let next;
+    let doc;
     try {
-      const doc = parseSource(raw);
-      if (needsSave) {
-        saveDraft(raw);
-        savedDraft = raw;
-        restore.disabled = false;
-        needsSave = false;
-      }
-      next = renderDraft(doc, options());
+      doc = parseSource(raw);
+      persistDraft(raw);
     } catch (error) {
-      showValidation(error.message);
+      showOutcome({ sourceError: error.message });
       return;
     }
 
-    const refreshSlideOptions = previewedRaw !== raw;
+    const view = options();
+    updateDocumentControls(doc, view);
+    let next;
+    try {
+      next = renderDraft(doc, view);
+    } catch (error) {
+      showOutcome({ viewError: error.message });
+      return;
+    }
+
     const svgChanged = next.output.svg !== last?.output.svg;
     last = next;
-    previewedRaw = raw;
     if (svgChanged) {
       // This is the sole insertion boundary for the engine's validated SVG.
       canvas.innerHTML = next.output.svg;
@@ -188,26 +240,15 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
       if (debug.checked) refreshInspector();
     }
     byId('transcript').textContent = next.transcript;
-    if (refreshSlideOptions) {
-      slide.replaceChildren(...next.doc.slides.map((entry, index) => (
-        new Option(entry.title || 'Slide ' + (index + 1), String(index))
-      )));
-    }
-    slide.value = String(next.slideIndex);
-    slide.disabled = next.doc.slides.length < 2;
     for (const id of ['exportSvg', 'exportPng', 'copySvg']) byId(id).disabled = false;
-    const theme = options().theme ?? next.doc.theme;
-    for (const [key, input] of tokenInputs) {
-      input.value = next.doc.tokens[key] ?? tokens[theme][key];
-      input.disabled = false;
-    }
-    showValidation();
+    showOutcome();
     updateReference();
   }
 
   function setRaw(raw, { persist = true, firstSlide = false } = {}) {
     sourceRevision++;
     notice.textContent = '';
+    editorNotice.textContent = '';
     needsSave = persist;
     if (firstSlide) slide.value = '0';
     editor.value = raw;
@@ -224,14 +265,13 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
       if (disposed || revision !== sourceRevision) return;
       if (clearDraft) {
         resetDraft();
-        savedDraft = null;
-        restore.disabled = true;
+        updateSavedDraft(null);
       }
       activeExample = selected;
       setRaw(JSON.stringify(data, null, 2), { persist: false, firstSlide: true });
     } catch (error) {
       if (!disposed && revision === sourceRevision) {
-        notice.textContent = error.message;
+        editorNotice.textContent = error.message;
         if (!last && !editor.value) status.textContent = 'Waiting for JSON';
       }
     }
@@ -241,7 +281,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     try {
       setRaw(setThemeToken(editor.value, key, value));
     } catch (error) {
-      showValidation(error.message);
+      editorNotice.textContent = error.message;
     }
   }
 
@@ -260,6 +300,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   function onEdit() {
     sourceRevision++;
     notice.textContent = '';
+    editorNotice.textContent = '';
     needsSave = true;
     syncHighlight();
     clearTimeout(renderTimer);
@@ -268,6 +309,8 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
 
   editor.addEventListener('input', onEdit);
   editor.addEventListener('scroll', syncScroll);
+  window.addEventListener('pagehide', flushDraft);
+  document.addEventListener('visibilitychange', onVisibilityChange);
   catalog.addEventListener('change', () => { void selectExample(); });
   for (const id of ['width', 'theme', 'slide', 'aspect']) byId(id).addEventListener('change', render);
   byId('compare').addEventListener('change', updateReference);
@@ -293,19 +336,19 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     fileInput.value = '';
     if (!file) return;
     const revision = ++sourceRevision;
-    notice.textContent = '';
+    editorNotice.textContent = '';
     try {
       const raw = await readImport(file);
       if (!disposed && revision === sourceRevision) setRaw(raw, { firstSlide: true });
     } catch (error) {
-      if (!disposed && revision === sourceRevision) notice.textContent = error.message;
+      if (!disposed && revision === sourceRevision) editorNotice.textContent = error.message;
     }
   });
   byId('format').addEventListener('click', () => {
     try {
       setRaw(formatJson(editor.value));
     } catch (error) {
-      showValidation(error.message);
+      editorNotice.textContent = error.message;
     }
   });
 
@@ -378,7 +421,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
       if (sourceRevision === 0) await selectExample();
     } catch (error) {
       if (!disposed) {
-        notice.textContent = error.message;
+        editorNotice.textContent = error.message;
         if (!last) status.textContent = 'Waiting for JSON';
       }
     }
@@ -388,6 +431,9 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   return () => {
     disposed = true;
     clearTimeout(renderTimer);
+    window.removeEventListener('pagehide', flushDraft);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    stopDraftObserver();
     root.replaceChildren();
   };
 }

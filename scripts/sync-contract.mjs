@@ -1,1 +1,47 @@
-import{readFile,writeFile}from'node:fs/promises';const root=new URL('../',import.meta.url);const read=async path=>JSON.parse(await readFile(new URL(path,root),'utf8'));const schema=await read('schemas/presentation.schema.json'),contracts=await read('components/registry.json'),tokens=await read('design-system/tokens.json'),iconNames=await read('reference-assets/icons/names.json');const id={type:'string',pattern:'^[A-Za-z][A-Za-z0-9_-]{0,63}$'};schema.definitions.node.oneOf=Object.entries(contracts).map(([name,c])=>({type:'object',properties:{id,type:{const:name},props:c.propsSchema,bind:{type:'object',propertyNames:Object.keys(c.propsSchema.properties).length?{enum:Object.keys(c.propsSchema.properties)}:{not:{}},additionalProperties:{type:'string',pattern:'^(/([^~/]|~[01])*)+$',maxLength:300},maxProperties:12},...(c.children?{children:{type:'array',items:{$ref:'#/definitions/node'},minItems:0,maxItems:50}}:{})},required:['id','type','props',...(c.children?['children']:[])],additionalProperties:false}));await writeFile(new URL('schemas/presentation.schema.json',root),JSON.stringify(schema,null,2)+'\n');const js='// Generated from canonical JSON files. Run node scripts/sync-contract.mjs after changes.\n'+Object.entries({schema,contracts,tokens,iconNames}).map(([k,v])=>`export const ${k} = ${JSON.stringify(v)};`).join('\n')+'\n';await writeFile(new URL('rendering-engine/contract.generated.mjs',root),js);console.log('Contract synchronized');
+import { readFile, writeFile } from 'node:fs/promises';
+
+const root = new URL('../', import.meta.url);
+const readJson = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'));
+
+function componentSchema(name, contract) {
+  const keys = Object.keys(contract.propsSchema.properties);
+  const properties = {
+    id: { type: 'string', pattern: '^[A-Za-z][A-Za-z0-9_-]{0,63}$' },
+    type: { const: name },
+    props: contract.propsSchema,
+    bind: {
+      type: 'object',
+      propertyNames: keys.length ? { enum: keys } : { not: {} },
+      additionalProperties: { type: 'string', pattern: '^(/([^~/]|~[01])*)+$', maxLength: 300 },
+      maxProperties: 12,
+    },
+  };
+  const required = ['id', 'type', 'props'];
+  if (contract.children) {
+    properties.children = { type: 'array', items: { $ref: '#/definitions/node' }, minItems: 0, maxItems: 50 };
+    required.push('children');
+  }
+  return { type: 'object', properties, required, additionalProperties: false };
+}
+
+const schemaPath = 'schemas/presentation.schema.json';
+const [schema, contracts, tokens, iconNames] = await Promise.all([
+  schemaPath, 'components/registry.json', 'design-system/tokens.json', 'reference-assets/icons/names.json',
+].map(readJson));
+schema.definitions.node.oneOf = Object.entries(contracts).map(([name, contract]) => componentSchema(name, contract));
+
+const header = '// Generated from canonical JSON files. Run node scripts/sync-contract.mjs after changes.\n';
+const declarations = Object.entries({ schema, contracts, tokens, iconNames })
+  .map(([name, data]) => `export const ${name} = ${JSON.stringify(data)};\n`).join('');
+const outputs = [
+  [schemaPath, JSON.stringify(schema, null, 2) + '\n'],
+  ['rendering-engine/contract.generated.mjs', header + declarations],
+];
+
+const checking = process.argv.includes('--check');
+for (const [path, content] of outputs) {
+  const url = new URL(path, root);
+  if (!checking) await writeFile(url, content);
+  else if (await readFile(url, 'utf8') !== content) throw new Error(`Out of date: ${path}. Run node scripts/sync-contract.mjs.`);
+}
+console.log(checking ? 'Generated contract files are current.' : 'Contract synchronized.');
