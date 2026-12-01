@@ -2,7 +2,7 @@
 
 Turn presentation JSON into architecture diagrams, dashboards, and slide decks. Edit the source in a live browser studio, export the result as SVG or PNG, or reuse the dependency-free JavaScript renderer in your own code. Rendering runs locally without an API key.
 
-**[Open the live studio](https://softsynk.github.io/svg-dynamic-json-ui-presenations/)** · [Download the offline studio](https://github.com/softsynk/svg-dynamic-json-ui-presenations/releases/latest/download/offline.html) · [Use in Claude Code](claude-code/README.md)
+**[Open the live studio](https://softsynk.github.io/svg-dynamic-json-ui-presenations/)** · [Download the offline studio](https://github.com/softsynk/svg-dynamic-json-ui-presenations/releases/latest/download/offline.html) · [Use in Claude Code](#using-with-claude)
 
 [![SVG Presentation Studio showing an editable CQRS diagram with write and read paths](frontend/public/social-preview.png)](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=backend-architecture-reference&slide=3)
 
@@ -58,12 +58,33 @@ npm --prefix frontend run dev
 
 Open the address printed by Vite. For a static deployment, build with `npm --prefix frontend run build` and serve `frontend/dist/`. [Deployment guide](deployment/README.md)
 
-## Use it with a coding agent
+## Generate JSON with a coding agent
 
-The optional **Session Visuals** plugin places progress cards and presentations directly in a local Claude Code Desktop chat. Run `/session-visuals:progress` for a summary of the current session, or `/presentation-open <workspace JSON path>` to display an existing deck without a model call. [Claude Code installation](claude-code/README.md)
-
-For other coding agents, the presentation generation prompt selects the schema and component definitions needed for each brief. [Agent instructions](PRESENTATION_AGENT.md)
+The presentation generation prompt guides coding agents to load the schema and component definitions needed for each brief, then validate the JSON before delivery. [Agent instructions](PRESENTATION_AGENT.md)
 
 ## Contribute
 
 Run `npm run check` from the repository root to verify the contract, fixtures, renderer, and Claude adapter. The [architecture](architecture/ARCHITECTURE.md), [design system](design-system/DESIGN.md), and [testing guide](testing/README.md) describe how to extend the project.
+
+## Using with Claude
+
+**Session Visuals** adds progress cards and presentation previews to local Claude Code Desktop chats. The plugin includes two on-demand skills. [Progress skill](claude-code/plugin/skills/progress/SKILL.md) · [Presentation skill](claude-code/plugin/skills/present/SKILL.md)
+
+1. With Claude Code **2.1.330+** and Node.js **22.12+**, run these commands from the repository clone to install the plugin for that workspace.
+
+   ```sh
+   npm --prefix claude-code run prepare:plugin
+   claude plugin marketplace add "$PWD/claude-code" --scope local
+   claude plugin install session-visuals@visual-presentation-local --scope local --config "nodePath=$(command -v node)"
+   ```
+
+2. Open the clone in Claude Desktop’s **Code** tab and start a **Local** session. In an existing session, run `/reload-plugins`.
+3. Run `/presentation-demo` to see a sample card in chat. Select **Open presentation** to view the full preview. The demo uses no model calls.
+
+| Command | What it does |
+| --- | --- |
+| `/session-visuals:progress tests and next steps` | Summarize the current session as an evidence-backed progress card. |
+| `/session-visuals:present Explain the request lifecycle` | Generate a validated presentation from a brief. |
+| `/presentation-open examples/json/deck.json` | Display an existing JSON deck without a model call. |
+
+The renderer saves previews and editable JSON under `.claude/presentations/` in the active workspace. [Install in another workspace or troubleshoot setup](claude-code/README.md)

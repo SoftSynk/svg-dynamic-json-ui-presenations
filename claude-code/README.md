@@ -21,7 +21,7 @@ Use Claude Code **2.1.330 or later** and **Node.js 22.12 or later**. Enter `/sta
    claude plugin install session-visuals@visual-presentation-local --scope local --config "nodePath=$(command -v node)"
    ```
 
-   For another workspace, run both commands from that workspace and replace `$PWD/claude-code` with the absolute path to the clone’s `claude-code` directory. Keep the clone available while the plugin is installed. If Desktop cannot locate Node, set the plugin’s **Node executable** to its absolute path. [Claude Code plugin installation](https://code.claude.com/docs/en/plugins/install-and-manage)
+   For another workspace, run both commands from that workspace and replace `$PWD/claude-code` with the absolute path to the clone’s `claude-code` directory. Keep the clone available while the plugin is installed. If Desktop cannot locate Node, set the plugin’s **Node executable** to its absolute path. [Claude Code plugin installation](https://code.claude.com/docs/en/plugins/install)
 
 3. Open the same workspace in a fresh local Desktop Code session or run `/reload-plugins` in an existing session. Run `/presentation-demo` to display the built-in example without a model call.
 
