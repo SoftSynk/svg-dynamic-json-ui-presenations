@@ -70,6 +70,8 @@ Run `npm run check` from the repository root to verify the contract, fixtures, r
 
 **Session Visuals** adds progress cards and presentation previews to local Claude Code Desktop chats. The plugin includes two on-demand skills. [Progress skill](claude-code/plugin/skills/progress/SKILL.md) · [Presentation skill](claude-code/plugin/skills/present/SKILL.md)
 
+![Example presentation comparing two ratings and reviews layouts and recommending the summary-first option](claude-code/assets/presentation-example.png)
+
 1. With Claude Code **2.1.330+** and Node.js **22.12+**, run these commands from the repository clone to install the plugin for that workspace.
 
    ```sh

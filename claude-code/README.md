@@ -2,6 +2,8 @@
 
 Show a progress card or an editable presentation in a local Claude Code Desktop chat. The opening slide appears in the conversation. **Open presentation** opens the full deck, its text transcripts, and the original JSON.
 
+![Example presentation comparing two ratings and reviews layouts and recommending the summary-first option](assets/presentation-example.png)
+
 ## Install
 
 Use Claude Code **2.1.330 or later** and **Node.js 22.12 or later**. Enter `/status` in the Desktop Code tab to check its runtime. Use a compatible `claude` CLI to install the plugin.
