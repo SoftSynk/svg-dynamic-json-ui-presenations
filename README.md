@@ -18,6 +18,16 @@ Open an example, change a label in **Presentation JSON**, and watch the preview 
 
 Responsive components reflow at the selected width. Fixed artboards preserve their proportions. The screenshot examples also support side-by-side and overlay comparisons. For offline editing, save the linked HTML file and open it in your browser.
 
+### Presentation examples
+
+**Laravel application layers**
+
+![Architecture diagram connecting frontend clients to six business containers, the shared Ship layer, Laravel, and PHP](.github/assets/example-laravel-architecture.png)
+
+**Layout and visualization components**
+
+![Component gallery showing stacks, rows, grids, sections, visual primitives, and examples of metrics, progress, tables, and charts](.github/assets/example-component-catalog.png)
+
 ## Render a slide from code
 
 From a clone of this repository with Node.js 22.12 or newer, run the following command. It validates a one-slide document and writes `slide.svg` in the current directory. The renderer needs no package installation.
