@@ -1,10 +1,10 @@
 import {
-  saveDraft, observeDraft, resetDraft,
+  saveDraft, observeDraft, draftSaveWarning, canReplaceDraft,
   download, exportPng, readImport, fetchJson, fetchText, highlightEditorJson,
 } from './shared.mjs';
 import {
   createPresentationSession, editDelay, exampleWidth, narrowPreviewQuery, preferredWidth,
-  previewAspects, previewThemes, previewWidths, renderDraft, viewOptionLabel,
+  needsCheckList, previewAspects, previewThemes, previewWidths, renderDraft, viewOptionLabel,
 } from '../studio/session.mjs';
 import { loadDiagramFont, withDiagramFont } from './diagram-font.mjs';
 import { diagramArtboard, diagramUsesInter } from '../rendering-engine/diagram.mjs';
@@ -29,6 +29,8 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   const status = byId('status');
   const notice = byId('notice');
   const editorNotice = byId('editorNotice');
+  const draftWarning = byId('draftWarning');
+  draftWarning.textContent = draftSaveWarning;
   const canvas = byId('canvas');
   const artwork = byId('artwork');
   const checkControls = byId('checkControls');
@@ -60,8 +62,10 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   let selectedNode;
 
   const session = createPresentationSession(raw => {
-    saveDraft(raw);
-    updateSavedDraft(raw);
+    const saved = saveDraft(raw);
+    draftWarning.hidden = saved;
+    if (saved) updateSavedDraft(raw);
+    return saved;
   });
   const flushDraft = () => session.flushDraft(source);
   const stopDraftObserver = observeDraft(updateSavedDraft, flushDraft);
@@ -222,13 +226,23 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
       }
       button.setAttribute('aria-label', check.label);
       button.setAttribute('aria-checked', String(check.checked));
-      button.style.left = check.x * 100 + '%';
-      button.style.top = check.y * 100 + '%';
-      button.style.width = check.width * 100 + '%';
-      button.style.height = check.height * 100 + '%';
+      button.textContent = check.label;
+      for (const prop of ['x', 'y', 'width', 'height']) {
+        button.style.setProperty('--check-' + prop, check[prop] * 100 + '%');
+      }
     }
     checkControls.hidden = debug.checked || checks.length === 0;
+    measureChecks();
   }
+
+  function measureChecks() {
+    if (checkControls.hidden) return;
+    const compact = needsCheckList(last.output.checks, artwork.clientWidth, artwork.clientHeight,
+      window.matchMedia('(pointer: coarse)').matches);
+    checkControls.className = compact ? 'diagram-check-list' : 'diagram-controls';
+  }
+  const checkObserver = new ResizeObserver(measureChecks);
+  checkObserver.observe(artwork);
 
   function paintPreview(next) {
     const svgChanged = next.output.svg !== last?.output.svg;
@@ -296,6 +310,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     sourceRevision++;
     notice.textContent = '';
     editorNotice.textContent = '';
+    draftWarning.hidden = true;
     if (firstSlide) {
       slide.value = '0';
       diagramMode = undefined;
@@ -307,7 +322,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     render();
   }
 
-  async function selectExample({ clearDraft = false } = {}) {
+  async function selectExample() {
     const selected = exampleCatalog?.get(catalog.value) ?? activeExample ?? exampleCatalog?.defaultEntry;
     if (!selected) return;
     const revision = ++sourceRevision;
@@ -316,11 +331,9 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
       const url = assetBase + selected.source;
       const raw = isReference ? await fetchText(url) : formatExample(await fetchJson(url));
       if (disposed || revision !== sourceRevision) return;
-      if (clearDraft) {
-        resetDraft();
-        updateSavedDraft(null);
-      } else {
-        flushDraft();
+      if (!canReplaceDraft(flushDraft)) {
+        catalog.value = source.referenceId;
+        return;
       }
       activeExample = selected;
       width.value = String(exampleWidth(options().width, isReference, narrowPreview()));
@@ -358,6 +371,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     sourceRevision++;
     notice.textContent = '';
     editorNotice.textContent = '';
+    draftWarning.hidden = true;
     source = { ...source, raw: editor.value, persist: true };
     catalog.value = source.referenceId;
     syncHighlight();
@@ -398,7 +412,9 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     editorNotice.textContent = '';
     try {
       const raw = await readImport(file);
-      if (!disposed && revision === sourceRevision) setRaw(raw, { firstSlide: true, referenceId: '' });
+      if (!disposed && revision === sourceRevision && canReplaceDraft(flushDraft)) {
+        setRaw(raw, { firstSlide: true, referenceId: '' });
+      }
     } catch (error) {
       if (!disposed && revision === sourceRevision) editorNotice.textContent = error.message;
     }
@@ -455,9 +471,10 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     themeToggle.textContent = dark ? 'Light mode' : 'Dark mode';
   });
-  byId('reset').addEventListener('click', () => { void selectExample({ clearDraft: true }); });
+  byId('reset').addEventListener('click', () => { void selectExample(); });
   restore.addEventListener('click', () => {
-    if (savedDraft !== null) setRaw(savedDraft, { persist: false, firstSlide: true, referenceId: '' });
+    const raw = savedDraft;
+    if (raw !== null && canReplaceDraft(flushDraft)) setRaw(raw, { persist: false, firstSlide: true, referenceId: '' });
   });
 
   async function initialize() {
@@ -488,6 +505,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   return () => {
     disposed = true;
     clearTimeout(renderTimer);
+    checkObserver.disconnect();
     stopDraftObserver();
     root.replaceChildren();
   };

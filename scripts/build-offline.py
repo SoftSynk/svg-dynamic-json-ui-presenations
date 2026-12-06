@@ -8,6 +8,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE_ROOTS = {"playground", "rendering-engine", "studio"}
@@ -24,6 +25,7 @@ def local_source(parent, specifier, extension, allowed_roots):
 
 def bundle_modules():
     module_names = {}
+    public_names = {}
     visiting = set()
     body = []
 
@@ -35,19 +37,37 @@ def bundle_modules():
             raise ValueError(f"Circular module import in {name}")
         visiting.add(path)
         source = path.read_text(encoding="utf-8")
-        exports = []
+        exports = {}
+
+        def named_bindings(text):
+            for item in text.split(","):
+                name = item.strip()
+                if not name:
+                    continue
+                binding = re.fullmatch(r"([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?", name, re.ASCII)
+                if not binding:
+                    raise ValueError(f"Unsupported named binding {name!r} in {path.relative_to(ROOT)}")
+                original, alias = binding.groups()
+                yield original, alias or original
+
 
         def replace_import(match):
             target = local_source(path, match.group(2), ".mjs", MODULE_ROOTS)
-            bindings = re.sub(r"\s+as\s+", ": ", match.group(1))
-            return f"const {{{bindings}}}={bundle(target)};"
+            dependency = bundle(target)
+            bindings = []
+            for public, local in named_bindings(match.group(1)):
+                if public not in public_names[target]:
+                    raise ValueError(f"Missing named export {public!r} in {target.relative_to(ROOT)}")
+                bindings.append(public if local == public else f"{public}: {local}")
+            return f"const {{{', '.join(bindings)}}}={dependency};"
 
         def replace_export_list(match):
-            exports.extend(value.strip() for value in match.group(1).split(",") if value.strip())
+            for local, public in named_bindings(match.group(1)):
+                exports[public] = local
             return ""
 
         def replace_export_declaration(match):
-            exports.append(match.group(2))
+            exports[match.group(2)] = match.group(2)
             return f"{match.group(1)} {match.group(2)}"
 
         source = re.sub(
@@ -69,7 +89,9 @@ def bundle_modules():
         identifier = f"__studioModule{len(module_names)}"
         visiting.remove(path)
         module_names[path] = identifier
-        body.append(f"const {identifier}=(()=>{{\n{source}\nreturn {{{','.join(exports)}}};\n}})();")
+        public_names[path] = set(exports)
+        members = ", ".join(public if local == public else f"{public}: {local}" for public, local in exports.items())
+        body.append(f"const {identifier}=(()=>{{\n{source}\nreturn {{{members}}};\n}})();")
         return identifier
 
     bundle(ROOT / "playground/app.mjs")
@@ -111,6 +133,8 @@ def build_offline():
     script = f"globalThis.__studioAssets={embed_assets()};\n{bundle_modules()}"
     # Escaping literal closing tags protects the surrounding HTML raw text element.
     script = re.sub(r"</(?=script)", lambda _: r"<\/", script, flags=re.I)
+    # Check the actual classic script after escaping for the HTML raw text element.
+    subprocess.run(["node", "--input-type=commonjs", "--check"], input=script.encode("utf-8"), check=True)
     style = bundle_styles(ROOT / "playground/style.css")
     if re.search(r"</style", style, re.I):
         raise ValueError("Style source contains an HTML style end tag")

@@ -88,6 +88,22 @@
     "slides": 1
   },
   {
+    "id": "decision-question",
+    "title": "Decision question with a sketch",
+    "source": "examples/json/decision-question.json",
+    "reference": "examples/svg/decision-question--s1--840--light.svg",
+    "category": "presentation",
+    "slides": 1
+  },
+  {
+    "id": "illustrated-architecture",
+    "title": "An illustrated architecture walkthrough",
+    "source": "examples/json/illustrated-architecture.json",
+    "reference": "examples/svg/illustrated-architecture--s1--840--light.svg",
+    "category": "deck",
+    "slides": 3
+  },
+  {
     "id": "deck",
     "title": "Configuration design brief",
     "source": "examples/json/deck.json",

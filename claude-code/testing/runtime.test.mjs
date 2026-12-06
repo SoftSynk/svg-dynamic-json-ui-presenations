@@ -91,7 +91,10 @@ test('an oversized progress card keeps its decision and blocker at maximum CJK f
   assert.match(result.svg, /Evidence ·/u);
   assert.match(result.svg, /Showing 1 of 5 outcomes/u);
   assert.equal(full.slides[0].root.children.at(-1).props.items.length, 5);
-  assert.deepEqual(invoke('load', root, { argument: result.id }), result);
+  // A fresh result also carries the inline widget fragment; a reload never does.
+  const { widget, ...saved } = result;
+  assert.equal(typeof widget, 'string');
+  assert.deepEqual(invoke('load', root, { argument: result.id }), saved);
 });
 
 test('only a single complete progress layout is eligible for a progress-specific cover', () => {
@@ -248,4 +251,72 @@ test('deck-file and storage stay within direct workspace paths', { skip: process
   await symlink(join(target, 'external'), join(target, '.claude'));
   assert.match(invoke('demo', target).error, /non-symlink directories/u);
   assert.deepEqual(await readdir(join(target, 'external')), []);
+});
+
+const askInput = {
+  question: 'Which sort order should the list open with?',
+  progress: 'Question 2 of 4',
+  context: 'Teams scroll past finished work to find what is due next.',
+  options: [
+    { label: 'Newest first', description: 'No change.' },
+    { label: 'Due date first', description: 'Shows what needs attention next.', recommended: true },
+  ],
+  why: 'It answers what people ask when they open the list.',
+  sketch: [
+    { caption: 'Today', rows: [{ kind: 'heading', text: 'Tasks' }, { kind: 'pill', text: 'Slow to scan', tone: 'warning' }] },
+    { caption: 'Proposed', rows: [{ kind: 'button', text: 'Sort: due date' }, { kind: 'note', text: 'Overdue items are marked.', tone: 'info' }] },
+  ],
+};
+
+test('a question publishes a card, a deck and an inline fragment, and a reload restores the card without the fragment', async t => {
+  const root = await workspace(t);
+  const result = invoke('question', root, { input: JSON.stringify(askInput) });
+  assert.equal(result.ok, true);
+  assert.match(result.id, /^[a-f0-9]{32}$/u);
+  assert.equal(result.title, askInput.question);
+  assert.equal(result.slideCount, 1);
+  assert.match(result.svg, /^<svg\b/u);
+  assert.match(result.alt, /Recommended · Due date first.*Alternative · Newest first.*Why recommended/u);
+  assert.match(result.widget, /^<h2 class="sr-only">Question 2 of 4: Which sort order/u);
+  assert.ok(!result.widget.includes('\n'));
+  assert.deepEqual(result.widget.match(/sendPrompt\(&#39;[^)]*&#39;\)/gu), [
+    'sendPrompt(&#39;Due date first&#39;)', 'sendPrompt(&#39;Newest first&#39;)',
+  ]);
+  const doc = parsePresentation(await readFile(result.sourcePath, 'utf8'));
+  assert.equal(doc.slides[0].subtitle, 'Question 2 of 4');
+  assert.match(await readFile(result.previewPath, 'utf8'), /Why recommended/u);
+  const { widget, ...saved } = result;
+  assert.equal(typeof widget, 'string');
+  assert.deepEqual(invoke('load', root, { argument: result.id }), saved);
+});
+
+test('a question without a sketch or optional fields still publishes', async t => {
+  const root = await workspace(t);
+  const { sketch, progress, context, ...minimal } = askInput;
+  const result = invoke('question', root, { input: JSON.stringify(minimal) });
+  assert.equal(result.ok, true);
+  assert.ok(!result.widget.includes('Proposed'));
+  assert.equal(parsePresentation(await readFile(result.sourcePath, 'utf8')).slides[0].subtitle, undefined);
+});
+
+test('an invalid question names the bad path and creates no artifact directory', async t => {
+  const root = await workspace(t);
+  const bad = (change, pattern) => assert.match(invoke('question', root, { input: JSON.stringify({ ...askInput, ...change }) }).error, pattern);
+  bad({ options: [askInput.options[0]] }, /\$\/options: include 2 to 4 entries/u);
+  bad({ options: askInput.options.map(option => ({ ...option, recommended: true })) }, /at most one option/u);
+  bad({ why: '' }, /\$\/why: enter 1 to 240 characters/u);
+  bad({ colour: 'blue' }, /unsupported field/u);
+  assert.match(invoke('question', root, { input: '{ invalid' }).error, /Question input must be a valid JSON object/u);
+  assert.deepEqual(await readdir(root), []);
+});
+
+test('only progress and question results carry a fragment', async t => {
+  const root = await workspace(t);
+  assert.equal('widget' in invoke('demo', root), false);
+  assert.equal('widget' in invoke('deck', root, { input: await readFile(example, 'utf8') }), false);
+  const progress = invoke('progress', root, { input: JSON.stringify({
+    title: 'Rollout', summary: 'One check is outstanding.', items: [{ label: 'Browser check', status: 'unverified' }],
+  }) });
+  assert.match(progress.widget, /^<h2 class="sr-only">Rollout\. One check is outstanding\./u);
+  assert.match(progress.widget, />Unverified</u);
 });

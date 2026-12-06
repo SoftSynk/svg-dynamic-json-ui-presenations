@@ -1,6 +1,5 @@
 * text=auto
 /examples/svg/** linguist-generated=true
-/reference-assets/svg/** linguist-generated=true
 /examples/fixture-index.json linguist-generated=true
 /rendering-engine/contract.generated.mjs linguist-generated=true
 /playground/diagram-font.generated.mjs linguist-generated=true

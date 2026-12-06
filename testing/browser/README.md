@@ -18,13 +18,17 @@ The visual tests compare eight reviewed PNG baselines on macOS Apple Silicon usi
 npm --prefix testing test -- --project=chromium --update-snapshots=changed visual.spec.mjs
 ```
 
-Set `STUDIO_CAPTURE_CATALOG=1` when running `fixtures.spec.mjs` to capture six contact sheets alongside the 228-case SVG geometry check. The viewport matrix covers all catalog slides and component fixtures at 360, 840, and 1280 px in both themes. The geometry check uses actual browser SVG bounds and tests for meaningful intersections of text boxes.
+Set `STUDIO_CAPTURE_CATALOG=1` when running `fixtures.spec.mjs` to capture six contact sheets. The geometry test renders every slide in the current catalog at 360, 840 and 1280 px in both themes. It uses browser SVG bounds to detect elements outside the artboard and intersections of text boxes.
+
+To check exported presentations, run `npm --prefix testing test -- --project=chromium browser/session-preview.spec.mjs`. It opens local HTML with the browser context offline and exercises playback, navigation, print layout and the editable JSON download. Native Desktop card rendering is checked separately through the [Session Visuals guide](../../claude-code/README.md).
+
+The Linux Pages workflow runs desktop and mobile Chromium checks and exercises file playback across Chromium, Firefox and WebKit. The complete matrix command above also exercises the other desktop suites across engines and the WebKit touch profile. The reviewed pixel baselines run on macOS Apple Silicon. [CI steps](../../.github/workflows/studio.yml)
 
 The performance test records input-to-render-frame p50 and p95 for ordinary edits and a 200-node document with a 100-point chart, long text, and a graph fallback. It measures the local host at its normal speed and with Chromium's 4× CPU slowdown. A retention check changes the layout of a 200-component slide 60 times with inspection enabled and compares DOM nodes and event listeners after garbage collection. It also verifies that a tall PNG is bounded and that a 201-node document fails without replacing the last valid preview.
 
 Screen-reader and physical device checks require actual assistive technology and devices. The automated suite checks the accessibility tree and transcript, keyboard use, WCAG rules with axe, and narrow-layout reflow at 200% root text size.
 
-Run the independent Draft-07 and XML checks with the pinned Python dependencies. The historical in-memory Chromium checks also run unless you specify `--contracts-only`. You can set `CHROMIUM_PATH` to use a particular compatible local binary.
+The Python entry point checks Draft-07 and SVG XML, then runs the portable studio tests on file and loopback origins. Use `--contracts-only` to skip the browser. Set `CHROMIUM_PATH` to select a compatible local Chromium browser.
 
 ```sh
 python -m pip install -r testing/requirements.txt

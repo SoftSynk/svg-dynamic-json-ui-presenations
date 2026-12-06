@@ -1,6 +1,6 @@
 # Component catalog
 
-Every component below has a JSON example and native SVG reference (desktop and mobile). Canonical exact property types, required fields, bounds and defaults are in `registry.json`. All props map to the visual anatomy described below; unknown props rejected. Container children are required even if empty. Each fixture must render at 360 and 840 px without invalid geometry; text must remain readable and input must remain unchanged. See layout/design specs for global rules.
+Every component below has a JSON example and native SVG reference (desktop and mobile). Canonical exact property types, required fields, bounds and defaults are in `registry.json`. The five container types require a `children` array, which may be empty. Each component fixture renders at 360 and 840 px. Responsive components reflow within the available width. The `diagram` component preserves its authored geometry and scales it to fit.
 
 ## `stack`
 Vertical composition. Vertical gap; empty stack zero height; children grow naturally.
@@ -176,6 +176,6 @@ Use a diagram when artwork depends on exact coordinates. Its required `width`, `
 
 - `rect`, `line`, `circle`, `path` and `text` are editable records. Paths allow SVG drawing commands and bounded numeric arguments. Colors accept six-digit hex and `none`. Set `darkFill` or `darkStroke` to override dark-mode paint. Use a `strokeOpacity` between 0 and 1 for translucent edges.
 - Text uses baseline coordinates. It supports weight, anchor, rotation, tracking and optional `textLength`. Choose `sans` for system type, `mono` for monospaced type or `inter` for the bundled Inter font. The studio embeds Inter when exporting slides that use it.
-- Full-bleed diagrams can declare named `checks` with accessible labels and hit bounds. Elements can use `when: { check, checked }` to react to one check or `all`. SVG and PNG exports capture the selected state as artwork. The text transcript reflects that state.
+- Full-bleed diagrams can declare named `checks` with accessible labels and hit bounds in authored coordinates. A check defaults to checked. Elements can use `when: { check, checked }` to react to one check or `all`. SVG and PNG exports capture the selected state as artwork. The studios expose interactive check controls. Standalone HTML decks use the initial state. The text transcript follows the state used to render the slide.
 
 [JSON example](../examples/json/component-diagram.json) · [840 px SVG](../examples/svg/component-diagram--s1--840--light.svg) · [360 px SVG](../examples/svg/component-diagram--s1--360--light.svg)

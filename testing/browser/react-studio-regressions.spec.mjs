@@ -1,5 +1,93 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { openStudio, studioPage } from './studio-page.mjs';
+
+test('catalog links resolve components and templates with bounded slide numbers', async ({ page }) => {
+  const studio = studioPage(page);
+  for (const [query, selected, title] of [
+    ['component-chart&slide=2', 'component-chart', 'Chart component'],
+    ['deck&slide=2', 'deck', 'Architectural trade-offs'],
+    ['unknown&slide=-1', 'architecture', 'AI system architecture'],
+  ]) {
+    await page.goto('./?example=' + query);
+    await expect(studio.template).toHaveValue(selected);
+    await expect(studio.svgTitle).toHaveText(title);
+  }
+});
+
+for (const prior of [false, true]) {
+  test('a failed pending save keeps the edit exportable and retryable ' + (prior ? 'with' : 'without') + ' an earlier draft', async ({ page }) => {
+    const studio = await openStudio(page);
+    const key = 'visual-presentation-draft-v1';
+    const initial = await studio.editor.inputValue();
+    const earlier = JSON.stringify({ ...JSON.parse(initial), title: 'Earlier recovery' });
+    if (prior) {
+      await studio.editor.fill(earlier);
+      await expect(studio.svgTitle).toHaveText('Earlier recovery');
+    }
+    let discard = false;
+    const dialogs = [];
+    page.on('dialog', async dialog => {
+      dialogs.push(dialog.message());
+      if (discard) await dialog.accept();
+      else await dialog.dismiss();
+    });
+    const raw = JSON.stringify({ ...JSON.parse(initial), title: 'Keep this pending edit' });
+    await page.evaluate(({ key, raw }) => {
+      const write = Storage.prototype.setItem;
+      window.failDraftWrite = true;
+      Storage.prototype.setItem = function (name, value) {
+        if (name === key && window.failDraftWrite) throw new DOMException('Storage is full', 'QuotaExceededError');
+        write.call(this, name, value);
+      };
+      const editor = document.querySelector('textarea');
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(editor, raw);
+      editor.dispatchEvent(new InputEvent('input', { bubbles: true }));
+      document.querySelector('button[aria-label="Reset example"]').click();
+    }, { key, raw });
+    const warning = page.getByRole('alert').filter({ hasText: 'Browser storage' });
+    await expect(warning).toBeVisible();
+    await expect(studio.editor).toHaveValue(raw);
+    await expect(studio.svgTitle).toHaveText('Keep this pending edit');
+    expect(dialogs).toEqual([expect.stringContaining('Discard the edit')]);
+    const restore = studio.button('Restore draft');
+    if (prior) {
+      await expect(restore).toBeEnabled();
+      await restore.click();
+      await expect(studio.editor).toHaveValue(raw);
+    } else {
+      await expect(restore).toBeDisabled();
+    }
+    expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(prior ? earlier : null);
+    const downloaded = page.waitForEvent('download');
+    await studio.button('Export JSON').click();
+    expect(await readFile(await (await downloaded).path(), 'utf8')).toBe(raw);
+    await expect(warning).toBeVisible();
+
+    discard = true;
+    await studio.button('Reset example').click();
+    await expect(studio.editor).toHaveValue(initial);
+    await expect(warning).toHaveCount(0);
+    expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(prior ? earlier : null);
+    if (prior) {
+      await restore.click();
+      await expect(studio.editor).toHaveValue(earlier);
+    }
+
+    const promptCount = dialogs.length;
+    await studio.editor.fill(raw);
+    await expect(warning).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
+    await page.evaluate(() => { window.failDraftWrite = false; });
+    await studio.button('Reset example').click();
+    await expect(studio.editor).toHaveValue(initial);
+    await expect(warning).toHaveCount(0);
+    expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
+    await restore.click();
+    await expect(studio.editor).toHaveValue(raw);
+    expect(dialogs).toHaveLength(promptCount);
+  });
+}
 
 test('a failed example reset preserves the recoverable draft', async ({ page }) => {
   const studio = await openStudio(page);
@@ -157,16 +245,21 @@ test('same-origin tabs share the latest draft without replacing active source', 
   await restore.click();
   await expect(studio.svgTitle).toHaveText('Newer draft from another tab');
 
+  const latest = JSON.stringify({ ...draft, title: 'Most recent save in the first tab' });
+  await studio.editor.fill(latest);
+  await expect(studio.svgTitle).toHaveText('Most recent save in the first tab');
   await other.button('Reset example').click();
-  await expect(restore).toBeDisabled();
-  await expect(studio.svgTitle).toHaveText('Newer draft from another tab');
+  await expect(other.editor).toHaveValue(initial);
+  await expect(restore).toBeEnabled();
+  await other.button('Restore draft').click();
+  await expect(other.editor).toHaveValue(latest);
 
   await other.editor.fill(JSON.stringify({ ...draft, title: 'Draft before storage clear' }));
   await expect(other.svgTitle).toHaveText('Draft before storage clear');
   await expect(restore).toBeEnabled();
   await otherPage.evaluate(() => localStorage.clear());
   await expect(restore).toBeDisabled();
-  await expect(studio.svgTitle).toHaveText('Newer draft from another tab');
+  await expect(studio.editor).toHaveValue(latest);
   await otherPage.close();
 });
 

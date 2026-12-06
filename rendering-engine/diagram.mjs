@@ -1,5 +1,4 @@
 import { esc, num } from './primitives.mjs';
-import { tokens } from './contract.generated.mjs';
 
 /** @typedef {{ id: string, label: string, x: number, y: number, width: number, height: number, checked?: boolean }} DiagramCheck */
 /** @typedef {{ when?: {check: string, checked: boolean}, type: string, [property: string]: any }} DiagramElement */

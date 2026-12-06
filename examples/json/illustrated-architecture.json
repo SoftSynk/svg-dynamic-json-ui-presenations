@@ -1,0 +1,1337 @@
+{
+  "version": "1.0",
+  "title": "V2 architecture",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "one-database",
+      "title": "One PostgreSQL database",
+      "root": {
+        "id": "one-database-art",
+        "type": "diagram",
+        "props": {
+          "width": 960,
+          "height": 440,
+          "background": "#ffffff",
+          "fullBleed": true,
+          "description": "A catalog and publishing workspace flows into one shared PostgreSQL database, which feeds storefront and operations. Approval evidence and financial history stay durable. Public scores, counters and shelves can be rebuilt.",
+          "elements": [
+            {
+              "type": "rect",
+              "x": 17.64,
+              "y": 22.05,
+              "width": 24.57,
+              "height": 2.52,
+              "fill": "#006deb",
+              "darkFill": "#76b6ff"
+            },
+            {
+              "type": "text",
+              "x": 52.92,
+              "y": 29.61,
+              "text": "V2 architecture",
+              "size": 16.38,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "textLength": 118
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 68.67,
+              "text": "One PostgreSQL database",
+              "size": 22.68,
+              "weight": 555,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.48,
+              "textLength": 290
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 106.47,
+              "text": "Keep the Laravel domains and their shared transactional database.",
+              "size": 18.27,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.24,
+              "textLength": 578
+            },
+            {
+              "type": "path",
+              "d": "M52.29 207.9 L195.93 240.66 L236.25 183.33 L238.14 189.63 L197.19 246.96 L53.55 214.2 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#eeeeee",
+              "darkFill": "#393939",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M195.93 240.66 L197.19 246.96",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M52.29 207.9 L92.61 149.94 L236.25 183.33 L195.93 240.66 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M72.45 200.97 L98.28 163.17 L216.09 190.26 L189.63 228.06 Z",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M90.72 174.51 L98.28 163.17 L216.09 190.26 L207.9 202.23 Z",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "#dfedfc",
+              "darkFill": "#243952",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M90.72 174.51 L207.9 202.23",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M84.42 183.33 L201.6 210.42",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M78.12 192.15 L195.3 219.24",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M126 183.33 L108.36 208.53",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M168.84 193.41 L151.2 218.61",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M163.8 206.01 L194.67 212.94",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "none",
+              "strokeWidth": 1.1
+            },
+            {
+              "type": "path",
+              "d": "M283.5 196.56 L342.09 196.56",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "none",
+              "strokeWidth": 1.5
+            },
+            {
+              "type": "path",
+              "d": "M334.53 191.52 L342.09 196.56 L334.53 201.6",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "none",
+              "strokeWidth": 1.5
+            },
+            {
+              "type": "path",
+              "d": "M618.66 196.56 L677.25 196.56",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "none",
+              "strokeWidth": 1.5
+            },
+            {
+              "type": "path",
+              "d": "M669.69 191.52 L677.25 196.56 L669.69 201.6",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "none",
+              "strokeWidth": 1.5
+            },
+            {
+              "type": "path",
+              "d": "M407.61 161.28 L555.03 161.28 L555.03 229.32 C555.03 240.03 522.27 248.85 481.32 248.85 C440.37 248.85 407.61 240.03 407.61 229.32 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#eeeeee",
+              "darkFill": "#393939",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M407.61 161.28 L555.03 161.28 L555.03 223.65 C555.03 234.99 522.27 243.81 481.32 243.81 C440.37 243.81 407.61 234.99 407.61 223.65 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M407.61 182.07 C407.61 193.41 440.37 202.23 481.32 202.23 C522.27 202.23 555.03 193.41 555.03 182.07",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M407.61 203.49 C407.61 214.83 440.37 223.65 481.32 223.65 C522.27 223.65 555.03 214.83 555.03 203.49",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M420.84 193.41 L420.84 223.65",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M437.85 198.45 L437.85 226.8",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M521.64 199.08 L521.64 226.8",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M538.02 194.67 L538.02 223.65",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M461.79 208.53 Q481.32 211.68 500.85 208.53",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M407.61 161.91 A73.71 20.16 0 1 0 555.03 161.91 A73.71 20.16 0 1 0 407.61 161.91 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M452.97 161.91 A28.35 6.62 0 1 0 509.67 161.91 A28.35 6.62 0 1 0 452.97 161.91 Z",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M722.61 207.9 L866.25 240.66 L906.57 183.33 L908.46 189.63 L867.51 246.96 L723.87 214.2 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#eeeeee",
+              "darkFill": "#393939",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M866.25 240.66 L867.51 246.96",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M722.61 207.9 L762.93 149.94 L906.57 183.33 L866.25 240.66 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M743.4 199.71 L768.6 164.43 L817.11 175.77 L791.91 211.05 Z",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "#dfedfc",
+              "darkFill": "#243952",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M766.71 180.18 L762.3 186.48",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M781.2 176.4 L773.01 189",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M788.13 182.7 L782.46 190.89",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M803.25 178.92 L793.17 193.41",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M757.89 192.78 L790.02 200.34",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M817.11 192.15 L827.19 178.29 L883.89 190.89 L873.81 205.38 Z",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M830.34 187.74 L866.88 195.93",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M801.99 212.94 L812.7 198.45 L869.4 211.05 L858.69 226.17 Z",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M815.85 207.27 L844.2 214.2",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "none",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "text",
+              "x": 146.16,
+              "y": 284.13,
+              "text": "Catalog & publishing",
+              "size": 18.27,
+              "weight": 460,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "anchor": "middle",
+              "letterSpacing": -0.25,
+              "textLength": 183
+            },
+            {
+              "type": "text",
+              "x": 146.16,
+              "y": 309.96,
+              "text": "Publisher → app → platform",
+              "size": 16.25,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1",
+              "anchor": "middle",
+              "textLength": 213
+            },
+            {
+              "type": "text",
+              "x": 146.16,
+              "y": 331.38,
+              "text": "offering → release",
+              "size": 16.25,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1",
+              "anchor": "middle",
+              "textLength": 140
+            },
+            {
+              "type": "text",
+              "x": 481.32,
+              "y": 284.13,
+              "text": "PostgreSQL",
+              "size": 18.27,
+              "weight": 460,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "anchor": "middle",
+              "letterSpacing": -0.25,
+              "textLength": 105
+            },
+            {
+              "type": "text",
+              "x": 481.32,
+              "y": 309.96,
+              "text": "Ownership, approvals, delivery",
+              "size": 16.25,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1",
+              "anchor": "middle",
+              "textLength": 237
+            },
+            {
+              "type": "text",
+              "x": 481.32,
+              "y": 331.38,
+              "text": "and history",
+              "size": 16.25,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1",
+              "anchor": "middle",
+              "textLength": 86
+            },
+            {
+              "type": "text",
+              "x": 816.48,
+              "y": 284.13,
+              "text": "Storefront & operations",
+              "size": 18.27,
+              "weight": 460,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "anchor": "middle",
+              "letterSpacing": -0.25,
+              "textLength": 207
+            },
+            {
+              "type": "text",
+              "x": 816.48,
+              "y": 309.96,
+              "text": "Rebuildable scores, counters and",
+              "size": 16.25,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1",
+              "anchor": "middle",
+              "textLength": 256
+            },
+            {
+              "type": "text",
+              "x": 816.48,
+              "y": 331.38,
+              "text": "shelves",
+              "size": 16.25,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1",
+              "anchor": "middle",
+              "textLength": 57
+            },
+            {
+              "type": "line",
+              "x1": 17.64,
+              "y1": 353.43,
+              "x2": 945,
+              "y2": 353.43,
+              "stroke": "#e5e5e5",
+              "darkStroke": "#434343",
+              "strokeWidth": 1
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 388.71,
+              "text": "Architecture boundary",
+              "size": 18.27,
+              "weight": 460,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.25,
+              "textLength": 200
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 418.95,
+              "text": "Keep approval evidence and financial history durable. Rebuild public projections from their source facts.",
+              "size": 18.08,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.27,
+              "textLength": 900
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "durable-evidence",
+      "title": "Preserve the evidence",
+      "root": {
+        "id": "durable-evidence-art",
+        "type": "diagram",
+        "props": {
+          "width": 960,
+          "height": 440,
+          "background": "#ffffff",
+          "fullBleed": true,
+          "description": "An illustrated stack of release records sits beside three kinds of durable evidence. An approval records who decided and when. A delivery identifies the release and time. A financial entry preserves a payment or adjustment.",
+          "elements": [
+            {
+              "type": "rect",
+              "x": 17.64,
+              "y": 22.05,
+              "width": 24.57,
+              "height": 2.52,
+              "fill": "#006deb",
+              "darkFill": "#76b6ff"
+            },
+            {
+              "type": "text",
+              "x": 52.92,
+              "y": 29.61,
+              "text": "V2 architecture",
+              "size": 16.38,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa"
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 68.67,
+              "text": "Preserve the evidence",
+              "size": 22.68,
+              "weight": 555,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.48
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 106.47,
+              "text": "Keep the approval, delivery and financial history behind a release.",
+              "size": 18.27,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.24
+            },
+            {
+              "type": "path",
+              "d": "M44 262 L118 219 L299 246 L223 298 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#eeeeee",
+              "darkFill": "#393939",
+              "strokeWidth": 1.35
+            },
+            {
+              "type": "path",
+              "d": "M44 253 L119 211 L299 237 L224 288 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.35
+            },
+            {
+              "type": "path",
+              "d": "M44 253 L44 262 L223 298 L224 288 M224 288 L299 237 L299 246",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "none",
+              "strokeWidth": 1.35
+            },
+            {
+              "type": "path",
+              "d": "M69 247 L130 215 L268 236 L207 273 Z",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "#f7f7f7",
+              "darkFill": "#202020",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M70 240 L132 208 L268 229 L207 266 Z",
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M74 230 L130 158 L235 177 L251 199 L211 256 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.35
+            },
+            {
+              "type": "path",
+              "d": "M130 158 L235 177 L251 199 L211 249 L74 225 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "strokeWidth": 1.35
+            },
+            {
+              "type": "path",
+              "d": "M235 177 L223 193 L251 199 Z",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "fill": "#f7f7f7",
+              "darkFill": "#202020",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "path",
+              "d": "M117 183 L129 169 L161 175 L150 189 Z",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "#dfedfc",
+              "darkFill": "#243952",
+              "strokeWidth": 1.1
+            },
+            {
+              "type": "line",
+              "x1": 107,
+              "y1": 195,
+              "x2": 200,
+              "y2": 213,
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "line",
+              "x1": 100,
+              "y1": 204,
+              "x2": 187,
+              "y2": 222,
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "line",
+              "x1": 94,
+              "y1": 212,
+              "x2": 150,
+              "y2": 223,
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "strokeWidth": 1.15
+            },
+            {
+              "type": "circle",
+              "cx": 218,
+              "cy": 228,
+              "r": 20,
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "strokeWidth": 1.45
+            },
+            {
+              "type": "circle",
+              "cx": 218,
+              "cy": 228,
+              "r": 15.6,
+              "fill": "#dfedfc",
+              "darkFill": "#243952",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "strokeWidth": 0.85
+            },
+            {
+              "type": "path",
+              "d": "M210 228 L216 234 L226 221",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "none",
+              "strokeWidth": 1.9
+            },
+            {
+              "type": "text",
+              "x": 174,
+              "y": 326,
+              "text": "Release history",
+              "size": 19,
+              "weight": 460,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "anchor": "middle",
+              "letterSpacing": -0.22
+            },
+            {
+              "type": "text",
+              "x": 348,
+              "y": 146,
+              "text": "An illustrative release record",
+              "size": 19,
+              "weight": 515,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.3
+            },
+            {
+              "type": "line",
+              "x1": 357,
+              "y1": 175,
+              "x2": 357,
+              "y2": 308,
+              "stroke": "#c9c9c9",
+              "darkStroke": "#777777",
+              "strokeWidth": 1.3
+            },
+            {
+              "type": "circle",
+              "cx": 357,
+              "cy": 176,
+              "r": 6.2,
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "strokeWidth": 1.4
+            },
+            {
+              "type": "circle",
+              "cx": 357,
+              "cy": 176,
+              "r": 2,
+              "fill": "#006deb",
+              "darkFill": "#76b6ff"
+            },
+            {
+              "type": "text",
+              "x": 381,
+              "y": 180,
+              "text": "Approval evidence",
+              "size": 17.4,
+              "weight": 515,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.18
+            },
+            {
+              "type": "text",
+              "x": 381,
+              "y": 202,
+              "text": "Who approved the release and when.",
+              "size": 16,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1",
+              "letterSpacing": -0.1
+            },
+            {
+              "type": "circle",
+              "cx": 357,
+              "cy": 237,
+              "r": 6.2,
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "strokeWidth": 1.4
+            },
+            {
+              "type": "circle",
+              "cx": 357,
+              "cy": 237,
+              "r": 2,
+              "fill": "#006deb",
+              "darkFill": "#76b6ff"
+            },
+            {
+              "type": "text",
+              "x": 381,
+              "y": 241,
+              "text": "Delivery history",
+              "size": 17.4,
+              "weight": 515,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.18
+            },
+            {
+              "type": "text",
+              "x": 381,
+              "y": 263,
+              "text": "Which release was delivered and when.",
+              "size": 16,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1",
+              "letterSpacing": -0.1
+            },
+            {
+              "type": "circle",
+              "cx": 357,
+              "cy": 298,
+              "r": 6.2,
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "strokeWidth": 1.4
+            },
+            {
+              "type": "circle",
+              "cx": 357,
+              "cy": 298,
+              "r": 2,
+              "fill": "#006deb",
+              "darkFill": "#76b6ff"
+            },
+            {
+              "type": "text",
+              "x": 381,
+              "y": 302,
+              "text": "Financial history",
+              "size": 17.4,
+              "weight": 515,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.18
+            },
+            {
+              "type": "text",
+              "x": 381,
+              "y": 324,
+              "text": "Which payment or adjustment was recorded.",
+              "size": 16,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1",
+              "letterSpacing": -0.1
+            },
+            {
+              "type": "line",
+              "x1": 17.64,
+              "y1": 353.43,
+              "x2": 945,
+              "y2": 353.43,
+              "stroke": "#e5e5e5",
+              "darkStroke": "#434343",
+              "strokeWidth": 1
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 388.71,
+              "text": "What stays durable",
+              "size": 18.27,
+              "weight": 460,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.25
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 418.95,
+              "text": "A storefront rebuild must preserve the underlying approvals, deliveries and financial entries.",
+              "size": 18.08,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.27
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "public-projections",
+      "title": "Rebuild public projections",
+      "root": {
+        "id": "public-projections-art",
+        "type": "diagram",
+        "props": {
+          "width": 960,
+          "height": 440,
+          "background": "#ffffff",
+          "fullBleed": true,
+          "description": "An illustrative ledger lists Atlas and Orbit as approved and Relay as pending. Applying the approval rule rebuilds two storefront views. The approved offering count is two and the approved shelf contains Atlas and Orbit.",
+          "elements": [
+            {
+              "type": "rect",
+              "x": 17.64,
+              "y": 22.05,
+              "width": 24.57,
+              "height": 2.52,
+              "fill": "#006deb",
+              "darkFill": "#76b6ff"
+            },
+            {
+              "type": "text",
+              "x": 52.92,
+              "y": 29.61,
+              "text": "V2 architecture",
+              "size": 16.38,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa"
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 68.67,
+              "text": "Rebuild public projections",
+              "size": 22.68,
+              "weight": 555,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.48
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 106.47,
+              "text": "Read the same source facts to recreate a storefront counter and shelf.",
+              "size": 18.27,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.24
+            },
+            {
+              "type": "text",
+              "x": 23,
+              "y": 151,
+              "text": "Illustrative source facts",
+              "size": 19,
+              "weight": 515,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.25
+            },
+            {
+              "type": "text",
+              "x": 601,
+              "y": 151,
+              "text": "Rebuilt storefront",
+              "size": 19,
+              "weight": 515,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.25
+            },
+            {
+              "type": "line",
+              "x1": 23,
+              "y1": 165,
+              "x2": 385,
+              "y2": 165,
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "strokeWidth": 1.05
+            },
+            {
+              "type": "text",
+              "x": 23,
+              "y": 187,
+              "text": "Offering",
+              "size": 14.5,
+              "weight": 460,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1"
+            },
+            {
+              "type": "text",
+              "x": 218,
+              "y": 187,
+              "text": "Approval state",
+              "size": 14.5,
+              "weight": 460,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1"
+            },
+            {
+              "type": "line",
+              "x1": 23,
+              "y1": 199,
+              "x2": 385,
+              "y2": 199,
+              "stroke": "#e5e5e5",
+              "darkStroke": "#434343",
+              "strokeWidth": 1
+            },
+            {
+              "type": "text",
+              "x": 23,
+              "y": 221,
+              "text": "Atlas",
+              "size": 17.2,
+              "weight": 480,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa"
+            },
+            {
+              "type": "circle",
+              "cx": 225,
+              "cy": 215,
+              "r": 3,
+              "fill": "#006deb",
+              "darkFill": "#76b6ff",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "strokeWidth": 1
+            },
+            {
+              "type": "text",
+              "x": 238,
+              "y": 221,
+              "text": "Approved",
+              "size": 16,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1"
+            },
+            {
+              "type": "line",
+              "x1": 23,
+              "y1": 240,
+              "x2": 385,
+              "y2": 240,
+              "stroke": "#e5e5e5",
+              "darkStroke": "#434343",
+              "strokeWidth": 1
+            },
+            {
+              "type": "text",
+              "x": 23,
+              "y": 262,
+              "text": "Orbit",
+              "size": 17.2,
+              "weight": 480,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa"
+            },
+            {
+              "type": "circle",
+              "cx": 225,
+              "cy": 256,
+              "r": 3,
+              "fill": "#006deb",
+              "darkFill": "#76b6ff",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "strokeWidth": 1
+            },
+            {
+              "type": "text",
+              "x": 238,
+              "y": 262,
+              "text": "Approved",
+              "size": 16,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1"
+            },
+            {
+              "type": "line",
+              "x1": 23,
+              "y1": 281,
+              "x2": 385,
+              "y2": 281,
+              "stroke": "#e5e5e5",
+              "darkStroke": "#434343",
+              "strokeWidth": 1
+            },
+            {
+              "type": "text",
+              "x": 23,
+              "y": 303,
+              "text": "Relay",
+              "size": 17.2,
+              "weight": 480,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa"
+            },
+            {
+              "type": "circle",
+              "cx": 225,
+              "cy": 297,
+              "r": 3,
+              "fill": "#ffffff",
+              "darkFill": "#252525",
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "strokeWidth": 1
+            },
+            {
+              "type": "text",
+              "x": 238,
+              "y": 303,
+              "text": "Pending",
+              "size": 16,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1"
+            },
+            {
+              "type": "line",
+              "x1": 23,
+              "y1": 323,
+              "x2": 385,
+              "y2": 323,
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "strokeWidth": 1.05
+            },
+            {
+              "type": "text",
+              "x": 493,
+              "y": 221,
+              "text": "Rebuild",
+              "size": 15,
+              "weight": 430,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1",
+              "anchor": "middle"
+            },
+            {
+              "type": "line",
+              "x1": 444,
+              "y1": 241,
+              "x2": 542,
+              "y2": 241,
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "strokeWidth": 1.55
+            },
+            {
+              "type": "path",
+              "d": "M533 234 L542 241 L533 248",
+              "stroke": "#006deb",
+              "darkStroke": "#76b6ff",
+              "fill": "none",
+              "strokeWidth": 1.55
+            },
+            {
+              "type": "line",
+              "x1": 601,
+              "y1": 165,
+              "x2": 939,
+              "y2": 165,
+              "stroke": "#999999",
+              "darkStroke": "#ababab",
+              "strokeWidth": 1.05
+            },
+            {
+              "type": "text",
+              "x": 602,
+              "y": 194,
+              "text": "Approved offerings",
+              "size": 16,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1"
+            },
+            {
+              "type": "text",
+              "x": 601,
+              "y": 244,
+              "text": "2",
+              "size": 48,
+              "weight": 460,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -1.6
+            },
+            {
+              "type": "line",
+              "x1": 601,
+              "y1": 262,
+              "x2": 939,
+              "y2": 262,
+              "stroke": "#e5e5e5",
+              "darkStroke": "#434343",
+              "strokeWidth": 1
+            },
+            {
+              "type": "text",
+              "x": 602,
+              "y": 287,
+              "text": "Approved shelf",
+              "size": 16,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#464646",
+              "darkFill": "#c1c1c1"
+            },
+            {
+              "type": "text",
+              "x": 602,
+              "y": 317,
+              "text": "Atlas, Orbit",
+              "size": 23,
+              "weight": 500,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.32
+            },
+            {
+              "type": "line",
+              "x1": 17.64,
+              "y1": 353.43,
+              "x2": 945,
+              "y2": 353.43,
+              "stroke": "#e5e5e5",
+              "darkStroke": "#434343",
+              "strokeWidth": 1
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 388.71,
+              "text": "Rebuild rule",
+              "size": 18.27,
+              "weight": 460,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.25
+            },
+            {
+              "type": "text",
+              "x": 17.64,
+              "y": 418.95,
+              "text": "Apply the same approval rule to the same source facts to reproduce both public views.",
+              "size": 18.08,
+              "weight": 360,
+              "font": "inter",
+              "fill": "#101010",
+              "darkFill": "#fafafa",
+              "letterSpacing": -0.27
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

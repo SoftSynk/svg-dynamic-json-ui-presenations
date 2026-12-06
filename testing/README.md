@@ -1,19 +1,20 @@
-# Testing Visual Studio
+# Testing SVG Presentation Studio
 
-| Check | Command from the project root |
+Run commands from the repository root. The [browser guide](browser/README.md) covers the locked npm packages, browser binaries, Python dependencies and platform-specific baselines.
+
+| What you are checking | Command |
 | --- | --- |
-| Contract parity, SVG fixtures, runtime limits, Claude adapter and clean bundle build | `npm run check` |
-| JSDoc type checks for the React shell and reusable core | `npm --prefix frontend run typecheck` |
-| Production static build | `npm --prefix frontend run build` |
-| Draft-07 validation and independent XML checks | `python testing/browser-check.py --contracts-only` |
-| Portable browser flows with real files, downloads and clipboard | `python testing/portable-flows.py` |
-| React browser matrix, axe, visual diffs, geometry, timing and offline Claude previews | `npm --prefix testing test` |
-| Concurrent static responses on the running loopback production host | `node testing/verify-delivery.mjs` |
-| Distribution inventory, stale build and extra asset regressions | `python3 testing/release-check.py` |
-| Generated single-file bundle freshness | `python scripts/build-offline.py --check` |
+| Generated contract, reference decks, byte-for-byte SVG fixtures, renderer, standalone exporter and Node-based Claude integration | `npm run check` |
+| React shell and renderer types | `npm --prefix frontend run typecheck` |
+| Production Studio build | `npm --prefix frontend run build` |
+| Portable module imports and exports compile and retain their meaning | `python3 testing/offline-build-check.py` |
+| Single-file editor matches its source | `python3 scripts/build-offline.py --check` |
+| Independent Draft-07 and fixture XML validation, followed by portable editor flows in Chromium | `python3 testing/browser-check.py` |
+| Only independent contracts, or only the portable browser flows | `python3 testing/browser-check.py --contracts-only` or `python3 testing/portable-flows.py` |
+| Browser matrix against the built Studio, plus offline slide playback and session previews | `npm --prefix testing test` |
+| Concurrent responses, content hashes and cache revalidation on the loopback production host | Start `npm run review`, then run `node testing/verify-delivery.mjs` in another terminal |
+| Archive inventory and consistency between the built files and selected release sources | `python3 testing/release-check.py` |
 
-Install the frontend and browser test packages with their lockfiles. The [browser guide](browser/README.md) explains browser binaries, the pinned Python dependencies, baseline updates and optional branded runs. The portable Python tests can use a local Chrome through `CHROMIUM_PATH`.
+The Node tests run the adapter and bundle preparation. The Claude Code CLI validates the marketplace and plugin manifests and runs the native hook suite. Inspect the card in a local Desktop Code session to verify its final presentation. [Session Visuals setup and checks](../claude-code/README.md)
 
-Generate updated references with `npm run fixtures` after a renderer change. Review the SVG changes, regenerate with `python scripts/build-offline.py` and rerun the local checks. Keep the browser screenshots and byte fixtures as separate regression signals.
-
-The nominal desktop budget for ordinary editor updates is 250 ms including the 160 ms debounce. The performance suite also runs a bounded, 200-component document, exercises the PNG cap and measures retained DOM nodes, event listeners and JavaScript heap after repeated layout changes. Host and throttled results are recorded in the [release review](../quality-assurance/REVIEW.md).
+When a renderer change is intentional, regenerate the SVG fixtures with `npm run fixtures`, inspect the differences and rebuild the portable editor with `python3 scripts/build-offline.py`. Use the [screenshot comparison](../quality-assurance/SCREENSHOT_REVIEW.md) for decks reconstructed from supplied images. The [release checklist](../checklists/RELEASE.md) identifies the evidence to collect for a new candidate.

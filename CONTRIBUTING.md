@@ -14,4 +14,4 @@ npm --prefix frontend run dev
 
 The renderer lives in `rendering-engine/`, the editor in `frontend/`, and the Claude Code integration in `claude-code/`. For a component change, start with [the registry](components/registry.json), update rendering and transcript behavior, then regenerate the contract and fixtures. Include a minimal example or regression check and inspect the result at narrow and desktop widths.
 
-Describe how you verified a pull request. Include a before-and-after image for a visible change. The [testing guide](testing/README.md) lists the commands for browser, accessibility, and export checks.
+Describe how you verified a pull request. Include a before-and-after image for a visible change. The [testing guide](testing/README.md) lists the commands for browser, accessibility, and export checks. The [engineering audit](docs/reports/audit-codebase.md) records the candidate findings and verification. The [refactoring plan](docs/plans/refactor.md) maps them to acceptance criteria.

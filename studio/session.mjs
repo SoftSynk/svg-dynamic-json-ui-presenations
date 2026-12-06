@@ -13,6 +13,12 @@ import { transcript } from '../rendering-engine/transcript.mjs';
 export const editDelay = 160;
 export const narrowPreviewQuery = '(max-width: 36rem)';
 export const previewWidths = Object.freeze([360, 768, 840, 1280]);
+
+/** @param {ReadonlyArray<{width: number, height: number}>} checks @param {number} width @param {number} height @param {boolean} touch */
+export function needsCheckList(checks, width, height, touch) {
+  const minimum = touch ? 44 : 24;
+  return checks.some(check => check.width * width < minimum || check.height * height < minimum);
+}
 /** @type {readonly Theme[]} */
 export const previewThemes = Object.freeze(['document', 'light', 'dark']);
 /** @type {readonly Aspect[]} */
@@ -69,7 +75,7 @@ export function renderDraft(doc, opts = {}) {
 /**
  * Keep validated source and successful layout independently. Each adapter supplies its
  * current source snapshot and decides when to evaluate it or flush the recovery draft.
- * @param {(raw: string) => void} save
+ * @param {(raw: string) => boolean} save
  */
 export function createPresentationSession(save) {
   /** @type {{ source: Source, document: Document } | { source: Source, error: string } | undefined} */
@@ -94,10 +100,7 @@ export function createPresentationSession(save) {
     }
     if ('document' in parsed) {
       document = parsed.document;
-      if (source.persist && settledDraft !== source) {
-        save(raw);
-        settledDraft = source;
-      }
+      if (source.persist && settledDraft !== source && save(raw)) settledDraft = source;
     }
     return parsed;
   }
@@ -129,9 +132,10 @@ export function createPresentationSession(save) {
         return { view: resolvedView, document: doc, last, referenceId, error: errorMessage(error), sourceInvalid: false };
       }
     },
-    /** @param {Source} source */
+    /** Return false only if a valid, edited source still needs saving. @param {Source} source */
     flushDraft(source) {
-      if (source.persist && settledDraft !== source) validate(source);
+      if (!source.persist || settledDraft === source) return true;
+      return 'error' in validate(source) || settledDraft === source;
     },
   };
 }

@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "present": "node scripts/present.mjs",
     "test": "node --test testing/*.test.mjs",
     "fixtures": "node scripts/build-reference-decks.mjs && node scripts/generate-fixtures.mjs",
-    "check": "node scripts/sync-contract.mjs --check && node scripts/build-reference-decks.mjs --check && node scripts/check-contract.mjs && node --test testing/*.test.mjs && npm --prefix claude-code test",
+    "check": "node scripts/sync-contract.mjs --check && node scripts/build-reference-decks.mjs --check && node scripts/generate-fixtures.mjs --check && node scripts/check-contract.mjs && node --test testing/*.test.mjs && npm --prefix claude-code test",
     "preview": "node scripts/serve.mjs",
     "review": "node testing/serve-production.mjs"
   },

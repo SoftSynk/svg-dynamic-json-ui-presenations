@@ -2,7 +2,7 @@
   "name": "session-visuals",
   "displayName": "Session Visuals",
   "version": "0.3.0",
-  "description": "Show session progress and validated presentation decks in Claude Code Desktop.",
+  "description": "Show decision questions, session progress and validated presentation decks in Claude Code Desktop.",
   "author": { "name": "Visual Studio" },
   "userConfig": {
     "nodePath": {

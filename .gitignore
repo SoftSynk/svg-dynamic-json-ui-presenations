@@ -2,6 +2,7 @@ node_modules/
 frontend/dist/
 testing/test-results/
 testing/playwright-report/
+/quality-assurance/manifest-sha256.json
 __pycache__/
 .DS_Store
 .env

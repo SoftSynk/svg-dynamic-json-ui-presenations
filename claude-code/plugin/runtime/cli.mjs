@@ -2,15 +2,15 @@ import { randomBytes } from 'node:crypto';
 import { constants } from 'node:fs';
 import { lstat, mkdir, mkdtemp, open, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { limits, normalize, parsePresentation, renderNormalized, renderPresentation } from './vendor/rendering-engine/index.mjs';
-import { resolveTheme } from './vendor/rendering-engine/validate.mjs';
-import { diagramArtboard } from './vendor/rendering-engine/diagram.mjs';
+import { limits, normalize, renderNormalized, renderPresentation } from './vendor/rendering-engine/index.mjs';
 import { transcript } from './vendor/rendering-engine/transcript.mjs';
 import { withDiagramFont } from './vendor/playground/diagram-font.mjs';
-import { compactProgressCover, composeProgress } from './progress.mjs';
-import { previewHtml } from './preview.mjs';
+import { compactProgressCover, composeProgress, progressDeck, readProgress } from './progress.mjs';
+import { questionDeck, readQuestion } from './question.mjs';
+import { progressFragment, questionFragment } from './widget.mjs';
+import { readSizedFile } from './vendor/studio/read-sized-file.mjs';
+import { inlineWidth, renderDeckFile } from './vendor/studio/deck-file.mjs';
 
-const inlineWidth = 560;
 const maxInlineHeight = 900;
 const maxInlineCharacters = 131_072;
 const maxArgumentBytes = 48 * 1024;
@@ -35,39 +35,43 @@ const exampleProgress = {
   next: 'Run the browser smoke test at a narrow viewport.',
 };
 
-function progressSource(input) {
-  return JSON.stringify(composeProgress(input), null, 2) + '\n';
-}
+const toSource = doc => JSON.stringify(doc, null, 2) + '\n';
 
 async function run([command, workspace, arg, ...extra]) {
   if (extra.length || !isAbsolute(workspace || '')) {
-    throw new Error('Usage: node cli.mjs <progress|deck|deck-file|demo|load> <absolute workspace> [input or id]');
+    throw new Error('Usage: node cli.mjs <progress|question|deck|deck-file|demo|load> <absolute workspace> [input or id]');
   }
   const root = await realpath(workspace);
   if (!(await lstat(root)).isDirectory()) throw new Error('The active workspace must be a directory.');
 
   switch (command) {
-    case 'progress':
-      return publish(root, progressSource(parseProgress(await readInput(arg))));
+    case 'progress': {
+      const progress = readProgress(parseJson(await readInput(arg), 'Progress'));
+      return publish(root, toSource(progressDeck(progress)), progressFragment(progress));
+    }
+    case 'question': {
+      const question = readQuestion(parseJson(await readInput(arg), 'Question'));
+      return publish(root, toSource(questionDeck(question)), questionFragment(question));
+    }
     case 'deck':
       return publish(root, await readInput(arg));
     case 'deck-file':
       return publish(root, await readDeckFile(root, workspace, arg));
     case 'demo':
       if (arg !== undefined) throw new Error('The demo takes no input.');
-      return publish(root, progressSource(exampleProgress));
+      return publish(root, toSource(composeProgress(exampleProgress)));
     case 'load':
       return load(root, arg);
     default:
-      throw new Error('Unknown command. Use progress, deck, deck-file, demo, or load.');
+      throw new Error('Unknown command. Use progress, question, deck, deck-file, demo, or load.');
   }
 }
 
-function parseProgress(raw) {
+function parseJson(raw, name) {
   try {
     return JSON.parse(raw);
   } catch {
-    throw new Error('Progress input must be a valid JSON object.');
+    throw new Error(`${name} input must be a valid JSON object.`);
   }
 }
 
@@ -109,16 +113,7 @@ async function readContainedFile(path, maxBytes) {
     if (!stat.isFile() || stat.dev !== entry.dev || stat.ino !== entry.ino) {
       throw new Error('File changed while being opened. Try again.');
     }
-    if (stat.size > maxBytes) throw new Error('File exceeds the allowed size.');
-    const buffer = Buffer.alloc(stat.size + 1);
-    let length = 0;
-    while (length < buffer.length) {
-      const { bytesRead } = await file.read(buffer, length, buffer.length - length);
-      if (!bytesRead) break;
-      length += bytesRead;
-    }
-    if (length !== stat.size) throw new Error('File changed while being read. Try again.');
-    return buffer.subarray(0, length);
+    return await readSizedFile(file, stat.size, maxBytes);
   } finally {
     await file.close();
   }
@@ -212,36 +207,16 @@ function inlineCard(doc, slide, opening) {
 }
 
 function renderDeck(source) {
-  let doc;
+  let file;
   try {
-    doc = parsePresentation(source);
+    file = renderDeckFile(source);
   } catch (error) {
     if (error.message.startsWith('$: invalid JSON:')) throw new Error('Presentation input is invalid JSON.');
     throw error;
   }
-  const renderSlide = (slideIndex, width) => {
-    try {
-      return renderNormalized(doc, { slideIndex, width });
-    } catch (error) {
-      throw new Error(`Slide ${slideIndex + 1} at ${width}px failed to render. ${error.message}`, { cause: error });
-    }
-  };
-  const title = doc.title.trim() || 'Presentation';
-  const opening = renderSlide(0, inlineWidth);
-  const slides = doc.slides.map((slide, index) => {
-    const fixed = diagramArtboard(slide.root);
-    return {
-      title: slide.title?.trim() || (index === 0 ? title : `Slide ${index + 1}`),
-      transcript: transcript(doc, index),
-      wide: renderSlide(index, 840),
-      ...(fixed ? {} : {
-        medium: index === 0 ? opening : renderSlide(index, inlineWidth),
-        narrow: renderSlide(index, 360),
-      }),
-    };
-  });
+  const { doc, title, opening, slides, html } = file;
   return {
-    html: previewHtml(title, doc.theme, resolveTheme(doc), slides, source),
+    html,
     title,
     slideCount: slides.length,
     ...inlineCard(doc, slides[0], opening),
@@ -258,7 +233,7 @@ function result(path, { html, ...card }) {
   };
 }
 
-async function publish(root, source) {
+async function publish(root, source, widget) {
   const deck = renderDeck(source);
   const parent = await storageRoot(root, true);
   const artifact = join(parent, randomBytes(16).toString('hex'));
@@ -271,7 +246,7 @@ async function publish(root, source) {
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }
-  return result(artifact, deck);
+  return { ...result(artifact, deck), ...(widget && { widget }) };
 }
 
 async function load(root, id) {

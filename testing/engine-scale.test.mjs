@@ -191,6 +191,22 @@ test('pie chart units are present in both the SVG and transcript', () => {
   );
 });
 
+test('a nearly unanimous pie keeps its dominant ring in either category order', () => {
+  const majority = { label: 'Succeeded', values: { count: 1_000_000 } };
+  const minority = { label: 'Failed', values: { count: 1 } };
+  for (const data of [[majority, minority], [minority, majority]]) {
+    const doc = presentation({
+      id: 'pie', type: 'chart',
+      props: { kind: 'pie', series: [{ key: 'count', label: 'Requests' }], data },
+    }, {});
+    const { svg } = renderPresentation(doc, { width: 360 });
+    const color = data[0] === majority ? '#2563eb' : '#0f766e';
+    assert.match(svg, new RegExp(`<circle [^>]+r="95" fill="${color}"`));
+    assert.match(svg, /Succeeded · 1000000 \(100\.0%\)/u);
+    assert.match(transcript(parsePresentation(JSON.stringify(doc))), /Failed: Requests 1/u);
+  }
+});
+
 test('the tree transcript keeps full ancestry for repeated labels', () => {
   const doc = presentation(
     {

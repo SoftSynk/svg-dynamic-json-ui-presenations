@@ -1,6 +1,6 @@
 // @ts-check
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { loadDraft, observeDraft, readImport, resetDraft, saveDraft } from '../../playground/shared.mjs';
+import { canReplaceDraft, draftSaveWarning, loadDraft, observeDraft, readImport, saveDraft } from '../../playground/shared.mjs';
 import {
   createPresentationSession, editDelay, errorMessage, exampleWidth, narrowPreviewQuery, preferredWidth,
 } from '../../studio/session.mjs';
@@ -23,11 +23,14 @@ export function useStudio(example) {
     width: example.entry.category === 'reference' ? 'original' : preferredWidth(narrowPreview()),
   }));
   const [savedDraft, setSavedDraft] = useState(loadDraft);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [notice, setNotice] = useState(/** @type {Notice | null} */ (example.error
     ? { kind: 'error', message: 'Could not load the selected example. ' + example.error } : null));
   const [session] = useState(() => createPresentationSession(raw => {
-    saveDraft(raw);
-    setSavedDraft(raw);
+    const saved = saveDraft(raw);
+    setSaveFailed(!saved);
+    if (saved) setSavedDraft(raw);
+    return saved;
   }));
   const [evaluation, setEvaluation] = useState(/** @returns {CurrentEvaluation} */ () => {
     const initial = session.evaluate(source, view);
@@ -69,6 +72,7 @@ export function useStudio(example) {
   ) => {
     revision.current += 1;
     clearNotice();
+    setSaveFailed(false);
     const next = { raw, persist, referenceId };
     latestSource.current = next;
     setSource(next);
@@ -79,19 +83,13 @@ export function useStudio(example) {
     setView(current => ({ ...current, ...changes }));
   }
 
-  /** @param {string} id @param {boolean} [clearDraft] */
-  async function openExample(id, clearDraft = false) {
+  /** @param {string} id */
+  async function openExample(id) {
     const request = ++revision.current;
     const noticeRequest = clearNotice();
     try {
       const raw = await exampleSource(id);
-      if (request !== revision.current) return;
-      if (clearDraft) {
-        resetDraft();
-        setSavedDraft(null);
-      } else {
-        flushDraft();
-      }
+      if (request !== revision.current || !canReplaceDraft(flushDraft)) return;
       lastExampleId.current = id;
       const isReference = catalog.get(id)?.category === 'reference';
       setView(current => ({
@@ -124,7 +122,7 @@ export function useStudio(example) {
     const noticeRequest = clearNotice();
     try {
       const raw = await readImport(file);
-      if (request !== revision.current) return;
+      if (request !== revision.current || !canReplaceDraft(flushDraft)) return;
       updateView({ slideIndex: 0 });
       edit(raw, true, '');
     } catch (error) {
@@ -135,19 +133,21 @@ export function useStudio(example) {
   }
 
   function restore() {
-    if (savedDraft === null) return;
+    if (savedDraft === null || !canReplaceDraft(flushDraft)) return;
     updateView({ slideIndex: 0 });
     edit(savedDraft, false, '');
   }
 
   function reset() {
-    void openExample(lastExampleId.current, true);
+    void openExample(lastExampleId.current);
   }
 
   const pending = evaluation.source !== source || evaluation.view !== view;
   const error = pending ? '' : evaluation.error;
   return {
-    raw: source.raw, view, templateId: source.referenceId, notice, error, pending, last: evaluation.last,
+    raw: source.raw, view, templateId: source.referenceId,
+    notice, draftWarning: saveFailed ? draftSaveWarning : '',
+    error, pending, last: evaluation.last,
     document: evaluation.document, referenceId: evaluation.referenceId,
     sourceInvalid: !pending && evaluation.sourceInvalid,
     canRestore: savedDraft !== null,

@@ -1,8 +1,7 @@
-"""Independently verify canonical Draft-07 examples and native SVG fixture XML."""
+"""Verify canonical Draft-07 examples, native SVG fixture XML and the portable studio."""
 
 import argparse
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -48,22 +47,10 @@ def check_contracts():
           f"and {len(references)} reference SVGs", flush=True)
 
 
-def run_smoke_checks():
-    env = os.environ.copy()
-    if "CHROMIUM_PATH" not in env:
-        from playwright.sync_api import sync_playwright
-
-        with sync_playwright() as playwright:
-            env["CHROMIUM_PATH"] = playwright.chromium.executable_path
-    for name in ("browser-smoke.py", "export-smoke.py"):
-        subprocess.run([sys.executable, str(ROOT / "testing" / name)],
-                       check=True, timeout=120, env=env)
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--contracts-only", action="store_true", help="Skip the historical portable Chromium smoke checks")
+    parser.add_argument("--contracts-only", action="store_true", help="Skip the portable Chromium tests")
     args = parser.parse_args()
     check_contracts()
     if not args.contracts_only:
-        run_smoke_checks()
+        subprocess.run([sys.executable, str(ROOT / "testing/portable-flows.py")], check=True)

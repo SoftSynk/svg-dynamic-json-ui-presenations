@@ -40,7 +40,7 @@ export async function exampleSource(id) {
 /** @param {string} search */
 export async function initialExample(search) {
   const query = new URLSearchParams(search);
-  const entry = templates.find(item => item.id === query.get('example')) ?? catalog.defaultEntry;
+  const entry = catalog.get(query.get('example') ?? '') ?? catalog.defaultEntry;
   const slide = Number(query.get('slide'));
   const slideIndex = Number.isInteger(slide) && slide > 0 && slide <= entry.slides ? slide - 1 : 0;
   try {

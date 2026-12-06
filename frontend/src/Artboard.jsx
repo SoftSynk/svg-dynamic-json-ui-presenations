@@ -1,6 +1,7 @@
 // @ts-check
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
+import { needsCheckList } from '../../studio/session.mjs';
 
 
 /** @typedef {import('../../rendering-engine/index.mjs').RenderedSlide} Output */
@@ -57,6 +58,8 @@ function Artboard({ output, debug, reference, onReferenceLoad, onToggle, zoom, o
   const [options, setOptions] = useState(/** @type {{ id: string, type: string }[]} */ ([]));
   const [detail, setDetail] = useState(/** @type {ReturnType<typeof nodeDetails>} */ (null));
   const [compactControls, setCompactControls] = useState(false);
+  const checkPrefix = useId() + '-check-';
+  const focusedCheck = useRef('');
   const markup = useMemo(() => ({ __html: output.svg }), [output.svg]);
 
   useLayoutEffect(() => {
@@ -66,18 +69,28 @@ function Artboard({ output, debug, reference, onReferenceLoad, onToggle, zoom, o
   useLayoutEffect(() => {
     const content = canvas.current;
     if (!content || !output.checks?.length || debug) return;
-    const heights = output.checks.map(check => check.height);
-    const smallest = Math.min(...heights);
-    const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    const threshold = isTouch ? 44 : 24;
-    function measure() {
-      setCompactControls((content?.clientHeight ?? 0) * smallest < threshold);
-    }
+    const checks = output.checks;
+    const measure = () => {
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      const compact = needsCheckList(checks, content.clientWidth, content.clientHeight, touch);
+      if (compact !== compactControls) {
+        const id = document.activeElement?.id ?? '';
+        focusedCheck.current = id.startsWith(checkPrefix) ? id : '';
+        setCompactControls(compact);
+      }
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(content);
     return () => observer.disconnect();
-  }, [output.checks, debug]);
+  }, [output.checks, debug, compactControls, checkPrefix]);
+
+  useLayoutEffect(() => {
+    if (focusedCheck.current && document.activeElement === document.body) {
+      document.getElementById(focusedCheck.current)?.focus();
+    }
+    focusedCheck.current = '';
+  }, [compactControls]);
 
   useLayoutEffect(() => {
     nodes.current.clear();
@@ -140,7 +153,7 @@ function Artboard({ output, debug, reference, onReferenceLoad, onToggle, zoom, o
               {!debug && !compactControls && Boolean(output.checks?.length) && (
                 <div className="diagram-controls">
                   {output.checks?.map(check => (
-                    <button key={check.id} type="button" role="checkbox" aria-label={check.label} aria-checked={check.checked}
+                    <button key={check.id} id={checkPrefix + check.id} type="button" role="checkbox" aria-label={check.label} aria-checked={check.checked}
                       onClick={() => onToggle?.(check.id)}
                       style={{
                         left: check.x * 100 + '%', top: check.y * 100 + '%',
@@ -163,7 +176,7 @@ function Artboard({ output, debug, reference, onReferenceLoad, onToggle, zoom, o
         <fieldset className="diagram-control-list">
           <legend>Slide controls</legend>
           {output.checks?.map(check => (
-            <button key={check.id} type="button" role="checkbox" aria-checked={check.checked} onClick={() => onToggle?.(check.id)}>
+            <button key={check.id} id={checkPrefix + check.id} type="button" role="checkbox" aria-checked={check.checked} onClick={() => onToggle?.(check.id)}>
               <span aria-hidden="true">{check.checked && <Check size={12} />}</span>
               {check.label}
             </button>

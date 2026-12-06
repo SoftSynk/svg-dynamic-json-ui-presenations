@@ -254,8 +254,14 @@ button { white-space: nowrap; }
 .preview-col img { width: 100%; }
 .canvas-art { position: relative; }
 .artwork > svg { display: block; max-width: 100%; height: auto; }
+#draftWarning { grid-column: 1 / -1; }
 
 .diagram-controls > button {
+  left: var(--check-x);
+  top: var(--check-y);
+  width: var(--check-width);
+  height: var(--check-height);
+  font-size: 0;
   min-width: 0;
   min-block-size: 0;
   padding: 0;
@@ -267,6 +273,16 @@ button { white-space: nowrap; }
 
 .diagram-controls > button:hover:not(:disabled) { background: transparent; }
 .diagram-controls > button:focus-visible { outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.diagram-check-list > button {
+  display: block;
+  width: 100%;
+  min-height: var(--ui-touch-size);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.diagram-check-list > button::before { content: '☐'; margin-inline-end: .5em; }
+.diagram-check-list > button[aria-checked="true"]::before { content: '☑'; }
 
 details { border-top: 1px solid var(--line); }
 .editor > details, .preview-details { margin-top: var(--ui-section-gap); }

@@ -1,9 +1,14 @@
+import { withInline } from '../runtime/input.mjs';
 import { progressInputSchema } from '../runtime/progress-contract.mjs';
+import { questionInputSchema } from '../runtime/question-contract.mjs';
 
 const demoCommand = 'presentation-demo';
 const openCommand = 'presentation-open';
 const progressTool = 'mcp__session-visuals__show_progress';
+const questionTool = 'mcp__session-visuals__show_question';
 const presentationTool = 'mcp__session-visuals__show_presentation';
+const cheatSheetPath = 'runtime/vendor/AUTHORING_CHEATSHEET.md';
+const widgetLimit = 32_768;
 const previewLinkPattern = /^\[Open presentation\]\(<[^<>\r\n]*\/\.claude\/presentations\/([a-f0-9]{32})\/preview\.html>\)$/;
 const inlineLimit = 131_072;
 const cacheLimit = 12;
@@ -23,7 +28,7 @@ async function render($, nodePath, mode, payload) {
     const execution = await $.process.run(command, {
       timeoutMs: 5_000,
       env: { NODE_OPTIONS: '' },
-      ...(mode === 'progress' || mode === 'deck' ? { stdin: payload } : {}),
+      ...(mode === 'progress' || mode === 'question' || mode === 'deck' ? { stdin: payload } : {}),
     });
     const result = JSON.parse(execution.stdout);
     if (result?.ok === false && typeof result.error === 'string') return result;
@@ -32,7 +37,8 @@ async function render($, nodePath, mode, payload) {
       typeof result.id !== 'string' || typeof result.previewPath !== 'string' ||
       previewLinkPattern.exec(previewLink(result.previewPath))?.[1] !== result.id ||
       !Number.isInteger(result.slideCount) || result.slideCount < 1 ||
-      typeof result.svg !== 'string' || typeof result.alt !== 'string'
+      typeof result.svg !== 'string' || typeof result.alt !== 'string' ||
+      (result.widget !== undefined && (typeof result.widget !== 'string' || result.widget.length > widgetLimit || result.widget.includes('\n')))
     ) {
       return { ok: false, error: 'The renderer returned an incomplete result. Run the integration checks.' };
     }
@@ -57,12 +63,32 @@ function remember(state, artifact) {
   return cacheVisual(state.visuals, artifact.id, visualOf(artifact));
 }
 
-async function show($, state, mode, payload) {
+// The fragment goes first so the link stays the last line, where the card hooks look for it.
+const widgetNote = 'Inline widget: pass the next line unchanged as widget_code to the host widget tool.';
+
+async function show($, state, mode, payload, inline) {
   const artifact = await render($, state.nodePath, mode, payload);
   if (!artifact.ok) return { deny: artifact.error };
   const visual = remember(state, artifact);
-  return { result: visual.link };
+  return { result: inline === true && artifact.widget ? `${widgetNote}\n${artifact.widget}\n${visual.link}` : visual.link };
 }
+
+const pick = (input, schema) => JSON.stringify(Object.fromEntries(
+  Object.keys(schema.properties).filter(key => input[key] !== undefined).map(key => [key, input[key]]),
+));
+
+const inlineAdvice = 'Pass inline: true when a host widget tool such as show_widget exists. The result then holds an HTML fragment to show through it unchanged, and the link is optional.';
+const questionAdvice = [
+  'Ask one decision as an options card with an optional sketch. Owner format: one question at a time, a bold descriptive question, Context, then options with the Recommended one first and the others Alternative, and Why recommended in 1 to 2 sentences. Plain English, sentence case.',
+  'The recommended option moves first. The optional sketch is 1 to 3 panels of up to 6 rows (heading, text, pill, button, note); pill and note take a tone (neutral, success, warning, danger, info). The server lays it out.',
+  inlineAdvice,
+  'With the fragment shown inline, write the question, context and why as chat text. Without a widget tool, end the reply with the returned link.',
+].join('\n');
+const guidance = [
+  'Visual updates: for a progress report, a decision question or a work summary the user would rather see than read, use the session-visuals tools instead of hand-built text or HTML. They are deferred: load all three with ToolSearch query select:mcp__session-visuals__show_question,mcp__session-visuals__show_progress,mcp__session-visuals__show_presentation.',
+  'show_question asks one decision (options, recommended first, optional sketch). show_progress reports status with evidence. show_presentation renders a free-form deck, and its description is the authoring cheat sheet.',
+  'When a host widget tool such as show_widget exists, pass inline: true and show the returned fragment through it; otherwise end the reply with the returned link.',
+].join('\n');
 
 function displayArtifact(state, artifact, prefix = '') {
   const text = artifact.ok ? prefix + remember(state, artifact).link : artifact.error;
@@ -101,13 +127,25 @@ export function register(on, { nodePath = 'node' } = {}) {
   on('session.start', async ($, e, next) => {
     await $.tool.register({
       name: 'show_progress',
-      description: 'Show session outcomes, evidence and next action. End the reply with the returned link.',
-      inputSchema: progressInputSchema,
+      description: `Show session outcomes, evidence and next action. End the reply with the returned link. ${inlineAdvice}`,
+      inputSchema: withInline(progressInputSchema),
       isDeferred: true,
     });
     await $.tool.register({
+      name: 'show_question',
+      description: questionAdvice,
+      inputSchema: withInline(questionInputSchema),
+      isDeferred: true,
+    });
+    // The cheat sheet replaces the reads of the schema, components and limits.
+    // Without it, the full guide still works through PRESENTATION_AGENT.md.
+    let cheatSheet = `Author from ${$.plugin.root}/runtime/vendor/PRESENTATION_AGENT.md.`;
+    try {
+      cheatSheet = await $.fs.read(`${$.plugin.root}/${cheatSheetPath}`);
+    } catch {}
+    await $.tool.register({
       name: 'show_presentation',
-      description: 'Show a deck from a workspace path or JSON. End the reply with the returned link.',
+      description: `Show a deck from a workspace path or JSON; the tool validates and renders it locally. End the reply with the returned link.\n\n${cheatSheet}`,
       inputSchema: {
         type: 'object',
         properties: {
@@ -137,10 +175,14 @@ export function register(on, { nodePath = 'node' } = {}) {
     return next(e);
   });
 
-  on('tool.run', { tool: 'mcp__session-visuals__show_progress' }, ($, e) => show(
-    $, state, 'progress', JSON.stringify({ title: e.title, summary: e.summary, items: e.items, next: e.next }),
-  ));
-  on('tool.run', { tool: 'mcp__session-visuals__show_presentation' }, ($, e) => {
+  on('prompt.compose', async ($, e, next) => {
+    const { sections } = await next(e);
+    return { sections: [...sections, { id: 'session-visuals:visuals', text: guidance, scope: 'session' }] };
+  });
+
+  on('tool.run', { tool: progressTool }, ($, e) => show($, state, 'progress', pick(e, progressInputSchema), e.inline));
+  on('tool.run', { tool: questionTool }, ($, e) => show($, state, 'question', pick(e, questionInputSchema), e.inline));
+  on('tool.run', { tool: presentationTool }, ($, e) => {
     const hasPath = e.presentationPath !== undefined;
     const hasJson = e.presentationJson !== undefined;
     const candidate = hasPath ? e.presentationPath : e.presentationJson;
@@ -173,7 +215,7 @@ export function register(on, { nodePath = 'node' } = {}) {
   });
   on('ui.render', { component: 'ToolResult', surface: 'desktop' }, async ($, e, next) => {
     const { tool, output, isExpanded, isErrored } = e.props;
-    if ((tool !== progressTool && tool !== presentationTool) || isErrored || !isExpanded) {
+    if ((tool !== progressTool && tool !== questionTool && tool !== presentationTool) || isErrored || !isExpanded) {
       return next(e);
     }
     const blocks = Array.isArray(output) ? output : output?.content;

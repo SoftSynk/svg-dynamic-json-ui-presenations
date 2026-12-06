@@ -1,5 +1,17 @@
 # Visual Studio releases
 
+## Unreleased
+
+- Reset reloads the selected example and retains the browser recovery draft. Both editors keep a valid edit available for export when storage is full. Diagram controls remain usable when the drawing is scaled down, and Studio links can open component examples directly.
+- Dominant pie slices remain visible for highly skewed values. Enlarged artwork supports keyboard panning across Chromium, Firefox and WebKit.
+- The build checks fixture bytes and inventory, all six icon fields and the portable editor script. Distribution checks exercise the selected adapter and exporter sources, and an existing versioned archive is protected from conflicting publication.
+
+- Illustrated walkthroughs can be authored from a brief and exported with `npm run present -- input.json output.html`. The self-contained file opens in slide playback and includes the editable JSON. Multi-slide Claude previews offer the same player through **Present**. Re-export an older deck to use the new controls.
+
+- Session Visuals adds `show_question`, a one-call tool that lays out a decision as an options card: question, context, a recommended option first, alternatives, why, and an optional sketch of up to three panels of mock rows. A neutral decision-question template joins the template registry.
+- Session Visuals names its tools in a short session note, so a session finds them without a slash command, and adds `/session-visuals:question`. `show_question` and `show_progress` accept `inline: true` and return an HTML fragment for an inline widget tool, falling back to the link.
+- The authoring cheat sheet (`AUTHORING_CHEATSHEET.md`) replaces the five-file reading path for free-form decks and is tested against the registry, schema, icon list and limits. The plugin version is unchanged; bump it when this ships.
+
 ## 1.1.0
 
 - Open the browser studio from GitHub Pages, or use the single-file HTML studio offline. The example catalog includes 48 editable screenshot-based slides across four decks.
@@ -21,4 +33,4 @@
 - Kept autosaved, validated source separate from the most recent successful render. The studio preserves drafts across reloads, recovers them on demand and ignores obsolete asynchronous file reads.
 - Added locked dependencies, JavaScript type checks, real file download tests, browser and accessibility automation, visual baselines, a bounded portable preview server and a reproducible static release archive.
 
-The [release review](quality-assurance/REVIEW.md) records executed checks and remaining verification. The [deployment guide](deployment/README.md) covers the build and subpath hosting.
+The [1.0.1 release review](quality-assurance/REVIEW.md) records the checks performed for that release. Use the [release checklist](checklists/RELEASE.md) for a new candidate. The [deployment guide](deployment/README.md) covers the build and subpath hosting.

@@ -15,6 +15,12 @@
 | analytics | Multi-series grouped bars, pie, signed area chart |
 | bindings | JSON Pointer driven metrics and chart; update data without layout edits |
 | composition | Basic cards, arrows, branches and primitive composition |
+| decision-question | One decision as a question, optional sketch, recommended option first and the reason; the shape `show_question` produces |
 | deck | Three-slide executive, comparison and roadmap document |
+| illustrated-architecture | Three editable vector illustrations explaining one database, durable evidence and rebuildable views |
+| engineering-reference | 19 illustrated slides from the engineering harness and architecture references |
+| visual-reference | Six screenshot-based slides showing visual components and layout patterns |
+| architecture-patterns-reference | 19 screenshot-based slides on architecture, audits and translation |
+| backend-architecture-reference | Four screenshot-based diagrams covering backend layers, CQRS and event replay |
 
-`examples/fixture-index.json` enumerates 90 generated SVG references including per-component outputs, desktop/mobile variants, and dark desktop for complete examples. Desktop reference width 840, mobile 360. Use rendered outputs as baseline design targets, not independently authored guarantees. Every component has its own `component-<type>.json` input and two output widths. All example numeric values are synthetic. See `components/CATALOG.md` for component-level acceptance.
+The [fixture index](../examples/fixture-index.json) lists the generated SVGs. Component examples have 360 px and 840 px light fixtures. Ordinary decks also include 840 px dark fixtures. The four screenshot-based decks have an 840 px light fixture for each slide and a separate [original PNG](../reference-assets/screenshots/) for visual comparison. The [component catalog](../components/CATALOG.md) lists component-level acceptance criteria.

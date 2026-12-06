@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { renderPresentation } from '../rendering-engine/index.mjs';
-import { renderDraft } from '../playground/shared.mjs';
+import { renderDraft } from '../studio/session.mjs';
 import { withDiagramFont } from '../playground/diagram-font.mjs';
 import { normalize } from '../rendering-engine/validate.mjs';
 

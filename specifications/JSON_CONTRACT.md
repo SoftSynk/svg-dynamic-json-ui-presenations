@@ -1,6 +1,6 @@
 # JSON contract and normalization
 
-`schemas/presentation.schema.json` is full Draft-07. `components/registry.json` defines each component's props schema, defaults, whether children are accepted and one valid example. `scripts/sync-contract.mjs` rebuilds node alternatives and generated JS. Input example:
+The canonical schema uses JSON Schema Draft-07. The runtime implements the keywords this schema uses. `components/registry.json` defines each component's props schema, defaults, whether children are accepted and one valid example. `scripts/sync-contract.mjs` rebuilds node alternatives and generated JS. Input example:
 
 ```json
 {"version":"1.0","title":"Overview","theme":"light","data":{"requests":1250},"slides":[{"id":"s1","aspect":"auto","root":{"id":"n1","type":"metric","props":{"label":"Requests","value":0},"bind":{"value":"/requests"}}}]}
@@ -22,14 +22,14 @@
 | node `children` | required array for container types, forbidden for leaves; 0–50 |
 | node `bind` | optional mapping from existing allowed prop keys to nonempty RFC 6901 JSON pointers into `data`; required props still need fallback values in raw input |
 
-Defaults are applied first, raw props second, binding values last. No inherited child properties (except document theme and inherited SVG font). Binding values are copied, revalidated against component schema, and semantic checks run on resolved values. Missing pointer, reserved key, wrong type or invalid value fails; never silently uses fallback if binding is declared but missing. Escape `~` as `~0` and `/` as `~1`. Arrays support zero-based RFC 6901 indices. Source JSON remains unchanged and normalized output strips bindings and data. Re-normalize the original document when data changes.
+The raw document must pass the schema before normalization. For each component, the engine applies defaults, overlays the supplied props, then resolves declared bindings. No inherited child properties (except document theme and inherited SVG font). Binding values are copied, revalidated against component schema, and semantic checks run on resolved values. Missing pointer, reserved key, wrong type or invalid value fails; never silently uses fallback if binding is declared but missing. Escape `~` as `~0` and `/` as `~1`. Arrays support zero-based RFC 6901 indices. Source JSON remains unchanged and normalized output strips bindings and data. Re-normalize the original document when data changes.
 
 The JavaScript object API accepts ordinary data objects containing JSON values and dense arrays, including ordinary values from another JavaScript realm. Accessor properties, sparse arrays, custom prototypes, and symbol keys fail input validation. Cumulative property names are limited to 262,144 UTF-16 code units. The engine applies the resolved document budget before validating component properties against their schemas or copying values used in multiple bindings. Use the JSON text API for imported or otherwise untrusted serialized input. Numeric fields use JavaScript `Number`. Use a string in a metric or table cell when a displayed integer needs exact digits beyond the safe-integer range.
 
 ## Semantic rules and bounds
 | Scope | Limit / check |
 |---|---|
-| raw UTF-8 | ≤256 KiB; structural depth ≤40; ≤20,000 entries; total text ≤60,000 characters |
+| raw UTF-8 | up to 256 KiB for JSON text. The raw and normalized structures each allow depth up to 40, 20,000 visited values and 60,000 UTF-16 code units across string values |
 | component tree | ≤200 nodes, depth ≤10; raw keys `__proto__`, `constructor`, `prototype` rejected anywhere |
 | identifiers | unique slide IDs and global component IDs; valid XML Unicode and finite numbers |
 | tables | 1–8 columns, ≤40 rows, each row length equals columns; scalar/null cells |
@@ -38,11 +38,11 @@ The JavaScript object API accepts ordinary data objects containing JSON values a
 | trees | ≤80 items, unique IDs, parent references present or null, no cycles |
 | canvas | width integer 320–1440, max height 24,000. The original-size view uses the root diagram's authored width. |
 | diagrams | authored canvas up to 2048 × 4096, up to 240 elements, up to 12 checks. A full-bleed diagram occupies the slide root. |
-| themes | primary/muted and semantic text contrast ≥4.5:1 against canvas and surface |
+| themes | theme roles `text`, `muted`, `success`, `warning`, `danger` and `info` must each meet 4.5:1 against both canvas and surface |
 
 The schema validates shape; runtime supplements resource and cross-field checks. A schema-valid document can fail semantic/layout checks. Unknown fields are rejected rather than stripped, so mistakes remain visible. The reference renderer handles restricted Markdown as line headings, bullets, and plain text, no HTML/links/emphasis interpretation. Code is literal, no execution or syntax coloring in SVG.
 
-`renderJSON` and `renderPresentation` accept `width: 'original'`. For a full-bleed root diagram this selects its authored width. Other slides use the 840 px default. Use the diagram’s own text elements for visible titles. The slide’s title remains the SVG accessible name and the navigation label. The diagram’s optional `description` appears in the SVG and the text transcript.
+`renderJSON` and `renderPresentation` accept `width: 'original'`. For a full-bleed root diagram this selects its authored width. Other slides use the 840 px default. Use the diagram’s own text elements for visible titles. The slide’s title remains the SVG accessible name and the navigation label. A full-bleed diagram’s optional `description` supplies the root SVG description. Both full-bleed and inline diagram descriptions appear in the text transcript.
 
 ## Versioning and migration
 v1.0 rejects unknown versions. Add optional props compatibly only if old output unaffected; use new major version for removals/changed semantics. Keep migrations pure and explicit, e.g. `migrateV1ToV2` before target validation, with fixtures preserving semantics. No silent coercion or implicit version guessing. `examples/invalid/` contains schema-invalid and semantic-invalid inputs; some pass Draft-07 intentionally and must fail runtime.

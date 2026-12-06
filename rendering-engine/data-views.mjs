@@ -103,12 +103,19 @@ function pieChart(p, width, ctx) {
     const y1 = cy + radius * Math.sin(start);
     const x2 = cx + radius * Math.cos(end);
     const y2 = cy + radius * Math.sin(end);
-    svg += path(
-      `M${num(cx)} ${num(cy)}L${num(x1)} ${num(y1)}A${num(radius)} ${num(radius)} 0 ${fraction > 0.5 ? 1 : 0} 1 ${num(x2)} ${num(y2)}Z`,
-      ctx.c.canvas,
-      1,
-      color,
-    );
+    const first = `${num(x1)} ${num(y1)}`;
+    const last = `${num(x2)} ${num(y2)}`;
+    // SVG omits an arc whose endpoints coincide at the serialized precision.
+    if (fraction > 0.5 && first === last) {
+      svg += circle(cx, cy, radius, color);
+    } else {
+      svg += path(
+        `M${num(cx)} ${num(cy)}L${first}A${num(radius)} ${num(radius)} 0 ${fraction > 0.5 ? 1 : 0} 1 ${last}Z`,
+        ctx.c.canvas,
+        1,
+        color,
+      );
+    }
     start = end;
   }
   svg += circle(cx, cy, radius * 0.57, ctx.c.canvas);

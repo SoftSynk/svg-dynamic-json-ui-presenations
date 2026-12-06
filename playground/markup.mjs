@@ -24,6 +24,7 @@ export const markup = `
   </div>
 </div>
 <main class="workspace" id="workspace" tabindex="-1" data-mobile-view="preview">
+  <p id="draftWarning" class="error" role="alert" hidden></p>
   <section class="editor" id="sourcePanel" aria-labelledby="editorHeading">
     <div class="section-head">
       <h2 id="editorHeading">Presentation JSON</h2>
@@ -90,7 +91,7 @@ export const markup = `
           <div id="canvas" class="canvas">
             <div class="canvas-art">
               <div id="artwork" class="artwork"></div>
-              <div id="checkControls" class="diagram-controls" hidden></div>
+              <div id="checkControls" class="diagram-controls" role="group" aria-label="Slide controls" hidden></div>
             </div>
           </div>
         </figure>

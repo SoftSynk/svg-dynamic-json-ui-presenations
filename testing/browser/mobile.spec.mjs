@@ -78,7 +78,7 @@ test('quality gate has usable touch controls at the narrowest viewport', async (
     const labels = control instanceof HTMLInputElement ? Array.from(control.labels ?? []) : [];
     return [control, ...labels].some(element => {
       const { width, height } = element.getBoundingClientRect();
-      return width >= 24 && height >= 24;
+      return width >= 44 && height >= 44;
     });
   });
   expect(hasTouchTarget).toBe(true);
@@ -89,4 +89,44 @@ test('quality gate has usable touch controls at the narrowest viewport', async (
   await check.tap();
   await expect(studio.svg.getByText('PASS', { exact: true })).toBeVisible();
   expect(await fitsViewport(page)).toBe(true);
+});
+
+test('a narrow tall diagram check remeasures on resize and updates the transcript', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('mobile-'), 'This check uses touch device profiles.');
+  await page.setViewportSize({ width: 320, height: 760 });
+  const studio = await openStudio(page);
+  await studio.button('Source').tap();
+  await studio.editor.fill(JSON.stringify({
+    version: '1.0', title: 'Review', slides: [{ id: 'slide', root: {
+      id: 'diagram', type: 'diagram', props: {
+        width: 400, height: 240, fullBleed: true,
+        checks: [{ id: 'review', label: 'Review complete', x: 10, y: 10, width: 48, height: 120 }],
+        elements: [{ type: 'text', text: 'Review complete', x: 10, y: 30, size: 20 }],
+      },
+    } }],
+  }));
+  await expect(studio.status).toHaveAttribute('data-state', 'valid');
+  await studio.button('Preview').tap();
+  await studio.select('Width').selectOption('840');
+  const check = studio.checkbox('Review complete');
+  await expect(check).toHaveCount(1);
+  await expect(page.locator('.diagram-control-list')).toBeVisible();
+  const target = await check.boundingBox();
+  expect(target.width).toBeGreaterThanOrEqual(44);
+  expect(target.height).toBeGreaterThanOrEqual(44);
+  await check.focus();
+  await check.press('Space');
+  await expect(check).not.toBeChecked();
+  await studio.details('Accessible text / data').tap();
+  await expect(page.getByLabel('Presentation transcript')).toContainText('Review complete (unchecked)');
+  await check.focus();
+  await page.setViewportSize({ width: 660, height: 760 });
+  await expect(page.locator('.diagram-controls').getByRole('checkbox')).toBeVisible();
+  await expect(check).toHaveCount(1);
+  await expect(check).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.getByLabel('Presentation transcript')).toContainText('Review complete (checked)');
+  await page.setViewportSize({ width: 320, height: 760 });
+  await expect(page.locator('.diagram-control-list')).toBeVisible();
+  await expect(check).toBeFocused();
 });

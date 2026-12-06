@@ -35,7 +35,7 @@ function assistantRow(text: string, requestId = 'reply') {
   } as const;
 }
 
-test('starts with two deferred tools and two model-free commands', async ($, on) => {
+test('starts with three deferred tools and two model-free commands', async ($, on) => {
   const tools = [];
   const commands = [];
   on('tool.register', (_, e) => {
@@ -48,8 +48,44 @@ test('starts with two deferred tools and two model-free commands', async ($, on)
   });
   on('session.start', () => ({ cwd: workspace }));
   await $.session.start({ surface: 'desktop', cwd: workspace, isInteractive: true });
-  expect(tools).toEqual([['show_progress', true], ['show_presentation', true]]);
+  expect(tools).toEqual([['show_progress', true], ['show_question', true], ['show_presentation', true]]);
   expect(commands).toEqual(['presentation-demo', 'presentation-open']);
+});
+
+test('show_presentation carries the authoring cheat sheet and the question tool keeps the owner format', async ($, on) => {
+  const described: Record<string, any> = {};
+  on('tool.register', (_, e) => {
+    described[e.name] = e;
+    return { value: { tool: e.name } };
+  });
+  on('session.start', () => ({ cwd: workspace }));
+  on('fs.read', (_, e) => {
+    expect(e.path).toMatch(/\/runtime\/vendor\/AUTHORING_CHEATSHEET\.md$/);
+    return { value: '# Authoring cheat sheet marker' };
+  });
+  await $.session.start({ surface: 'desktop', cwd: workspace, isInteractive: true });
+  expect(described.show_presentation.description).toContain('# Authoring cheat sheet marker');
+  expect(described.show_presentation.description.length).toBeLessThan(16_384);
+  expect(Object.keys(described.show_presentation.inputSchema.properties)).toEqual(['presentationPath', 'presentationJson']);
+  expect(described.show_question.description).toContain('Why recommended');
+  expect(described.show_question.description).toContain('inline: true');
+  for (const name of ['show_question', 'show_progress']) {
+    expect(described[name].inputSchema.properties.inline).toEqual(expect.objectContaining({ type: 'boolean' }));
+  }
+  expect(described.show_question.inputSchema.required).toEqual(['question', 'options', 'why']);
+});
+
+test('adds a short session guidance section that names the tools to load', async ($, on) => {
+  on('prompt.compose', () => ({ sections: [{ id: 'base', text: 'Base prompt.', scope: 'shared' }] }));
+  const { sections } = await $.prompt.compose({
+    model: 'claude-sonnet-5-5', promptModel: 'claude-sonnet-5-5', surfaces: ['terminal'], tools: [], outputStyle: null, traits: [],
+  });
+  expect(sections.map(section => section.id)).toEqual(['base', 'session-visuals:visuals']);
+  const added = sections[1];
+  expect(added.scope).toBe('session');
+  expect(added.text).toContain('select:mcp__session-visuals__show_question,mcp__session-visuals__show_progress,mcp__session-visuals__show_presentation');
+  expect(added.text).toContain('inline: true');
+  expect(added.text.length).toBeLessThan(1_200);
 });
 
 test('renders the saved progress cover alongside the original reply', async ($, on) => {
@@ -270,4 +306,76 @@ test('an expanded tool result can restore its card after restarting', async ($, 
     await row.unmount();
   }
   expect(runs).toBe(1);
+});
+
+const questionTool = 'mcp__session-visuals__show_question';
+const question = {
+  question: 'Which sort order should the list open with?',
+  options: [
+    { label: 'Due date first', description: 'Shows what is next.', recommended: true },
+    { label: 'Newest first', description: 'No change.' },
+  ],
+  why: 'It answers what people ask first.',
+};
+const widget = '<h2 class="sr-only">Which sort order?</h2><div>fragment</div>';
+
+test('a question runs the question mode and strips inline before the renderer sees it', async ($, on) => {
+  on('session.root', () => ({ value: workspace }));
+  on('process.run', (_, e) => {
+    expect(e.argv.slice(2)).toEqual(['question', workspace]);
+    expect(JSON.parse(e.init.stdin)).toEqual(question);
+    return rendererReply({ widget });
+  });
+  expect((await $.tool.run({ tool: questionTool, ...question })).result).toBe(link);
+  const inline = await $.tool.run({ tool: questionTool, ...question, inline: true });
+  const lines = inline.result!.split('\n');
+  expect(lines).toHaveLength(3);
+  expect(lines[0]).toContain('widget_code');
+  expect(lines[1]).toBe(widget);
+  expect(lines[2]).toBe(link);
+});
+
+test('inline progress returns the fragment before the link and a bare call returns only the link', async ($, on) => {
+  on('session.root', () => ({ value: workspace }));
+  on('process.run', (_, e) => {
+    expect(JSON.parse(e.init.stdin)).toEqual(progress);
+    return rendererReply({ widget });
+  });
+  expect((await $.tool.run({ tool, ...progress })).result).toBe(link);
+  expect((await $.tool.run({ tool, ...progress, inline: false })).result).toBe(link);
+  const inline = await $.tool.run({ tool, ...progress, inline: true });
+  expect(inline.result!.endsWith(`\n${widget}\n${link}`)).toBe(true);
+});
+
+test('a free-form deck never returns a widget, even when the renderer sends one', async ($, on) => {
+  on('session.root', () => ({ value: workspace }));
+  on('process.run', () => rendererReply({ widget }));
+  const answer = await $.tool.run({ tool: 'mcp__session-visuals__show_presentation', presentationJson: '{}' });
+  expect(answer.result).toBe(link);
+});
+
+test('rejects a malformed widget instead of passing it on', async ($, on) => {
+  let bad: unknown = 'two\nlines';
+  on('session.root', () => ({ value: workspace }));
+  on('process.run', () => rendererReply({ widget: bad }));
+  for (bad of ['two\nlines', 'x'.repeat(32_769), 7]) {
+    const answer = await $.tool.run({ tool: questionTool, ...question, inline: true });
+    expect(answer.deny).toContain('incomplete result');
+  }
+});
+
+test('the card is drawn from the link on the last line of an inline result', async ($, on) => {
+  on('session.root', () => ({ value: workspace }));
+  on('process.run', (_, e) => {
+    expect(e.argv.slice(2)).toEqual(['load', workspace, id]);
+    return rendererReply();
+  });
+  const text = `Inline widget: pass the next line unchanged as widget_code to the host widget tool.\n${widget}\n${link}`;
+  const row = await $.ui.mount({
+    plugin: 'session-visuals', component: 'ToolResult', surface: 'desktop', requestId: 'inline-question',
+    props: { tool: questionTool, tool_use_id: 'q1', output: text, isExpanded: true, isErrored: false },
+  });
+  expect(await row.keepsBeneath()).toBe(true);
+  expect((await row.find({ type: 'Svg' }))?.props.source).toBe(svg);
+  await row.unmount();
 });

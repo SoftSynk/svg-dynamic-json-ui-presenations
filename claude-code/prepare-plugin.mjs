@@ -12,6 +12,7 @@ execFileSync(process.execPath, ['scripts/sync-contract.mjs', '--check'], { cwd: 
 const files = new Set([
   'AGENTS.md',
   'PRESENTATION_AGENT.md',
+  'AUTHORING_CHEATSHEET.md',
   'components/diagram.definitions.json',
   'components/registry.json',
   'design-system/DESIGN.md',
@@ -27,6 +28,9 @@ const files = new Set([
   'scripts/author-context.mjs',
   'scripts/sync-contract.mjs',
   'specifications/JSON_CONTRACT.md',
+  'studio/deck-file.mjs',
+  'studio/preview-html.mjs',
+  'studio/read-sized-file.mjs',
   'templates/registry.json',
 ]);
 

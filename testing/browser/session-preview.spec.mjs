@@ -70,6 +70,75 @@ test('multi-slide preview supports keyboard navigation and downloads the exact s
   expect(await readFile(await download.path(), 'utf8')).toBe(input);
 });
 
+test('offline playback opens at a linked slide, navigates by button and keyboard, and prints the full deck', async ({ page, context }) => {
+  const input = await readFile(new URL('../../examples/json/deck.json', import.meta.url), 'utf8');
+  const deck = render('deck', input);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(deck.previewPath).href + '#present-2');
+  const controls = page.getByRole('navigation', { name: 'Presentation controls' });
+  const count = controls.getByRole('status', { name: 'Slide position' });
+  const previous = controls.getByRole('button', { name: 'Previous' });
+  const next = controls.getByRole('button', { name: 'Next' });
+  await expect(page.getByRole('img')).toHaveCount(1);
+  await expect(count).toHaveText('2 / ' + deck.slideCount);
+  await expect(page.locator('#title-2')).toBeFocused();
+  await expect(controls.locator('.segments > span')).toHaveCount(deck.slideCount);
+  await next.click();
+  await expect(next).toBeDisabled();
+  await page.keyboard.press('ArrowLeft');
+  await expect(count).toHaveText('2 / ' + deck.slideCount);
+  await previous.click();
+  await expect(previous).toBeDisabled();
+  await page.keyboard.press('ArrowRight');
+  await expect(count).toHaveText('2 / ' + deck.slideCount);
+
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.locator('#slide-2 summary').click();
+  await expect(page.locator('#slide-2 details p')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('main>section:visible')).toHaveCount(deck.slideCount);
+  await expect(controls).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#slide-2$/u);
+  await expect(page.locator('#title-2')).toBeFocused();
+  await expect(page.getByRole('img')).toHaveCount(deck.slideCount);
+  await page.getByRole('link', { name: 'Present', exact: true }).click();
+  await expect(count).toHaveText('2 / ' + deck.slideCount);
+  await page.getByRole('link', { name: 'Exit presentation' }).click();
+  await expect(controls).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('an exported illustrated deck opens in playback and can be enlarged on a phone offline', async ({ page, context }) => {
+  const exporter = fileURLToPath(new URL('../../scripts/present.mjs', import.meta.url));
+  const source = fileURLToPath(new URL('../../examples/json/illustrated-architecture.json', import.meta.url));
+  const output = join(workspace, 'illustrated-walkthrough.html');
+  execFileSync(process.execPath, [exporter, source, output]);
+  await context.setOffline(true);
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.goto(pathToFileURL(output).href);
+  await expect(page.getByRole('status', { name: 'Slide position' })).toHaveText('1 / 3');
+  const artwork = page.locator('#slide-1 .artwork');
+  const zoom = page.getByRole('checkbox', { name: 'Enlarge artwork' });
+  await zoom.check();
+  await expect(artwork).toBeFocused();
+  expect(await artwork.evaluate(el => el.scrollWidth)).toBeGreaterThan(700);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => artwork.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => artwork.evaluate(el => el.scrollLeft)).toBe(0);
+  await expect(page).toHaveURL(/#present-1$/u);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await zoom.uncheck();
+  expect(await artwork.evaluate(el => el.scrollWidth === el.clientWidth)).toBe(true);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('status', { name: 'Slide position' })).toHaveText('2 / 3');
+});
+
 test('the blocker and next action are visible on the first phone screen of a busy session', async ({ page }) => {
   const progress = {
     title: 'Checkout release',

@@ -1,0 +1,156 @@
+{
+  "version": "1.0",
+  "title": "Decision question",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "question",
+      "title": "Which sort order should the shared task list open with?",
+      "subtitle": "Question 1 of 4",
+      "aspect": "auto",
+      "root": {
+        "id": "decision",
+        "type": "stack",
+        "props": {
+          "gap": "normal"
+        },
+        "children": [
+          {
+            "id": "context",
+            "type": "text",
+            "props": {
+              "text": "The list currently opens in the order tasks were created. Teams say they scroll past finished work to find what is due next."
+            }
+          },
+          {
+            "id": "sketch",
+            "type": "section",
+            "props": {
+              "title": "Sketch",
+              "description": "A rough layout of what the choice changes, not a final design.",
+              "gap": "compact"
+            },
+            "children": [
+              {
+                "id": "sketch-panels",
+                "type": "grid",
+                "props": {
+                  "columns": 2
+                },
+                "children": [
+                  {
+                    "id": "panel-1",
+                    "type": "card",
+                    "props": {
+                      "title": "Newest first today"
+                    },
+                    "children": [
+                      {
+                        "id": "panel-1-row-1",
+                        "type": "text",
+                        "props": {
+                          "text": "Tasks",
+                          "variant": "heading"
+                        }
+                      },
+                      {
+                        "id": "panel-1-row-2",
+                        "type": "text",
+                        "props": {
+                          "text": "Finished tasks sit between open ones."
+                        }
+                      },
+                      {
+                        "id": "panel-1-row-3",
+                        "type": "callout",
+                        "props": {
+                          "text": "Next due task is hard to spot",
+                          "tone": "warning"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "panel-2",
+                    "type": "card",
+                    "props": {
+                      "title": "Due date first"
+                    },
+                    "children": [
+                      {
+                        "id": "panel-2-row-1",
+                        "type": "text",
+                        "props": {
+                          "text": "Tasks",
+                          "variant": "heading"
+                        }
+                      },
+                      {
+                        "id": "panel-2-row-2",
+                        "type": "badge",
+                        "props": {
+                          "label": "Due tomorrow",
+                          "tone": "info"
+                        }
+                      },
+                      {
+                        "id": "panel-2-row-3",
+                        "type": "badge",
+                        "props": {
+                          "label": "[ Sort by ]",
+                          "tone": "info"
+                        }
+                      },
+                      {
+                        "id": "panel-2-row-4",
+                        "type": "text",
+                        "props": {
+                          "text": "Finished tasks move to the bottom."
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "options",
+            "type": "comparison",
+            "props": {
+              "items": [
+                {
+                  "title": "Recommended · Open with due date first",
+                  "tone": "success",
+                  "description": "Shows what needs attention next. Tasks without a date go last.",
+                  "points": []
+                },
+                {
+                  "title": "Alternative · Keep newest first",
+                  "tone": "neutral",
+                  "description": "No change. Familiar, but finished work stays in the way.",
+                  "points": []
+                },
+                {
+                  "title": "Alternative · Remember each person's last choice",
+                  "tone": "neutral",
+                  "description": "Fits everyone, but needs a stored setting and a first-time default.",
+                  "points": []
+                }
+              ]
+            }
+          },
+          {
+            "id": "why",
+            "type": "callout",
+            "props": {
+              "title": "Why recommended",
+              "text": "Due date answers the question people ask when they open the list, and it needs no new setting.",
+              "tone": "success"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

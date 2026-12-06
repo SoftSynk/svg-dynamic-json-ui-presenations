@@ -76,6 +76,9 @@ export default function App({ example }) {
             <Braces size={16} aria-hidden="true" />Source
           </Button>
         </div>
+        {studio.draftWarning && (
+          <p className="workspace-notice message" role="alert" data-kind="error">{studio.draftWarning}</p>
+        )}
         {studio.notice && (
           <p className="workspace-notice message" role={studio.notice.kind === 'error' ? 'alert' : 'status'}
             data-kind={studio.notice.kind}>{studio.notice.message}</p>

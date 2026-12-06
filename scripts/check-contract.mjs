@@ -27,7 +27,21 @@ function checkKeywords(definition) {
 
 checkKeywords(schema);
 assert.deepEqual(Object.keys(contracts).sort(), Object.keys(renderers).sort(), 'Renderer registry drift');
-assert.deepEqual([...iconNames].sort(), Object.keys(glyphs).sort(), 'Icon registry drift');
+const sortedIcons = [...iconNames].sort();
+assert.deepEqual(sortedIcons, Object.keys(glyphs).sort(), 'Icon registry drift');
+
+const props = type => contracts[type].propsSchema.properties;
+const iconFields = {
+  'icon.name': props('icon').name,
+  'card.icon': props('card').icon,
+  'hero.icon': props('hero').icon,
+  'flow.nodes[].icon': props('flow').nodes.items.properties.icon,
+  'tree.items[].icon': props('tree').items.items.properties.icon,
+  'comparison.items[].icon': props('comparison').items.items.properties.icon,
+};
+for (const [field, definition] of Object.entries(iconFields))
+  assert.deepEqual(definition?.enum?.toSorted(), sortedIcons, 'Icon allowlist drift: ' + field);
+
 const overrideNames = Object.keys(schema.properties.tokens.properties).sort();
 for (const theme of ['light', 'dark']) {
   assert.deepEqual(Object.keys(tokens[theme]).filter(name => name !== 'chart').sort(), overrideNames,

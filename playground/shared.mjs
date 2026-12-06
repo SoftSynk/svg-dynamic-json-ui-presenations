@@ -1,26 +1,27 @@
-import { parsePresentation } from '../rendering-engine/index.mjs';
 import { limits } from '../rendering-engine/validate.mjs';
-import { renderDraft } from '../studio/session.mjs';
 
 export const storageKey = 'visual-presentation-draft-v1';
-export { renderDraft };
-
-/**
- * Validate an editor snapshot and render its selected view.
- * @param {string} raw
- * @param {import('../studio/session.mjs').PreviewOptions} [opts]
- */
-export function evaluate(raw, opts = {}) {
-  return renderDraft(parsePresentation(raw), opts);
-}
+export const draftSaveWarning = 'Browser storage could not save this edit. Export JSON to keep a copy, or free storage and retry.';
 
 /** @param {string} raw */
 export function saveDraft(raw) {
-  try { localStorage.setItem(storageKey, raw); } catch { /* Storage may be unavailable on file origins. */ }
+  try {
+    localStorage.setItem(storageKey, raw);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function loadDraft() {
   try { return localStorage.getItem(storageKey); } catch { return null; }
+}
+
+/** @param {() => boolean} flushDraft */
+export function canReplaceDraft(flushDraft) {
+  return flushDraft() || window.confirm(
+    'Browser storage could not save this edit. Discard the edit and continue? Choose Cancel to keep editing or export JSON.',
+  );
 }
 
 /**
@@ -58,10 +59,6 @@ export function observeDraft(onChange, flush) {
     window.removeEventListener('pagehide', flush);
     document.removeEventListener('visibilitychange', onVisibilityChange);
   };
-}
-
-export function resetDraft() {
-  try { localStorage.removeItem(storageKey); } catch { /* Storage may be unavailable on file origins. */ }
 }
 
 /**
@@ -219,15 +216,6 @@ function scanHighlight(raw, limit) {
     result.push(['plain', raw.slice(plainStart)]);
   }
   return result;
-}
-
-/**
- * Identify JSON tokens without changing the original source text.
- * @param {string} raw
- * @returns {HighlightPieces}
- */
-export function highlightJson(raw) {
-  return scanHighlight(raw, Infinity) ?? [];
 }
 
 /**

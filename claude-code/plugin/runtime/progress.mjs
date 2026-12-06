@@ -1,33 +1,28 @@
+import { readJson } from './input.mjs';
 import { progressInputSchema, progressStatuses } from './progress-contract.mjs';
 import { schema } from './vendor/rendering-engine/contract.generated.mjs';
 
 const statusOrder = Object.keys(progressStatuses);
-const itemSchema = progressInputSchema.properties.items.items;
 const stack = (id, children) => ({ id, type: 'stack', props: { gap: 'compact' }, children });
 
 /**
- * Validate the compact progress input and compose one canonical slide.
- * The caller runs the engine's validator on the returned document.
+ * Validate the compact progress input.
  * @param {unknown} input
  */
-export function composeProgress(input) {
-  const summary = readRecord(input, progressInputSchema, '$');
-  const itemPath = '$/items';
-  const { minItems, maxItems } = progressInputSchema.properties.items;
-  if (!Array.isArray(summary.items) || summary.items.length < minItems || summary.items.length > maxItems) {
-    throw new Error(`${itemPath}: include ${minItems} to ${maxItems} work items.`);
-  }
-  const items = summary.items.map((rawItem, index) => {
-    const location = `${itemPath}/${index}`;
-    const item = readRecord(rawItem, itemSchema, location);
+export function readProgress(input) {
+  const progress = readJson(input, progressInputSchema);
+  progress.items.forEach((item, index) => {
     if (item.status === 'done' && !item.evidence) {
-      throw new Error(`${location}/evidence: include an observed result or source for done, or use unverified.`);
+      throw new Error(`$/items/${index}/evidence: include an observed result or source for done, or use unverified.`);
     }
-    return item;
   });
-  items.sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status));
+  progress.items.sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status));
+  return progress;
+}
 
-  const outcomes = items.map(item => {
+/** Compose one canonical slide from validated progress. */
+export function progressDeck(summary) {
+  const outcomes = summary.items.map(item => {
     const { label, tone } = progressStatuses[item.status];
     const description = [item.detail, item.evidence && `Evidence · ${item.evidence}`].filter(Boolean).join('\n');
     return { title: `${label} · ${item.label}`, tone, ...(description && { description }) };
@@ -48,6 +43,9 @@ export function composeProgress(input) {
     slides: [{ id: 'progress', root: stack('work-progress', children) }],
   };
 }
+
+/** Validate the compact progress input and compose one canonical slide. */
+export const composeProgress = input => progressDeck(readProgress(input));
 
 /** Reduce an oversized session cover to its requested action and highest-priority outcome. */
 export function compactProgressCover(doc) {
@@ -79,38 +77,4 @@ export function compactProgressCover(doc) {
     version: doc.version, title: doc.title, theme: doc.theme, tokens: doc.tokens,
     slides: [{ id: 'cover', root: stack('work-progress', children) }],
   };
-}
-
-function readRecord(value, schema, location) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`${location}: expected an object.`);
-  }
-  for (const key of Object.keys(value)) {
-    if (!Object.hasOwn(schema.properties, key)) {
-      throw new Error(`${location}: contains an unsupported field. Allowed fields are ${Object.keys(schema.properties).join(', ')}.`);
-    }
-  }
-  const output = {};
-  for (const [key, rule] of Object.entries(schema.properties)) {
-    const field = `${location}/${key}`;
-    if (!Object.hasOwn(value, key)) {
-      if (schema.required.includes(key)) throw new Error(`${field}: required.`);
-      continue;
-    }
-    if (rule.type === 'array') {
-      output[key] = value[key];
-      continue;
-    }
-    const raw = value[key];
-    if (rule.enum) {
-      if (!rule.enum.includes(raw)) throw new Error(`${field}: expected ${rule.enum.join(', ')}.`);
-      output[key] = raw;
-      continue;
-    }
-    if (typeof raw !== 'string' || !raw.trim() || [...raw].length > rule.maxLength) {
-      throw new Error(`${field}: enter 1 to ${rule.maxLength} characters.`);
-    }
-    output[key] = raw.trim().replace(/[\t\r\n ]+/gu, ' ');
-  }
-  return output;
 }

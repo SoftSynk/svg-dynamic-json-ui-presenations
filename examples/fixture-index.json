@@ -728,6 +728,30 @@
     "slide": 1
   },
   {
+    "source": "examples/json/decision-question.json",
+    "svg": "examples/svg/decision-question--s1--840--light.svg",
+    "width": 840,
+    "height": 751,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/decision-question.json",
+    "svg": "examples/svg/decision-question--s1--360--light.svg",
+    "width": 360,
+    "height": 1296,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/decision-question.json",
+    "svg": "examples/svg/decision-question--s1--840--dark.svg",
+    "width": 840,
+    "height": 751,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
     "source": "examples/json/deck.json",
     "svg": "examples/svg/deck--s1--840--light.svg",
     "width": 840,
@@ -1046,6 +1070,78 @@
     "height": 586,
     "theme": "dark",
     "slide": 1
+  },
+  {
+    "source": "examples/json/illustrated-architecture.json",
+    "svg": "examples/svg/illustrated-architecture--s1--840--light.svg",
+    "width": 840,
+    "height": 385,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/illustrated-architecture.json",
+    "svg": "examples/svg/illustrated-architecture--s1--360--light.svg",
+    "width": 360,
+    "height": 165,
+    "theme": "light",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/illustrated-architecture.json",
+    "svg": "examples/svg/illustrated-architecture--s1--840--dark.svg",
+    "width": 840,
+    "height": 385,
+    "theme": "dark",
+    "slide": 1
+  },
+  {
+    "source": "examples/json/illustrated-architecture.json",
+    "svg": "examples/svg/illustrated-architecture--s2--840--light.svg",
+    "width": 840,
+    "height": 385,
+    "theme": "light",
+    "slide": 2
+  },
+  {
+    "source": "examples/json/illustrated-architecture.json",
+    "svg": "examples/svg/illustrated-architecture--s2--360--light.svg",
+    "width": 360,
+    "height": 165,
+    "theme": "light",
+    "slide": 2
+  },
+  {
+    "source": "examples/json/illustrated-architecture.json",
+    "svg": "examples/svg/illustrated-architecture--s2--840--dark.svg",
+    "width": 840,
+    "height": 385,
+    "theme": "dark",
+    "slide": 2
+  },
+  {
+    "source": "examples/json/illustrated-architecture.json",
+    "svg": "examples/svg/illustrated-architecture--s3--840--light.svg",
+    "width": 840,
+    "height": 385,
+    "theme": "light",
+    "slide": 3
+  },
+  {
+    "source": "examples/json/illustrated-architecture.json",
+    "svg": "examples/svg/illustrated-architecture--s3--360--light.svg",
+    "width": 360,
+    "height": 165,
+    "theme": "light",
+    "slide": 3
+  },
+  {
+    "source": "examples/json/illustrated-architecture.json",
+    "svg": "examples/svg/illustrated-architecture--s3--840--dark.svg",
+    "width": 840,
+    "height": 385,
+    "theme": "dark",
+    "slide": 3
   },
   {
     "source": "examples/json/roadmap.json",

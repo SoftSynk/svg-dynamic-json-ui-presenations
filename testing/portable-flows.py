@@ -35,6 +35,9 @@ class PortableFlows(unittest.TestCase):
         self.context = self.browser.new_context(accept_downloads=True, offline=True)
         self.addCleanup(self.context.close)
         self.page = self.context.new_page()
+        page_errors = []
+        self.page.on("pageerror", lambda error: page_errors.append(str(error)))
+        self.addCleanup(self.assertEqual, page_errors, [])
         self.page.goto(OFFLINE, wait_until="domcontentloaded")
         self.valid_preview()
 
@@ -58,7 +61,84 @@ class PortableFlows(unittest.TestCase):
         self.page.locator("#reset").click()
         expect(self.page.locator("#examples")).not_to_have_value("")
         expect(self.page.locator("#reference")).to_be_visible()
-        self.assertIsNone(self.page.evaluate("key => localStorage.getItem(key)", STORAGE_KEY))
+        self.assertEqual(self.page.evaluate("key => localStorage.getItem(key)", STORAGE_KEY), draft)
+
+    def test_quota_failure_without_previous_draft(self):
+        self.check_failed_save(None)
+
+    def test_quota_failure_with_previous_draft(self):
+        self.check_failed_save((ROOT / "examples/json/bindings.json").read_text())
+
+    def check_failed_save(self, earlier):
+        editor = self.page.locator("#json")
+        restore = self.page.locator("#restore")
+        initial = editor.input_value()
+        if earlier is not None:
+            editor.fill(earlier)
+            expect(restore).to_be_enabled()
+        discard = False
+        dialogs = []
+
+        def answer(dialog):
+            dialogs.append(dialog.message)
+            if discard:
+                dialog.accept()
+            else:
+                dialog.dismiss()
+
+        self.page.on("dialog", answer)
+        raw = json.dumps({**json.loads(initial), "title": "Keep the pending source"})
+        self.page.evaluate("""([key, raw]) => {
+          const write = Storage.prototype.setItem;
+          window.failDraftWrite = true;
+          Storage.prototype.setItem = function (name, value) {
+            if (window.failDraftWrite && name === key) throw new DOMException('Storage is full', 'QuotaExceededError');
+            write.call(this, name, value);
+          };
+          const editor = document.querySelector('#json');
+          editor.value = raw;
+          editor.dispatchEvent(new InputEvent('input', {bubbles: true}));
+          document.querySelector('#reset').click();
+        }""", [STORAGE_KEY, raw])
+        warning = self.page.locator("#draftWarning")
+        expect(warning).to_be_visible()
+        expect(editor).to_have_value(raw)
+        expect(self.page.locator("#canvas svg title")).to_have_text("Keep the pending source")
+        self.assertEqual(len(dialogs), 1)
+        self.assertIn("Discard the edit", dialogs[0])
+        if earlier is None:
+            expect(restore).to_be_disabled()
+        else:
+            expect(restore).to_be_enabled()
+            restore.click()
+            expect(editor).to_have_value(raw)
+        self.assertEqual(self.page.evaluate("key => localStorage.getItem(key)", STORAGE_KEY), earlier)
+        with self.page.expect_download() as downloaded:
+            self.page.locator("#exportJson").click()
+        self.assertEqual(Path(downloaded.value.path()).read_bytes(), raw.encode("utf-8"))
+        expect(warning).to_be_visible()
+
+        discard = True
+        self.page.locator("#reset").click()
+        expect(editor).to_have_value(initial)
+        expect(warning).to_be_hidden()
+        self.assertEqual(self.page.evaluate("key => localStorage.getItem(key)", STORAGE_KEY), earlier)
+        if earlier is not None:
+            restore.click()
+            expect(editor).to_have_value(earlier)
+
+        prompt_count = len(dialogs)
+        editor.fill(raw)
+        expect(warning).to_be_visible()
+        self.page.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))")
+        self.page.evaluate("window.failDraftWrite = false")
+        self.page.locator("#reset").click()
+        expect(editor).to_have_value(initial)
+        expect(warning).to_be_hidden()
+        self.assertEqual(self.page.evaluate("key => localStorage.getItem(key)", STORAGE_KEY), raw)
+        restore.click()
+        expect(editor).to_have_value(raw)
+        self.assertEqual(len(dialogs), prompt_count)
 
     def test_draft_is_saved_when_only_the_preview_override_fails(self):
         self.page.locator("#theme").select_option("dark")
@@ -106,6 +186,77 @@ class PortableFlows(unittest.TestCase):
         expect(chooser).to_be_visible()
         chooser.select_option("composition")
         expect(self.page.locator("#canvas svg > title")).to_have_text("Settings validation")
+        self.page.locator("#themeToggle").click()
+        expect(self.page.locator("html")).to_have_attribute("data-theme", "dark")
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2"))
+
+    def test_slide_controls_and_invalid_edit_preserve_the_displayed_artwork(self):
+        self.page.locator("#examples").select_option("deck")
+        self.page.locator("#slide").select_option("2")
+        canvas = self.page.locator("#canvas svg")
+        expect(canvas.locator("title")).to_have_text("Implementation sequence")
+        self.page.locator("#width").select_option("840")
+        self.page.locator("#aspect").select_option("1:1")
+        self.page.locator("#theme").select_option("dark")
+        expect(canvas).to_have_attribute("width", "840")
+        expect(canvas).to_have_attribute("height", "840")
+        expect(canvas.locator("rect").first).to_have_attribute("fill", "#171717")
+
+        artwork = canvas.evaluate("svg => svg.outerHTML")
+        self.page.locator("#json").fill("{")
+        expect(self.page.locator("#status")).to_have_attribute("data-state", "invalid")
+        self.assertEqual(canvas.evaluate("svg => svg.outerHTML"), artwork)
+        self.page.locator("#reset").click()
+        self.valid_preview()
+
+    def test_mobile_diagram_checks_adapt_to_both_dimensions_and_resize(self):
+        mobile = self.browser.new_context(
+            viewport={"width": 320, "height": 760}, is_mobile=True, has_touch=True, offline=True
+        )
+        self.addCleanup(mobile.close)
+        page = mobile.new_page()
+        page.goto(OFFLINE)
+        page.locator("#examples").select_option("engineering-reference")
+        page.locator("#slide").select_option("13")
+        wide = page.get_by_role("checkbox", name="Required tests passed", exact=True)
+        expect(wide).to_have_count(1)
+        expect(page.locator("#checkControls")).to_have_class("diagram-check-list")
+        wide.tap()
+        expect(page.locator("#transcript")).to_contain_text("Required tests passed (unchecked)")
+
+        page.get_by_role("button", name="Editor", exact=True).tap()
+        expect(page.locator("#sourcePanel")).to_be_visible()
+        expect(page.locator("#previewPanel")).to_be_hidden()
+        page.locator("#json").fill(json.dumps({
+            "version": "1.0", "title": "Review", "slides": [{"id": "slide", "root": {
+                "id": "diagram", "type": "diagram", "props": {
+                    "width": 400, "height": 240, "fullBleed": True,
+                    "checks": [{"id": "review", "label": "Review complete", "x": 10, "y": 10,
+                                "width": 48, "height": 120}],
+                    "elements": [{"type": "text", "text": "Review complete", "x": 10, "y": 30, "size": 20}],
+                },
+            }}],
+        }))
+        expect(page.locator("#status")).to_have_attribute("data-state", "valid")
+        page.get_by_role("button", name="Preview", exact=True).tap()
+        expect(page.locator("#previewPanel")).to_be_visible()
+        expect(page.locator("#sourcePanel")).to_be_hidden()
+        page.locator("#width").select_option("840")
+        narrow = page.get_by_role("checkbox", name="Review complete", exact=True)
+        expect(narrow).to_have_count(1)
+        expect(page.locator("#checkControls")).to_have_class("diagram-check-list")
+        target = narrow.bounding_box()
+        self.assertGreaterEqual(min(target["width"], target["height"]), 44)
+        narrow.focus()
+        narrow.press("Space")
+        expect(narrow).not_to_be_checked()
+        expect(page.locator("#transcript")).to_contain_text("Review complete (unchecked)")
+        page.set_viewport_size({"width": 660, "height": 760})
+        expect(page.locator("#checkControls")).to_have_class("diagram-controls")
+        expect(narrow).to_have_count(1)
+        expect(narrow).to_be_focused()
+        page.keyboard.press("Space")
+        expect(page.locator("#transcript")).to_contain_text("Review complete (checked)")
 
     def test_preview_failure_keeps_valid_deck_navigation_available(self):
         chart = json.loads((ROOT / "examples/json/component-chart.json").read_text())
@@ -212,6 +363,15 @@ class PortableFlows(unittest.TestCase):
         self.assertEqual((width, height), (int(svg.get("width")) * 2, int(svg.get("height")) * 2))
         self.assertLessEqual(width * height, 16_000_000)
 
+        # Restore the downloaded JSON through the native file input after switching decks.
+        self.page.locator("#examples").select_option("bindings")
+        expect(self.page.locator("#canvas svg title")).to_have_text("Runtime data binding")
+        self.page.locator("#import").set_input_files(
+            {"name": "presentation.json", "mimeType": "application/json", "buffer": files["Json"]}
+        )
+        expect(self.page.locator("#json")).to_have_value(files["Json"].decode("utf-8"))
+        expect(self.page.locator("#canvas svg title")).to_have_text(svg.find("{http://www.w3.org/2000/svg}title").text)
+
     def test_offline_content_security_policy_blocks_untrusted_inline_script(self):
         self.page.evaluate(
             """
@@ -307,9 +467,15 @@ class PortableFlows(unittest.TestCase):
 
             restore.click()
             expect(second.locator("#canvas svg title")).to_have_text("Runtime data binding")
+            latest = json.dumps({**json.loads(draft), "title": "Newer source from the second tab"})
+            editor.fill(latest)
+            expect(second.locator("#canvas svg title")).to_have_text("Newer source from the second tab")
             first.locator("#reset").click()
-            expect(restore).to_be_disabled()
-            expect(editor).to_have_value(draft)
+            expect(first.locator("#json")).to_have_value(original_source)
+            expect(restore).to_be_enabled()
+            first.locator("#restore").click()
+            expect(first.locator("#json")).to_have_value(latest)
+            expect(editor).to_have_value(latest)
 
 
 if __name__ == "__main__":

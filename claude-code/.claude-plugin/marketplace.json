@@ -6,7 +6,7 @@
     {
       "name": "session-visuals",
       "source": "./plugin",
-      "description": "Show session progress and presentation decks in the Claude Code transcript.",
+      "description": "Show decision questions, session progress and presentation decks in the Claude Code transcript.",
       "engines": { "claude-code": ">=2.1.330" }
     }
   ]
