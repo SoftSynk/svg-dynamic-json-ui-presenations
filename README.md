@@ -4,8 +4,6 @@
 
 **[Try it in your browser](https://softsynk.github.io/svg-dynamic-json-ui-presenations/)** · [Download the offline editor](https://github.com/softsynk/svg-dynamic-json-ui-presenations/releases/latest/download/offline.html) · [Create a playable deck](#create-an-illustrated-presentation-from-a-brief) · [Render from JavaScript](#render-a-slide-from-code) · [Use in Claude Code](#using-with-claude)
 
-The `main` branch includes the standalone `npm run present` exporter, the illustrated architecture example, and the Claude decision-question tool. The latest tagged download is [v1.1.0](https://github.com/SoftSynk/svg-dynamic-json-ui-presenations/releases/tag/v1.1.0).
-
 ## Try it
 
 1. **Start with an example** below, or select **Import** to open a `.json` file.
@@ -14,6 +12,7 @@ The `main` branch includes the standalone `npm run present` exporter, the illust
 
 | Make a | Start with |
 | --- | --- |
+| Illustrated walkthrough | [Three-slide architecture tour](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=illustrated-architecture) |
 | System diagram | [Request flow](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=architecture) |
 | Dashboard | [Platform metrics](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=dashboard) |
 | Roadmap | [Engineering milestones](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=roadmap) |

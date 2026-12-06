@@ -52,7 +52,7 @@ Progress and presentation generation use the current Claude session. The rendere
 
 Each artifact has its own directory under `.claude/presentations/` in the active workspace. Open `preview.html` offline and choose **Present** for a multi-slide deck. Previous, Next and the arrow keys move between slides. Escape returns to reading. The preview includes each slide’s transcript and the editable source download. You can also import `presentation.json` into the [studio](https://softsynk.github.io/svg-dynamic-json-ui-presenations/).
 
-Restoring a card in an older chat checks its saved files against the current renderer. If that check fails, open the saved HTML or render the JSON again.
+Restoring a card in an older chat checks its saved files against the current renderer. If a renderer update changes the preview, open the saved HTML from the original chat or run `/presentation-open` with the path to its saved `presentation.json` to create a fresh card.
 
 After updating the clone, rerun `npm --prefix claude-code run prepare:plugin` from its root, then start a new Code session or run `/reload-plugins`. Run `npm --prefix claude-code run check:bundle` to verify source parity. Adapter and packaging tests run with `npm --prefix claude-code test`. [Plugin loading](https://code.claude.com/docs/en/plugins/loading#in-place-and-copied-plugins)
 

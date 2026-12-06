@@ -69,11 +69,12 @@ test('session retries failed saves and leaves a settled draft alone', () => {
   let attempts = 0;
   const session = createPresentationSession(() => ++attempts === 3);
   const source = { raw: deck, persist: true, referenceId: '' };
-  assert.equal(session.flushDraft(source), false);
-  assert.equal(session.flushDraft(source), false);
-  assert.equal(session.flushDraft(source), true);
-  assert.equal(session.flushDraft(source), true);
-  assert.equal(session.flushDraft({ ...source, raw: '{' }), true);
+  assert.equal(session.flushDraft(source), 'storage-unavailable');
+  assert.equal(session.flushDraft(source), 'storage-unavailable');
+  assert.equal(session.flushDraft(source), 'ready');
+  assert.equal(session.flushDraft(source), 'ready');
+  assert.equal(session.flushDraft({ ...source, raw: '{' }), 'invalid-source');
+  assert.equal(session.flushDraft({ ...source, raw: '{', persist: false }), 'ready');
   assert.equal(attempts, 3);
 });
 

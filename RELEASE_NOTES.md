@@ -1,16 +1,20 @@
 # Visual Studio releases
 
-## Unreleased
+## 1.2.0 candidate
 
 - Reset reloads the selected example and retains the browser recovery draft. Both editors keep a valid edit available for export when storage is full. Diagram controls remain usable when the drawing is scaled down, and Studio links can open component examples directly.
 - Dominant pie slices remain visible for highly skewed values. Enlarged artwork supports keyboard panning across Chromium, Firefox and WebKit.
+- Replacing unfinished JSON asks for confirmation and preserves the last valid draft. The offline editor reports failed example loads even with its source panel hidden.
+- Presentation controls stay within reach on short screens, including on slides with tall artwork. The standalone exporter accepts UTF-8 JSON with a byte order mark and keeps the exact source bytes in the download.
 - The build checks fixture bytes and inventory, all six icon fields and the portable editor script. Distribution checks exercise the selected adapter and exporter sources, and an existing versioned archive is protected from conflicting publication.
 
 - Illustrated walkthroughs can be authored from a brief and exported with `npm run present -- input.json output.html`. The self-contained file opens in slide playback and includes the editable JSON. Multi-slide Claude previews offer the same player through **Present**. Re-export an older deck to use the new controls.
 
 - Session Visuals adds `show_question`, a one-call tool that lays out a decision as an options card: question, context, a recommended option first, alternatives, why, and an optional sketch of up to three panels of mock rows. A neutral decision-question template joins the template registry.
 - Session Visuals names its tools in a short session note, so a session finds them without a slash command, and adds `/session-visuals:question`. `show_question` and `show_progress` accept `inline: true` and return an HTML fragment for an inline widget tool, falling back to the link.
-- The authoring cheat sheet (`AUTHORING_CHEATSHEET.md`) replaces the five-file reading path for free-form decks and is tested against the registry, schema, icon list and limits. The plugin version is unchanged; bump it when this ships.
+- Session Visuals 0.4.0 includes an authoring cheat sheet (`AUTHORING_CHEATSHEET.md`) for free-form decks. Tests check it against the registry, schema, icon list and limits.
+
+Local acceptance passed 255 Node tests, 148 browser tests, 19 portable editor tests, 11 packaging regressions and 21 native Claude hook tests. Seventeen browser cases were skipped by profile. The browser matrix included Chromium, Firefox, WebKit, branded Chrome and emulated Android and iPhone profiles. Physical devices, standalone Safari and Edge, manual screen-reader and low-end hardware checks, and live Claude Desktop card inspection remain open. [Release checklist](checklists/RELEASE.md)
 
 ## 1.1.0
 

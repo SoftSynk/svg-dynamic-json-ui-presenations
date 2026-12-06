@@ -20,6 +20,11 @@ function checkSize(raw) {
   return raw;
 }
 
+/** @param {string} raw */
+function parseSource(raw) {
+  return JSON.parse(checkSize(raw).replace(/^\uFEFF/u, ''));
+}
+
 /** @param {unknown} document @param {boolean} [compactDiagrams] */
 export function formatExample(document, compactDiagrams = false) {
   if (!compactDiagrams) return JSON.stringify(document, null, 2);
@@ -46,8 +51,7 @@ export function formatExample(document, compactDiagrams = false) {
 
 /** @param {string} raw */
 function readSource(raw) {
-  checkSize(raw);
-  const data = JSON.parse(raw);
+  const data = parseSource(raw);
   const tokens = Array.from(raw.matchAll(jsonToken), match => ({ value: match[0], start: match.index }));
   return { data, tokens };
 }
@@ -58,11 +62,11 @@ function readSource(raw) {
  * @returns {string}
  */
 export function formatJson(raw) {
-  JSON.parse(checkSize(raw));
-  const output = [];
+  parseSource(raw);
+  const output = raw.startsWith('\uFEFF') ? ['\uFEFF'] : [];
   let previous = '';
   let depth = 0;
-  let length = 0;
+  let length = output.length;
   for (const [value] of raw.matchAll(jsonToken)) {
     const closing = isClose(value);
     if (closing) depth -= 1;

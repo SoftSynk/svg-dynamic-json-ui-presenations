@@ -94,7 +94,7 @@ const playbackStyles = `
   .presenting>header,.presenting>footer,.presenting main>nav,.presenting .index,.presenting main>section:not(.current){display:none}
   .presenting main{padding-block:clamp(.75rem,3vw,2rem)}
   .presenting .artwork{border:0;border-radius:0}
-  .presenting .playback{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.55rem 1rem;border:0;padding:0;margin:1rem 0 .5rem}
+  .presenting .playback{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.55rem 1rem;position:sticky;bottom:0;z-index:1;border:0;background:var(--canvas);padding:.5rem 0 max(.5rem,env(safe-area-inset-bottom));margin:.5rem 0 0}
   .segments{grid-column:1/-1;display:flex;gap:clamp(1px,.4vw,4px)}
   .segments span{flex:1;min-width:0;height:3px;background:var(--border)}
   .segments .filled{background:var(--info)}

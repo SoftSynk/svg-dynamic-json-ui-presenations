@@ -1,7 +1,7 @@
 {
   "name": "session-visuals",
   "displayName": "Session Visuals",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Show decision questions, session progress and validated presentation decks in Claude Code Desktop.",
   "author": { "name": "Visual Studio" },
   "userConfig": {

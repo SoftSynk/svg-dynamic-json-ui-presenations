@@ -25,6 +25,7 @@ export const markup = `
 </div>
 <main class="workspace" id="workspace" tabindex="-1" data-mobile-view="preview">
   <p id="draftWarning" class="error" role="alert" hidden></p>
+  <p id="exampleError" class="error example-error" role="alert" hidden></p>
   <section class="editor" id="sourcePanel" aria-labelledby="editorHeading">
     <div class="section-head">
       <h2 id="editorHeading">Presentation JSON</h2>

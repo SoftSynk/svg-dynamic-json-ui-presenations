@@ -104,6 +104,46 @@ test('a failed example reset preserves the recoverable draft', async ({ page }) 
   await expect(studio.editor).toHaveValue(raw);
 });
 
+test('unfinished JSON stays editable until explicitly discarded', async ({ page }) => {
+  const studio = await openStudio(page);
+  const initial = await studio.editor.inputValue();
+  const earlier = JSON.stringify({ ...JSON.parse(initial), title: 'Recovery copy' });
+  const invalid = '{"unfinished":';
+  await studio.editor.fill(earlier);
+  await expect(studio.svgTitle).toHaveText('Recovery copy');
+  await studio.editor.fill(invalid);
+  await expect(studio.status).toHaveAttribute('data-state', 'invalid');
+
+  let discard = false;
+  const messages = [];
+  page.on('dialog', async dialog => {
+    messages.push(dialog.message());
+    if (discard) await dialog.accept();
+    else await dialog.dismiss();
+  });
+  await studio.select('Width').selectOption('360');
+  await studio.template.selectOption('dashboard');
+  await expect.poll(() => messages.length).toBe(1);
+  await expect(studio.template).toHaveValue('architecture');
+  await expect(studio.editor).toHaveValue(invalid);
+
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'presentation.json', mimeType: 'application/json', buffer: Buffer.from(initial),
+  });
+  await expect.poll(() => messages.length).toBe(2);
+  await studio.button('Restore draft').click();
+  await expect.poll(() => messages.length).toBe(3);
+  await expect(studio.editor).toHaveValue(invalid);
+  expect(messages.every(message => message.includes('The current JSON is invalid'))).toBe(true);
+
+  discard = true;
+  await studio.button('Reset example').click();
+  await expect(studio.editor).toHaveValue(initial);
+  await studio.button('Restore draft').click();
+  await expect(studio.editor).toHaveValue(earlier);
+  expect(messages).toHaveLength(4);
+});
+
 test('a view failure does not block navigation within a validated deck', async ({ page }) => {
   const studio = await openStudio(page);
   await studio.select('Width').selectOption('360');
@@ -242,6 +282,7 @@ test('same-origin tabs share the latest draft without replacing active source', 
   await other.editor.fill(JSON.stringify({ ...draft, title: 'Newer draft from another tab' }));
   await expect(other.svgTitle).toHaveText('Newer draft from another tab');
   await expect(studio.editor).toHaveValue('{');
+  page.once('dialog', dialog => dialog.accept());
   await restore.click();
   await expect(studio.svgTitle).toHaveText('Newer draft from another tab');
 

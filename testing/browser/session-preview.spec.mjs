@@ -139,6 +139,24 @@ test('an exported illustrated deck opens in playback and can be enlarged on a ph
   await expect(page.getByRole('status', { name: 'Slide position' })).toHaveText('2 / 3');
 });
 
+test('playback keeps navigation in reach on a short viewport with tall artwork', async ({ page, context }) => {
+  const input = await readFile(new URL('../../examples/json/visual-reference.json', import.meta.url), 'utf8');
+  const deck = render('deck', input);
+  await context.setOffline(true);
+  await page.setViewportSize({ width: 360, height: 480 });
+  await page.goto(pathToFileURL(deck.previewPath).href + '#present-1');
+
+  const next = page.getByRole('button', { name: 'Next' });
+  const art = page.locator('#slide-1 .artwork');
+  expect((await art.boundingBox()).height).toBeGreaterThan(480);
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await page.locator('#slide-1 summary').scrollIntoViewIfNeeded();
+  await expect(page.locator('#slide-1 summary')).toBeInViewport({ ratio: 1 });
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await next.click();
+  await expect(page.getByRole('status', { name: 'Slide position' })).toHaveText('2 / ' + deck.slideCount);
+});
+
 test('the blocker and next action are visible on the first phone screen of a busy session', async ({ page }) => {
   const progress = {
     title: 'Checkout release',

@@ -3,7 +3,7 @@ import {
   download, exportPng, readImport, fetchJson, fetchText, highlightEditorJson,
 } from './shared.mjs';
 import {
-  createPresentationSession, editDelay, exampleWidth, narrowPreviewQuery, preferredWidth,
+  createPresentationSession, editDelay, errorMessage, exampleWidth, narrowPreviewQuery, preferredWidth,
   needsCheckList, previewAspects, previewThemes, previewWidths, renderDraft, viewOptionLabel,
 } from '../studio/session.mjs';
 import { loadDiagramFont, withDiagramFont } from './diagram-font.mjs';
@@ -30,6 +30,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   const notice = byId('notice');
   const editorNotice = byId('editorNotice');
   const draftWarning = byId('draftWarning');
+  const exampleError = byId('exampleError');
   draftWarning.textContent = draftSaveWarning;
   const canvas = byId('canvas');
   const artwork = byId('artwork');
@@ -106,6 +107,11 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     else if (viewError) nextStatus = 'View error';
     if (status.textContent !== nextStatus) status.textContent = nextStatus;
     status.dataset.state = sourceError || viewError ? 'invalid' : 'valid';
+  }
+
+  function setExampleError(message = '') {
+    exampleError.hidden = !message;
+    exampleError.textContent = message;
   }
 
   function syncScroll() {
@@ -310,6 +316,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     sourceRevision++;
     notice.textContent = '';
     editorNotice.textContent = '';
+    setExampleError();
     draftWarning.hidden = true;
     if (firstSlide) {
       slide.value = '0';
@@ -326,6 +333,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     const selected = exampleCatalog?.get(catalog.value) ?? activeExample ?? exampleCatalog?.defaultEntry;
     if (!selected) return;
     const revision = ++sourceRevision;
+    setExampleError();
     try {
       const isReference = selected.category === 'reference';
       const url = assetBase + selected.source;
@@ -341,7 +349,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     } catch (error) {
       if (!disposed && revision === sourceRevision) {
         catalog.value = source.referenceId;
-        editorNotice.textContent = error.message;
+        setExampleError('Could not load ' + selected.title + '. ' + errorMessage(error));
         if (!last && !editor.value) status.textContent = 'Waiting for JSON';
       }
     }
@@ -371,6 +379,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     sourceRevision++;
     notice.textContent = '';
     editorNotice.textContent = '';
+    setExampleError();
     draftWarning.hidden = true;
     source = { ...source, raw: editor.value, persist: true };
     catalog.value = source.referenceId;
@@ -495,7 +504,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
       if (sourceRevision === 0) await selectExample();
     } catch (error) {
       if (!disposed) {
-        editorNotice.textContent = error.message;
+        setExampleError('Could not load the example catalog. ' + errorMessage(error));
         if (!last) status.textContent = 'Waiting for JSON';
       }
     }

@@ -206,8 +206,36 @@ class PortableFlows(unittest.TestCase):
         self.page.locator("#json").fill("{")
         expect(self.page.locator("#status")).to_have_attribute("data-state", "invalid")
         self.assertEqual(canvas.evaluate("svg => svg.outerHTML"), artwork)
+        self.page.once("dialog", lambda dialog: dialog.accept())
         self.page.locator("#reset").click()
         self.valid_preview()
+
+    def test_reset_confirms_replacement_of_unfinished_source(self):
+        editor = self.page.locator("#json")
+        initial = editor.input_value()
+        draft = (ROOT / "examples/json/bindings.json").read_text()
+        editor.fill(draft)
+        expect(self.page.locator("#canvas svg title")).to_have_text("Runtime data binding")
+        editor.fill('{"unfinished":')
+        expect(self.page.locator("#status")).to_have_attribute("data-state", "invalid")
+
+        messages = []
+
+        def keep_editing(dialog):
+            messages.append(dialog.message)
+            dialog.dismiss()
+
+        self.page.once("dialog", keep_editing)
+        self.page.locator("#reset").click()
+        self.assertEqual(len(messages), 1)
+        self.assertIn("The current JSON is invalid", messages[0])
+        expect(editor).to_have_value('{"unfinished":')
+
+        self.page.once("dialog", lambda dialog: dialog.accept())
+        self.page.locator("#reset").click()
+        expect(editor).to_have_value(initial)
+        self.page.locator("#restore").click()
+        expect(editor).to_have_value(draft)
 
     def test_mobile_diagram_checks_adapt_to_both_dimensions_and_resize(self):
         mobile = self.browser.new_context(
@@ -425,6 +453,32 @@ class PortableFlows(unittest.TestCase):
     def test_local_preview_serves_assets_and_keeps_private_project_files_out(self):
         with self.loopback_preview() as base_url:
             self.check_local_preview(base_url)
+
+    def test_failed_example_selection_is_visible_in_the_mobile_preview(self):
+        mobile = self.browser.new_context(
+            viewport={"width": 360, "height": 800}, is_mobile=True, has_touch=True
+        )
+        self.addCleanup(mobile.close)
+        page = mobile.new_page()
+        with self.loopback_preview() as base_url:
+            page.goto(base_url)
+            title = page.locator("#canvas svg title")
+            expect(title).to_have_text("AI system architecture")
+            route = "**/examples/json/dashboard.json"
+            page.route(route, lambda request: request.abort())
+            chooser = page.locator("#examples")
+            chooser.select_option("dashboard")
+            error = page.get_by_role("alert").filter(has_text="Could not load")
+            expect(error).to_be_visible()
+            expect(error).to_contain_text("Platform overview")
+            expect(page.locator("#sourcePanel")).to_be_hidden()
+            expect(chooser).to_have_value("architecture")
+            expect(title).to_have_text("AI system architecture")
+
+            page.unroute(route)
+            chooser.select_option("dashboard")
+            expect(title).to_have_text("Platform overview")
+            expect(error).to_have_count(0)
 
     def check_local_preview(self, base_url):
         with urlopen(base_url + "/playground", timeout=3) as redirect:

@@ -1,4 +1,4 @@
-import { parsePresentation, renderNormalized } from '../rendering-engine/index.mjs';
+import { limits, parsePresentation, renderNormalized } from '../rendering-engine/index.mjs';
 import { diagramArtboard } from '../rendering-engine/diagram.mjs';
 import { transcript } from '../rendering-engine/transcript.mjs';
 import { resolveTheme } from '../rendering-engine/validate.mjs';
@@ -11,10 +11,15 @@ export function renderDeckFile(source, options = {}) {
   const doc = parsePresentation(source);
   const title = doc.title.trim() || 'Presentation';
   function renderSlide(slideIndex, width) {
+    const artboard = diagramArtboard(doc.slides[slideIndex].root);
+    // Keep a fixed artboard at its authored size when scaling would exceed the height budget.
+    const renderWidth = artboard && artboard.height * width > limits.maxHeight * artboard.width
+      ? 'original' : width;
     try {
-      return renderNormalized(doc, { slideIndex, width });
+      return renderNormalized(doc, { slideIndex, width: renderWidth });
     } catch (error) {
-      throw new Error(`Slide ${slideIndex + 1} at ${width}px failed to render. ${error.message}`, { cause: error });
+      const size = renderWidth === 'original' ? `${artboard.width}px (authored width)` : `${width}px`;
+      throw new Error(`Slide ${slideIndex + 1} at ${size} failed to render. ${error.message}`, { cause: error });
     }
   }
   const opening = renderSlide(0, inlineWidth);

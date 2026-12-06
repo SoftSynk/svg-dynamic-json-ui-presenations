@@ -33,6 +33,7 @@ test('touch workspace opens in Preview and preserves source across pane switches
 
   await studio.button('Source').tap();
   await expect(studio.editor).toHaveValue('{');
+  page.once('dialog', dialog => dialog.accept());
   await studio.button('Reset example').tap();
   await expect(studio.status).toHaveAttribute('data-state', 'valid');
   expect(await fitsViewport(page)).toBe(true);

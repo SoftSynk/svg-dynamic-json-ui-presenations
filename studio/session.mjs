@@ -9,6 +9,7 @@ import { transcript } from '../rendering-engine/transcript.mjs';
 /** @typedef {ReturnType<typeof parsePresentation>} Document */
 /** @typedef {ReturnType<typeof renderDraft>} Rendered */
 /** @typedef {{ view: View, document: Document | undefined, last: Rendered | undefined, referenceId: string, error: string, sourceInvalid: boolean }} Evaluation */
+/** @typedef {'ready'|'invalid-source'|'storage-unavailable'} DraftFlush */
 
 export const editDelay = 160;
 export const narrowPreviewQuery = '(max-width: 36rem)';
@@ -132,10 +133,11 @@ export function createPresentationSession(save) {
         return { view: resolvedView, document: doc, last, referenceId, error: errorMessage(error), sourceInvalid: false };
       }
     },
-    /** Return false only if a valid, edited source still needs saving. @param {Source} source */
+    /** @param {Source} source @returns {DraftFlush} */
     flushDraft(source) {
-      if (!source.persist || settledDraft === source) return true;
-      return 'error' in validate(source) || settledDraft === source;
+      if (!source.persist || settledDraft === source) return 'ready';
+      if ('error' in validate(source)) return 'invalid-source';
+      return settledDraft === source ? 'ready' : 'storage-unavailable';
     },
   };
 }

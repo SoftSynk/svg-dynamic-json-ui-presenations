@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { limits } from '../rendering-engine/index.mjs';
+import { renderDeckFile } from '../studio/deck-file.mjs';
 import { readSizedFile } from '../studio/read-sized-file.mjs';
 
 test('standalone export preserves a 17-slide source and keeps the playable file on validation failure', async t => {
@@ -55,6 +56,34 @@ test('an opened source enforces the observed size, including concurrent appends 
   }
 });
 
+test('a tall fixed artboard exports at its authored size without changing normal previews', () => {
+  const diagram = (id, width, height) => ({
+    id,
+    root: {
+      id: `${id}-diagram`,
+      type: 'diagram',
+      props: {
+        width, height, fullBleed: true,
+        elements: [{ type: 'text', text: 'Steps', x: 4, y: 12, size: 12 }],
+      },
+    },
+  });
+  const document = {
+    version: '1.0',
+    title: 'Walkthrough',
+    slides: [
+      diagram('tower', 64, 4096),
+      diagram('landscape', 720, 480),
+      { id: 'notes', root: { id: 'note', type: 'text', props: { text: 'Notes' } } },
+    ],
+  };
+  const { opening, slides } = renderDeckFile(JSON.stringify(document));
+  assert.deepEqual([opening.width, opening.height], [64, 4096]);
+  assert.deepEqual([slides[0].wide.width, slides[0].wide.height], [64, 4096]);
+  assert.deepEqual([slides[1].wide.width, slides[1].wide.height], [840, 560]);
+  assert.deepEqual([slides[2].wide.width, slides[2].medium.width, slides[2].narrow.width], [840, 560, 360]);
+});
+
 test('standalone export accepts the byte limit and keeps its output on oversized or invalid UTF-8 input', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'presentation-limit-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
@@ -63,11 +92,15 @@ test('standalone export accepts the byte limit and keeps its output on oversized
   const script = fileURLToPath(new URL('../scripts/present.mjs', import.meta.url));
   const document = '{"version":"1.0","title":"Size","slides":[{"id":"s","root":{"id":"t","type":"text","props":{"text":"hi"}}}]}';
   const run = () => spawnSync(process.execPath, [script, source, output], { encoding: 'utf8' });
-  await writeFile(source, document.padEnd(limits.bytes));
+  const atByteLimit = '\uFEFF' + document.padEnd(limits.bytes - 3);
+  await writeFile(source, atByteLimit);
   const accepted = run();
   assert.equal(accepted.status, 0, accepted.stderr);
   const before = await readFile(output);
-  for (const invalid of [document.padEnd(limits.bytes + 1), Buffer.from([0xff])]) {
+  const download = before.toString('utf8').match(/href="data:application\/json;base64,([^"]+)"/);
+  assert.ok(download);
+  assert.deepEqual(Buffer.from(download[1], 'base64'), Buffer.from(atByteLimit));
+  for (const invalid of [atByteLimit + ' ', Buffer.from([0xff])]) {
     await writeFile(source, invalid);
     assert.notEqual(run().status, 0);
     assert.deepEqual(await readFile(output), before);

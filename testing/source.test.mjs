@@ -35,3 +35,11 @@ test('editing a token preserves text outside the effective override', () => {
   assert.deepEqual(JSON.parse(setThemeToken('{"tokens":{}}', 'text', '#123456')), { tokens: { text: '#123456' } });
   assert.throws(() => setThemeToken('{"tokens":[]}', 'text', '#123456'), /overrides must be an object/);
 });
+
+test('formatting and token editing preserve a leading UTF-8 byte order mark', () => {
+  const input = '\uFEFF' + String.raw`{"data":{"amount":9007199254740993}}`;
+  const formatted = formatJson(input);
+  assert.equal(formatted, '\uFEFF' + formatJson(input.slice(1)));
+  const updated = setThemeToken(input, 'text', '#123456');
+  assert.equal(updated, '\uFEFF' + setThemeToken(input.slice(1), 'text', '#123456'));
+});

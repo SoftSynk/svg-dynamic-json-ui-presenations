@@ -162,6 +162,7 @@ button { white-space: nowrap; }
 }
 
 .error { background: color-mix(in srgb, var(--danger) 8%, var(--canvas)); color: var(--danger); }
+.example-error { grid-column: 1 / -1; margin: 0; }
 .notice:not(:empty), .view-warning { background: var(--accent-soft); color: var(--muted); }
 .notice:empty { margin: 0; }
 .view-error { margin: 0 0 12px; }

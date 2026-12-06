@@ -510,7 +510,7 @@ export function parsePresentation(raw) {
     fail('$', 'payload too large');
   let doc;
   try {
-    doc = JSON.parse(raw);
+    doc = JSON.parse(raw.replace(/^\uFEFF/u, ''));
   } catch (e) {
     fail('$', `invalid JSON: ${e.message}`);
   }

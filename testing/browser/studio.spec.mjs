@@ -46,6 +46,7 @@ test('subpath build renders local assets and preserves preview on invalid edits'
   await expect(page.getByRole('alert').first()).toBeVisible();
   expect(await studio.svg.evaluate(svg => svg.outerHTML)).toBe(original);
 
+  page.once('dialog', dialog => dialog.accept());
   await studio.button('Reset example').click();
   await expect(studio.status).toHaveAttribute('data-state', 'valid');
   await expect(studio.svgTitle).toHaveText('Platform overview');

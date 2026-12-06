@@ -17,11 +17,14 @@ export function loadDraft() {
   try { return localStorage.getItem(storageKey); } catch { return null; }
 }
 
-/** @param {() => boolean} flushDraft */
+/** @param {() => import('../studio/session.mjs').DraftFlush} flushDraft */
 export function canReplaceDraft(flushDraft) {
-  return flushDraft() || window.confirm(
-    'Browser storage could not save this edit. Discard the edit and continue? Choose Cancel to keep editing or export JSON.',
-  );
+  const result = flushDraft();
+  if (result === 'ready') return true;
+  const reason = result === 'invalid-source'
+    ? 'The current JSON is invalid and could not be saved for recovery.'
+    : 'Browser storage could not save this edit.';
+  return window.confirm(reason + ' Discard the edit and continue? Choose Cancel to keep editing or export JSON.');
 }
 
 /**

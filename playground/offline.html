@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xn8gpPETJ9wbIqZQek6wcPxluxfc7QLPxNtNyeLOy6E='; style-src 'sha256-C0zlXhi9zKXx1LqdnXgkANGlNmYYkYdK9cdF0MtWtfE='; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K/3janda/Rop1fCbCDFoBVGyFBM6q9S03tZ7aolkFX4='; style-src 'sha256-0dXgOjPuRjOQkM5VyWjP46LoHCFARxWJRoMEIwL5AOg='; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'">
   <title>Visual Studio · Offline</title>
   <style>/* Studio interface tokens. Presentation colors and geometry belong to tokens.json. */
 :root, .studio {
@@ -488,6 +488,7 @@ button { white-space: nowrap; }
 }
 
 .error { background: color-mix(in srgb, var(--danger) 8%, var(--canvas)); color: var(--danger); }
+.example-error { grid-column: 1 / -1; margin: 0; }
 .notice:not(:empty), .view-warning { background: var(--accent-soft); color: var(--muted); }
 .notice:empty { margin: 0; }
 .view-error { margin: 0 0 12px; }
@@ -1253,7 +1254,7 @@ function parsePresentation(raw) {
     fail('$', 'payload too large');
   let doc;
   try {
-    doc = JSON.parse(raw);
+    doc = JSON.parse(raw.replace(/^\uFEFF/u, ''));
   } catch (e) {
     fail('$', `invalid JSON: ${e.message}`);
   }
@@ -1282,11 +1283,14 @@ function loadDraft() {
   try { return localStorage.getItem(storageKey); } catch { return null; }
 }
 
-/** @param {() => boolean} flushDraft */
+/** @param {() => import('../studio/session.mjs').DraftFlush} flushDraft */
 function canReplaceDraft(flushDraft) {
-  return flushDraft() || window.confirm(
-    'Browser storage could not save this edit. Discard the edit and continue? Choose Cancel to keep editing or export JSON.',
-  );
+  const result = flushDraft();
+  if (result === 'ready') return true;
+  const reason = result === 'invalid-source'
+    ? 'The current JSON is invalid and could not be saved for recovery.'
+    : 'Browser storage could not save this edit.';
+  return window.confirm(reason + ' Discard the edit and continue? Choose Cancel to keep editing or export JSON.');
 }
 
 /**
@@ -2974,6 +2978,7 @@ const {transcript}=__studioModule12;
 /** @typedef {ReturnType<typeof parsePresentation>} Document */
 /** @typedef {ReturnType<typeof renderDraft>} Rendered */
 /** @typedef {{ view: View, document: Document | undefined, last: Rendered | undefined, referenceId: string, error: string, sourceInvalid: boolean }} Evaluation */
+/** @typedef {'ready'|'invalid-source'|'storage-unavailable'} DraftFlush */
 
 const editDelay = 160;
 const narrowPreviewQuery = '(max-width: 36rem)';
@@ -3097,10 +3102,11 @@ function createPresentationSession(save) {
         return { view: resolvedView, document: doc, last, referenceId, error: errorMessage(error), sourceInvalid: false };
       }
     },
-    /** Return false only if a valid, edited source still needs saving. @param {Source} source */
+    /** @param {Source} source @returns {DraftFlush} */
     flushDraft(source) {
-      if (!source.persist || settledDraft === source) return true;
-      return 'error' in validate(source) || settledDraft === source;
+      if (!source.persist || settledDraft === source) return 'ready';
+      if ('error' in validate(source)) return 'invalid-source';
+      return settledDraft === source ? 'ready' : 'storage-unavailable';
     },
   };
 }
@@ -3210,6 +3216,7 @@ const markup = `
 </div>
 <main class="workspace" id="workspace" tabindex="-1" data-mobile-view="preview">
   <p id="draftWarning" class="error" role="alert" hidden></p>
+  <p id="exampleError" class="error example-error" role="alert" hidden></p>
   <section class="editor" id="sourcePanel" aria-labelledby="editorHeading">
     <div class="section-head">
       <h2 id="editorHeading">Presentation JSON</h2>
@@ -3324,6 +3331,11 @@ function checkSize(raw) {
   return raw;
 }
 
+/** @param {string} raw */
+function parseSource(raw) {
+  return JSON.parse(checkSize(raw).replace(/^\uFEFF/u, ''));
+}
+
 /** @param {unknown} document @param {boolean} [compactDiagrams] */
 function formatExample(document, compactDiagrams = false) {
   if (!compactDiagrams) return JSON.stringify(document, null, 2);
@@ -3350,8 +3362,7 @@ function formatExample(document, compactDiagrams = false) {
 
 /** @param {string} raw */
 function readSource(raw) {
-  checkSize(raw);
-  const data = JSON.parse(raw);
+  const data = parseSource(raw);
   const tokens = Array.from(raw.matchAll(jsonToken), match => ({ value: match[0], start: match.index }));
   return { data, tokens };
 }
@@ -3362,11 +3373,11 @@ function readSource(raw) {
  * @returns {string}
  */
 function formatJson(raw) {
-  JSON.parse(checkSize(raw));
-  const output = [];
+  parseSource(raw);
+  const output = raw.startsWith('\uFEFF') ? ['\uFEFF'] : [];
   let previous = '';
   let depth = 0;
-  let length = 0;
+  let length = output.length;
   for (const [value] of raw.matchAll(jsonToken)) {
     const closing = isClose(value);
     if (closing) depth -= 1;
@@ -3451,7 +3462,7 @@ return {themeTokenNames, formatExample, formatJson, setThemeToken};
 })();
 const __studioModule19=(()=>{
 const {saveDraft, observeDraft, draftSaveWarning, canReplaceDraft, download, exportPng, readImport, fetchJson, fetchText, highlightEditorJson}=__studioModule3;
-const {createPresentationSession, editDelay, exampleWidth, narrowPreviewQuery, preferredWidth, needsCheckList, previewAspects, previewThemes, previewWidths, renderDraft, viewOptionLabel}=__studioModule13;
+const {createPresentationSession, editDelay, errorMessage, exampleWidth, narrowPreviewQuery, preferredWidth, needsCheckList, previewAspects, previewThemes, previewWidths, renderDraft, viewOptionLabel}=__studioModule13;
 const {loadDiagramFont, withDiagramFont}=__studioModule15;
 const {diagramArtboard, diagramUsesInter}=__studioModule8;
 const {tokens}=__studioModule0;
@@ -3476,6 +3487,7 @@ function mountStudio(root, { assetBase = '../' } = {}) {
   const notice = byId('notice');
   const editorNotice = byId('editorNotice');
   const draftWarning = byId('draftWarning');
+  const exampleError = byId('exampleError');
   draftWarning.textContent = draftSaveWarning;
   const canvas = byId('canvas');
   const artwork = byId('artwork');
@@ -3552,6 +3564,11 @@ function mountStudio(root, { assetBase = '../' } = {}) {
     else if (viewError) nextStatus = 'View error';
     if (status.textContent !== nextStatus) status.textContent = nextStatus;
     status.dataset.state = sourceError || viewError ? 'invalid' : 'valid';
+  }
+
+  function setExampleError(message = '') {
+    exampleError.hidden = !message;
+    exampleError.textContent = message;
   }
 
   function syncScroll() {
@@ -3756,6 +3773,7 @@ function mountStudio(root, { assetBase = '../' } = {}) {
     sourceRevision++;
     notice.textContent = '';
     editorNotice.textContent = '';
+    setExampleError();
     draftWarning.hidden = true;
     if (firstSlide) {
       slide.value = '0';
@@ -3772,6 +3790,7 @@ function mountStudio(root, { assetBase = '../' } = {}) {
     const selected = exampleCatalog?.get(catalog.value) ?? activeExample ?? exampleCatalog?.defaultEntry;
     if (!selected) return;
     const revision = ++sourceRevision;
+    setExampleError();
     try {
       const isReference = selected.category === 'reference';
       const url = assetBase + selected.source;
@@ -3787,7 +3806,7 @@ function mountStudio(root, { assetBase = '../' } = {}) {
     } catch (error) {
       if (!disposed && revision === sourceRevision) {
         catalog.value = source.referenceId;
-        editorNotice.textContent = error.message;
+        setExampleError('Could not load ' + selected.title + '. ' + errorMessage(error));
         if (!last && !editor.value) status.textContent = 'Waiting for JSON';
       }
     }
@@ -3817,6 +3836,7 @@ function mountStudio(root, { assetBase = '../' } = {}) {
     sourceRevision++;
     notice.textContent = '';
     editorNotice.textContent = '';
+    setExampleError();
     draftWarning.hidden = true;
     source = { ...source, raw: editor.value, persist: true };
     catalog.value = source.referenceId;
@@ -3941,7 +3961,7 @@ function mountStudio(root, { assetBase = '../' } = {}) {
       if (sourceRevision === 0) await selectExample();
     } catch (error) {
       if (!disposed) {
-        editorNotice.textContent = error.message;
+        setExampleError('Could not load the example catalog. ' + errorMessage(error));
         if (!last) status.textContent = 'Waiting for JSON';
       }
     }
