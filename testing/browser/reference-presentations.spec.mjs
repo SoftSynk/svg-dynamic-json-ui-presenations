@@ -8,15 +8,16 @@ test('regular examples download their source only when selected', async ({ page 
   const studio = await openStudio(page);
   const dashboardSources = () => requests.filter(path => /\/assets\/dashboard-[\w-]+\.json$/.test(path));
   expect(dashboardSources()).toHaveLength(0);
-  await studio.template.selectOption('dashboard');
+  await studio.openTemplate('dashboard');
   await expect(studio.svgTitle).toHaveText('Platform overview');
   expect(dashboardSources()).toHaveLength(1);
 });
 
 test('screenshot examples load editable artboards and compare to the corresponding capture', async ({ page }) => {
   const studio = await openStudio(page);
-  await studio.template.selectOption('visual-reference');
+  await studio.openTemplate('visual-reference');
   await expect(studio.select('Slide').locator('option')).toHaveCount(6);
+  await studio.openView();
   await expect(studio.select('Width')).toHaveValue('original');
   await expect(studio.svg).toHaveAttribute('width', '1104');
   await expect(studio.svg).toHaveAttribute('height', '1668');
@@ -63,7 +64,7 @@ test('switching to a reference deck preserves an edit still waiting for autosave
   const studio = await openStudio(page);
   const edited = (await studio.editor.inputValue()).replace('AI system architecture', 'Edited architecture example');
   await studio.editor.fill(edited);
-  await studio.template.selectOption('engineering-reference');
+  await studio.openTemplate('engineering-reference');
   await expect(studio.svgTitle).toHaveText('Engineering Control Plane', { ignoreCase: true });
   await studio.button('Restore draft').click();
   await expect(studio.editor).toHaveValue(edited);
@@ -76,7 +77,7 @@ test('the architecture patterns load their source, font, and compares only when 
   const assets = fragment => requests.filter(path => path.includes('/assets/' + fragment));
   expect(assets('architecture-patterns-reference')).toHaveLength(0);
   expect(assets('diagram-font-')).toHaveLength(0);
-  await studio.template.selectOption('architecture-patterns-reference');
+  await studio.openTemplate('architecture-patterns-reference');
   await expect(studio.select('Slide').locator('option')).toHaveCount(19);
   await expect(studio.svg).toHaveAttribute('viewBox', '0 0 1536 1058');
   await expect(studio.svg.getByText('Transactional outbox')).toBeVisible();
@@ -85,11 +86,13 @@ test('the architecture patterns load their source, font, and compares only when 
   await expect(studio.svg.getByText('Final consolidated task', { exact: true })).toBeVisible();
   await expect.poll(() => assets('diagram-font-').length).toBe(1);
   expect(assets('architecture-patterns-reference--')).toHaveLength(0);
+  await studio.openView();
   await studio.checkbox('Reference').check();
   const photo = page.getByAltText('Source screenshot for the selected slide');
   await expect.poll(() => photo.evaluate(image => [image.naturalWidth, image.naturalHeight]))
     .toEqual([1522, 1064]);
   expect(assets('architecture-patterns-reference--')).toHaveLength(1);
+  await studio.openMoreExports();
   const download = page.waitForEvent('download');
   await studio.button('Export PNG').click();
   const png = await readFile(await (await download).path());
@@ -102,6 +105,7 @@ test('backend examples retain overlapping strokes and original-size comparisons'
   await expect(studio.select('Slide').locator('option')).toHaveCount(4);
   await expect(studio.svg).toHaveAttribute('viewBox', '0 0 1554 856');
   await expect(studio.svg.locator('line[stroke-opacity="0.65"]')).toHaveCount(11);
+  await studio.openView();
   await studio.checkbox('Reference').check();
   const image = page.getByAltText('Source screenshot for the selected slide');
   await expect.poll(() => image.evaluate(element => [element.naturalWidth, element.naturalHeight]))

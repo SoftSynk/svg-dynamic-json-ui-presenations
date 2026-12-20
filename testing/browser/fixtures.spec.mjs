@@ -134,3 +134,21 @@ test('catalog renders all slides and components at 360, 840 and 1280 in both the
     await captureCatalog(page, catalog, info);
   }
 });
+
+test('screen controls and records wrap wide Latin and Unicode labels without collisions', async ({ page }) => {
+  const source = JSON.parse(await readFile(new URL('app-screen-patterns.json', exampleDirectory), 'utf8'));
+  const cases = ['m', 'w', 'ǅ', 'Й'].flatMap(char => {
+    const doc = structuredClone(source);
+    const { props: chrome, children: [{ props: list }] } = doc.slides[0].root;
+    const long = char.repeat(30);
+    Object.assign(chrome, { brand: long, navigation: [long, 'Next', 'Settings'], activeNav: 0, action: long });
+    Object.assign(list, {
+      tabs: [long, 'Next'], search: long, filter: long, summary: long, pagination: long,
+      rows: [{ title: long, description: long, status: long, icon: 'box' }],
+    });
+    return [320, 552, 600, 840].map(width => ({
+      name: char, theme: 'light', ...renderPresentation(doc, { width }),
+    }));
+  });
+  expect(await findLayoutDefects(page, cases)).toEqual([]);
+});

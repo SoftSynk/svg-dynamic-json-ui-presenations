@@ -2,6 +2,8 @@
 
 Reviewed 6 December 2026 against the working candidate based on `bd0fcc6`, including its unreleased authoring, player and plugin changes. The existing v1.1.0 release and its manifest are historical records. This report tracks the candidate through verification.
 
+For the later Studio work, see the [20 December audit](audit-studio.md).
+
 ## Architecture and coverage
 
 The v1.0 JSON document is the common boundary. The registry and diagram definitions describe legal input. The generator materializes the schema and runtime contract. The renderer validates data, resolves bindings, lays out each slide, serializes native SVG and produces a transcript. The React studio and portable editor share the renderer and editor session. The file exporter and Claude adapter share the same HTML composer. Keeping this separation allows a different presentation to be authored from each brief without a template-specific renderer or a service. A coding agent or human authors the JSON. The local exporter renders it deterministically.

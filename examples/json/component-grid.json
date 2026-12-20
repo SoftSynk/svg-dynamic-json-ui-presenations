@@ -11,15 +11,47 @@
         "id": "n82",
         "type": "grid",
         "props": {
-          "columns": 3
+          "columns": 2
         },
         "children": [
           {
             "id": "n81",
-            "type": "text",
+            "type": "metric",
             "props": {
-              "text": "Nested content",
-              "variant": "body"
+              "label": "Orders",
+              "value": "1,284",
+              "change": "+8%",
+              "tone": "success"
+            }
+          },
+          {
+            "id": "grid-item-2",
+            "type": "metric",
+            "props": {
+              "label": "Revenue",
+              "value": "$24.6K",
+              "change": "+12%",
+              "tone": "success"
+            }
+          },
+          {
+            "id": "grid-item-3",
+            "type": "metric",
+            "props": {
+              "label": "Returns",
+              "value": "18",
+              "change": "−4%",
+              "tone": "success"
+            }
+          },
+          {
+            "id": "grid-item-4",
+            "type": "metric",
+            "props": {
+              "label": "On time",
+              "value": "98%",
+              "change": "+2 pts",
+              "tone": "info"
             }
           }
         ]

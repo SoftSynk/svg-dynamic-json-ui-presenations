@@ -1,0 +1,78 @@
+.map-view { --map-heat: light-dark(var(--series-1), color-mix(in srgb, var(--series-1) 65%, #000)); display: grid; min-width: 0; gap: 1rem; font-variant-numeric: tabular-nums; }
+.map-svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+.map-svg text { fill: var(--ink); font: 550 12.5px system-ui, sans-serif; pointer-events: none; }
+.map-svg .map-geolabel { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.map-svg .map-region-label { font-weight: 600; }
+.map-svg .map-date { font-size: 11px; font-weight: 400; fill: var(--muted); }
+.map-backdrop { display: block; width: 100%; max-height: 460px; object-fit: contain; border: 1px solid var(--border); border-radius: 12px; }
+.map-boundary { stroke: color-mix(in srgb, var(--muted) 45%, var(--surface)); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.map-unmeasured { stroke: var(--muted); stroke-dasharray: 4 3; }
+.map-selected-outline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; pointer-events: none; }
+.map-route { stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.map-pin { stroke: var(--surface); stroke-width: 2; }
+.map-mark { cursor: pointer; outline: none; }
+.map-mark:is(circle)[aria-pressed="true"] { stroke: var(--ink); stroke-width: 2.5; }
+.map-mark:is(path, circle):hover { stroke: color-mix(in srgb, var(--ink) 70%, var(--surface)); stroke-width: 2; }
+.map-mark:is(path, circle):focus-visible { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; }
+.map-axis { stroke: var(--outline, var(--border)); stroke-width: 1; }
+.map-wire { fill: none; stroke: color-mix(in srgb, var(--muted) 70%, var(--surface)); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.map-wire-active { stroke: var(--accent); stroke-width: 2.25; }
+.map-diagram-node rect { fill: var(--surface); stroke: var(--outline, var(--border)); stroke-width: 1; }
+.map-diagram-followed rect { fill: color-mix(in srgb, var(--accent) 5%, var(--surface)); stroke: color-mix(in srgb, var(--accent) 60%, var(--surface)); }
+.map-diagram-node.map-mark:hover rect { fill: var(--soft); stroke: var(--muted); }
+.map-diagram-active rect { fill: color-mix(in srgb, var(--accent) 10%, var(--surface)); stroke: var(--accent); stroke-width: 1.75; }
+.map-diagram-node.map-mark:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
+.map-diagram-active text { font-weight: 650; }
+.map-detail { background: var(--soft); border-radius: 10px; padding: .75rem 1rem; font-weight: 500; }
+.map-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; list-style: none; padding: 0; margin: 0; color: var(--muted); font-size: .84rem; }
+.map-legend li { display: flex; align-items: center; gap: .35rem; }
+.map-legend li span { width: 12px; height: 12px; background: var(--map-swatch); border: 1px solid transparent; border-radius: 3px; }
+.map-legend li:last-child span { border-style: dashed; border-color: var(--muted); }
+.map-outline { border-block-start: 1px solid var(--border); padding-block-start: 1rem; }
+.map-outline h3 { color: var(--muted); font-size: .86rem; font-weight: 500; letter-spacing: 0; }
+.map-outline ol { display: flex; flex-wrap: wrap; gap: .375rem 2rem; margin: .5rem 0 0; padding-inline-start: 1.2rem; font-weight: 500; }
+.map-outline li::marker { color: var(--muted); font-weight: 400; }
+.map-tree, .map-tree ul, .map-milestones { margin: 0; list-style: none; padding: 0; }
+.map-tree ul { margin: .125rem 0 .25rem 15px; padding-inline-start: 1rem; border-inline-start: 1px solid var(--border); }
+.map-tree-row { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: center; margin-block: .125rem; }
+.map-tree-row button { padding: .25rem .625rem; border-color: transparent; background: none; }
+.map-tree-row button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.map-tree-row button[aria-expanded] { padding: 0; min-width: 30px; border-color: var(--border); color: var(--muted); line-height: 1; }
+.map-milestones li { display: grid; align-items: center; gap: .5rem .75rem; padding-block: .25rem; border-block-end: 1px solid var(--border); grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr) minmax(0, .55fr); }
+.map-milestones li:last-child { border: 0; }
+.map-milestones button { text-align: start; border-color: transparent; background: none; }
+.map-milestones button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.map-milestones time { color: var(--muted); font-size: .88rem; }
+.map-phase { display: inline-flex; align-items: center; gap: .45rem; font-size: .86rem; }
+.map-phase::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--map-swatch); }
+.map-dependencies { color: var(--muted); font-size: .88rem; }
+.map-record { justify-self: start; }
+.map-preview { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.map-preview-bar { background: var(--soft); border-bottom: 1px solid var(--border); padding: 1rem 1.125rem; }
+.map-preview-record { padding: 1.125rem; }
+.map-preview dl { display: grid; gap: .8rem; margin: 1rem 0 0; }
+.map-values { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); }
+.map-attribute dd { margin: 0; font-weight: 620; }
+.map-attribute .map-featured { margin-block-start: .25rem; padding: .5rem .75rem; border-radius: 8px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); color: var(--accent); }
+@media (pointer: fine) {
+  .map-tree-row button { min-height: 32px; }
+  .map-tree-row button[aria-expanded] { min-height: 30px; }
+}
+@media (pointer: coarse) {
+  .map-tree-row button[aria-expanded] { min-width: 44px; }
+  .map-tree ul { margin-inline-start: 22px; }
+}
+@media (max-width: 380px) {
+  .map-milestones li { grid-template-columns: 1fr 1fr; }
+  .map-milestones button { grid-column: span 2; }
+  .map-svg :is(.map-geolabel, .map-region-label) { font-size: 11px; }
+}
+#content:has(.map-detail) + #summary[role="status"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -9,29 +9,115 @@
         "type": "diagram",
         "props": {
           "width": 480,
-          "height": 164,
+          "height": 188,
           "elements": [
             {
-              "type": "rect",
-              "x": 1,
-              "y": 1,
-              "width": 478,
-              "height": 162,
-              "radius": 16,
-              "fill": "#f0f4fc",
-              "stroke": "#789be8",
-              "strokeWidth": 2
+              "type": "text",
+              "text": "Request lifecycle",
+              "x": 20,
+              "y": 34,
+              "size": 22,
+              "weight": 700
             },
             {
               "type": "text",
-              "text": "Native SVG diagram",
-              "x": 240,
-              "y": 92,
-              "size": 28,
-              "weight": 600,
-              "anchor": "middle"
+              "text": "Validate incoming work before it enters the queue.",
+              "x": 20,
+              "y": 57,
+              "size": 14,
+              "fill": "#626262",
+              "darkFill": "#b5b5b5"
+            },
+            {
+              "type": "path",
+              "d": "M149 110H174M169 105L174 110L169 115M307 110H332M327 105L332 110L327 115",
+              "stroke": "#9ca3af",
+              "darkStroke": "#737373",
+              "strokeWidth": 1.5
+            },
+            {
+              "type": "rect",
+              "x": 20,
+              "y": 81,
+              "width": 124,
+              "height": 61,
+              "radius": 11,
+              "fill": "#f5f5f5",
+              "darkFill": "#262626"
+            },
+            {
+              "type": "text",
+              "text": "Receive",
+              "x": 32,
+              "y": 106,
+              "size": 16,
+              "weight": 700
+            },
+            {
+              "type": "text",
+              "text": "New request",
+              "x": 32,
+              "y": 125,
+              "size": 12,
+              "fill": "#626262",
+              "darkFill": "#b5b5b5"
+            },
+            {
+              "type": "rect",
+              "x": 178,
+              "y": 81,
+              "width": 124,
+              "height": 61,
+              "radius": 11,
+              "fill": "#edf3ff",
+              "darkFill": "#1c3045"
+            },
+            {
+              "type": "text",
+              "text": "Validate",
+              "x": 190,
+              "y": 106,
+              "size": 16,
+              "weight": 700
+            },
+            {
+              "type": "text",
+              "text": "Check fields",
+              "x": 190,
+              "y": 125,
+              "size": 12,
+              "fill": "#626262",
+              "darkFill": "#b5b5b5"
+            },
+            {
+              "type": "rect",
+              "x": 336,
+              "y": 81,
+              "width": 124,
+              "height": 61,
+              "radius": 11,
+              "fill": "#ecf6ee",
+              "darkFill": "#203327"
+            },
+            {
+              "type": "text",
+              "text": "Queue",
+              "x": 348,
+              "y": 106,
+              "size": 16,
+              "weight": 700
+            },
+            {
+              "type": "text",
+              "text": "Ready to process",
+              "x": 348,
+              "y": 125,
+              "size": 12,
+              "fill": "#626262",
+              "darkFill": "#b5b5b5"
             }
-          ]
+          ],
+          "description": "An incoming request passes validation before entering the work queue."
         }
       }
     }

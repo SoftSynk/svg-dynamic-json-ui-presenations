@@ -1,39 +1,44 @@
 # SVG Presentation Studio
 
-**Turn JSON into SVG diagrams, dashboards, and slides.** Edit a presentation in your browser and export it as SVG, PNG, or editable JSON. The browser studio needs no account, installation, or API key.
+**Turn JSON into SVG diagrams, dashboards, and slides.** Edit a presentation in your browser and export it as SVG, PNG, or editable JSON. The browser Studio needs no account or API key.
 
-**[Try it in your browser](https://softsynk.github.io/svg-dynamic-json-ui-presenations/)** · [Download the offline editor](https://github.com/softsynk/svg-dynamic-json-ui-presenations/releases/latest/download/offline.html) · [Create a playable deck](#create-an-illustrated-presentation-from-a-brief) · [Render from JavaScript](#render-a-slide-from-code) · [Use in Claude Code](#using-with-claude)
+**[Open the local Studio library](https://presentation.test/)** · [Set up with Herd](deployment/README.md#local-studio-with-herd)
+
+[Public GitHub Pages demo](https://softsynk.github.io/svg-dynamic-json-ui-presenations/) · [Download the offline editor](https://github.com/softsynk/svg-dynamic-json-ui-presenations/releases/latest/download/offline.html) · [Create a playable deck](#create-an-illustrated-presentation-from-a-brief) · [Render from JavaScript](#render-a-slide-from-code) · [Use in Claude Code](#using-with-claude)
 
 ## Try it
 
-1. **Start with an example** below, or select **Import** to open a `.json` file.
-2. **Change a label** in **Presentation JSON** and watch the preview update. On a phone, switch between **Source** and **Preview**.
-3. **Export your work.** Choose **Export SVG** for a scalable graphic, **Export PNG** for an image, or **Export** in the source panel to save the editable JSON.
+1. **Start with an example** from the **Studio library** home page or the links below. Use **Import** to open a `.json` file.
+2. **Change a label** in **Presentation JSON** and watch the preview update. Set the preview width and theme under **View**. On a phone, switch between **Source** and **Preview**.
+3. **Export your work.** Choose **Export SVG** for a scalable graphic or open the **More exports** arrow for PNG. Use **Export** in the source panel to save editable JSON.
 
 | Make a | Start with |
 | --- | --- |
-| Illustrated walkthrough | [Three-slide architecture tour](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=illustrated-architecture) |
-| System diagram | [Request flow](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=architecture) |
-| Dashboard | [Platform metrics](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=dashboard) |
-| Roadmap | [Engineering milestones](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=roadmap) |
+| Illustrated walkthrough | [Three-slide architecture tour](https://presentation.test/?example=illustrated-architecture) |
+| System diagram | [Request flow](https://presentation.test/?example=architecture) |
+| Dashboard | [Platform metrics](https://presentation.test/?example=dashboard) |
+| Roadmap | [Engineering milestones](https://presentation.test/?example=roadmap) |
+| App mockup or wireframe | [App screen patterns](examples/json/app-screen-patterns.json) |
 
 To work offline, download the HTML file above and open it in your browser. The studio renders presentations on your device.
 
+For live charts, simulations and product examples, see the [Interactive Studio guide](docs/interactive-studio.md).
+
 ### Presentation examples
 
-[![SVG Presentation Studio showing an editable CQRS diagram with write and read paths](frontend/public/social-preview.png)](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=backend-architecture-reference&slide=3)
+[![SVG Presentation Studio showing an editable CQRS diagram with write and read paths](frontend/public/social-preview.png)](https://presentation.test/?example=backend-architecture-reference&slide=3)
 
 <details>
 <summary>Laravel application layers</summary>
 
-[![Architecture diagram connecting frontend clients to six business containers, the shared Ship layer, Laravel, and PHP](.github/assets/example-laravel-architecture.png)](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=backend-architecture-reference&slide=1)
+[![Architecture diagram connecting frontend clients to six business containers, the shared Ship layer, Laravel, and PHP](.github/assets/example-laravel-architecture.png)](https://presentation.test/?example=backend-architecture-reference&slide=1)
 
 </details>
 
 <details>
 <summary>Layout and visualization components</summary>
 
-[![Component gallery showing stacks, rows, grids, sections, visual primitives, and examples of metrics, progress, tables, and charts](.github/assets/example-component-catalog.png)](https://softsynk.github.io/svg-dynamic-json-ui-presenations/?example=visual-reference&slide=1)
+[![Component gallery showing stacks, rows, grids, sections, visual primitives, and examples of metrics, progress, tables, and charts](.github/assets/example-component-catalog.png)](https://presentation.test/?example=visual-reference&slide=1)
 
 </details>
 
@@ -54,18 +59,31 @@ JS
 
 Pass `slideIndex` to render another slide, counting from zero. [Example JSON](examples/json/) · [Component catalog](components/CATALOG.md) · [JSON contract](specifications/JSON_CONTRACT.md) · [JSON Schema](schemas/presentation.schema.json)
 
-## Run the studio locally
+## Run the Studio locally
 
-Use Node.js 22.12 or newer to run the browser editor from source.
+With Herd and Node.js 22.12 or newer, clone, build and link the Studio.
 
 ```sh
 git clone https://github.com/softsynk/svg-dynamic-json-ui-presenations.git
 cd svg-dynamic-json-ui-presenations
 npm --prefix frontend ci
-npm --prefix frontend run dev
+npm --prefix frontend run build
+(cd frontend/dist && herd link presentation --secure)
 ```
 
-Open the address printed by Vite. To host the editor yourself, build it with `npm --prefix frontend run build` and serve `frontend/dist/`. [Deployment guide](deployment/README.md)
+Open the [Studio library](https://presentation.test/) to browse JSON and HTML components and reference templates. Herd serves the build directly from `frontend/dist/`. Rebuild after source changes. Without Herd, use [Vite or the loopback review server](deployment/README.md#local-alternatives). [Library guide](docs/interactive-studio.md#browse-the-studio-library)
+
+## Compose interactive HTML
+
+Use reusable chart, simulation, data, and layout blocks to build custom interactive pages from JSON. Run these commands from the repository root after installing the frontend dependencies.
+
+```sh
+node frontend/scripts/interactive.mjs components
+node frontend/scripts/interactive.mjs component metric-trends
+node frontend/scripts/interactive.mjs template composition > weekly-review.html
+```
+
+Use `compose input.json output.html` to turn an original arrangement into editable HTML. Import it in Studio or use `export output.html player.html` to create an offline player. The guide includes a working composition and shows how to inspect its data and export it. [Interactive authoring guide](docs/interactive-studio.md#compose-a-custom-template)
 
 ## Create an illustrated presentation from a brief
 
@@ -78,6 +96,19 @@ npm run present -- examples/json/illustrated-architecture.json walkthrough.html
 ```
 
 Open `walkthrough.html` in a browser. Use Previous, Next or the arrow keys to present. On a phone, choose **Enlarge artwork** to inspect a fixed illustration. Press Escape or select **Exit presentation** for the reading view and editable JSON download. [Example source](examples/json/illustrated-architecture.json)
+
+## Create app screens from JSON
+
+Use `app-screen` for navigation and page chrome, and `record-list` for catalogue or management mockups with search, tabs and statuses. The controls depict UI states in the SVG.
+
+```sh
+node scripts/author-context.mjs --template app-screen-patterns catalogue > app-screen.json
+npm run present -- app-screen.json app-screen.html
+```
+
+Replace the final CLI argument `catalogue` with `layout-comparison` to get the four-layout comparison. Omit that argument to get both slides in one JSON file. When combining slides from different templates, copy their entries into one `slides` array. Give each slide a unique ID and each node a unique ID across the deck.
+
+Run `node scripts/author-context.mjs app-screen record-list` for exact props and defaults. [Authoring cheat sheet](AUTHORING_CHEATSHEET.md)
 
 ## Contribute
 

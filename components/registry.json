@@ -1415,5 +1415,281 @@
         }
       ]
     }
+  },
+  "app-screen": {
+    "purpose": "App screen mockup. Use wireframe for dashboard (KPIs), workspace (panes), management (records), or settings (preferences). Omit wireframe and supply children for a detailed screen; use record-list for a searchable catalogue.",
+    "children": true,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "wireframe": {
+          "enum": [
+            "dashboard",
+            "workspace",
+            "management",
+            "settings"
+          ]
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "navigationLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "navigation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "activeNav": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "monitor",
+              "database",
+              "settings",
+              "workflow",
+              "layers",
+              "server",
+              "cloud",
+              "shield",
+              "check",
+              "warning",
+              "code",
+              "folder",
+              "file",
+              "user",
+              "users",
+              "chart",
+              "clock",
+              "target",
+              "zap",
+              "globe",
+              "lock",
+              "mail",
+              "search",
+              "box",
+              "arrow-down",
+              "arrow-up",
+              "arrow-left",
+              "arrow-right",
+              "git-branch",
+              "cpu",
+              "book",
+              "calendar",
+              "link",
+              "list",
+              "circle",
+              "sparkles",
+              "refresh",
+              "credit-card",
+              "package",
+              "info"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "breadcrumb": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 60
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "defaults": {},
+    "exampleProps": {
+      "wireframe": "workspace",
+      "caption": "Workspace layout",
+      "note": "Inbox or workflow builder"
+    }
+  },
+  "record-list": {
+    "purpose": "Catalogue, inbox, or other management records. Provide names, descriptions, and statuses, with optional search, filter, tabs, and pagination for a detailed app mockup.",
+    "children": false,
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "status": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "tone": {
+                "enum": [
+                  "neutral",
+                  "success",
+                  "warning",
+                  "danger",
+                  "info"
+                ]
+              },
+              "icon": {
+                "enum": [
+                  "monitor",
+                  "database",
+                  "settings",
+                  "workflow",
+                  "layers",
+                  "server",
+                  "cloud",
+                  "shield",
+                  "check",
+                  "warning",
+                  "code",
+                  "folder",
+                  "file",
+                  "user",
+                  "users",
+                  "chart",
+                  "clock",
+                  "target",
+                  "zap",
+                  "globe",
+                  "lock",
+                  "mail",
+                  "search",
+                  "box",
+                  "arrow-down",
+                  "arrow-up",
+                  "arrow-left",
+                  "arrow-right",
+                  "git-branch",
+                  "cpu",
+                  "book",
+                  "calendar",
+                  "link",
+                  "list",
+                  "circle",
+                  "sparkles",
+                  "refresh",
+                  "credit-card",
+                  "package",
+                  "info"
+                ]
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "search": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "filter": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "tabs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "activeTab": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "pagination": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "empty": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "rowChevron": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "defaults": {
+      "empty": "No records",
+      "rowChevron": false
+    },
+    "exampleProps": {
+      "search": "Search records",
+      "tabs": [
+        "All",
+        "In review"
+      ],
+      "activeTab": 0,
+      "rows": [
+        {
+          "title": "Launch brief",
+          "description": "Editorial",
+          "status": "Ready",
+          "icon": "file",
+          "tone": "success"
+        },
+        {
+          "title": "Asset checklist",
+          "status": "In review",
+          "icon": "list",
+          "tone": "warning"
+        }
+      ]
+    }
   }
 }

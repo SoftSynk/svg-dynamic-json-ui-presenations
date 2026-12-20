@@ -11,16 +11,17 @@
         "id": "n84",
         "type": "section",
         "props": {
-          "title": "System overview",
-          "description": "A clear separation of concerns."
+          "title": "Storage capacity",
+          "description": "Allocated space across the production workspace."
         },
         "children": [
           {
             "id": "n83",
-            "type": "text",
+            "type": "progress",
             "props": {
-              "text": "Nested content",
-              "variant": "body"
+              "label": "Production storage",
+              "value": 68,
+              "tone": "info"
             }
           }
         ]

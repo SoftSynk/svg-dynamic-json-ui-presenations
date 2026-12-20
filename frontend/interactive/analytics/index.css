@@ -1,0 +1,93 @@
+.ana { --ana-heat: light-dark(var(--series-1), color-mix(in srgb, var(--series-1) 65%, #000)); display: grid; gap: 1.25rem; min-width: 0; margin: 0; font-variant-numeric: tabular-nums; }
+.ana-controls:empty { display: none; }
+.ana-controls { gap: .75rem 1.25rem; align-items: flex-end; }
+.ana-field { display: grid; gap: .375rem; min-width: 0; }
+.ana-field > span, .ana-checks legend { color: var(--muted); font-weight: 500; font-size: .86rem; }
+.ana-field input[type="range"] { width: min(14rem, 100%); min-height: 2rem; margin: 0; }
+.ana-field select { max-width: 100%; }
+.ana-readout { margin-inline-start: .5rem; color: var(--ink); font-weight: 600; }
+.ana-checks { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ana-checks legend { padding: 0; margin-block-end: .375rem; }
+.ana-check { display: inline-flex; gap: .4rem; align-items: center; min-height: 2.25rem; font-size: .9rem; }
+.ana-check input { accent-color: var(--swatch, var(--accent)); margin: 0; }
+.ana-check span { display: inline-flex; align-items: center; gap: .4rem; }
+.ana-check span::before { content: ''; width: .625rem; height: .625rem; border-radius: 3px; background: var(--swatch); }
+.ana-frame { min-width: 0; display: grid; gap: .875rem; }
+
+.ana-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ana-svg text { font-family: inherit; fill: var(--ink); }
+.ana-svg .ana-axis { font-family: inherit; font-size: 11px; color: var(--border); }
+.ana-svg .ana-axis text { fill: var(--muted); }
+.ana-svg .ana-grid .tick line { stroke: var(--border); stroke-opacity: .75; }
+.ana-svg .ana-grid .domain { display: none; }
+.ana-svg .ana-unit { fill: var(--muted); font-size: 11px; font-weight: 500; }
+.ana-svg .ana-label { font-size: 12px; }
+.ana-svg .ana-strong { font-weight: 600; }
+.ana-svg .ana-total { font-size: 26px; font-weight: 650; letter-spacing: -.03em; }
+.ana-svg .ana-on-fill { fill: var(--surface); font-weight: 600; }
+.ana-svg .ana-outlined { paint-order: stroke fill; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.ana-zero { stroke: color-mix(in srgb, var(--muted) 60%, var(--surface)); }
+.ana-guide { stroke: var(--muted); pointer-events: none; }
+.ana-connector { stroke: color-mix(in srgb, var(--muted) 35%, var(--surface)); stroke-width: 4; stroke-linecap: round; }
+.ana-halo { fill: none; stroke: var(--surface); stroke-linejoin: round; pointer-events: none; }
+.ana-band { fill: var(--accent); fill-opacity: .08; pointer-events: none; }
+.ana-outline { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+.ana-hollow { fill: var(--surface); stroke-width: 2; }
+.ana-missing { fill: var(--surface); stroke: var(--muted); stroke-dasharray: 3 2; }
+.ana-node-text, .ana-plot-layer { pointer-events: none; }
+.ana-square-plot { max-width: 480px; justify-self: center; }
+.ana-region { stroke: var(--border); stroke-dasharray: 2 3; }
+
+/* Selection, hover and keyboard focus read differently: ring or band, hairline, then a strong accent outline. */
+.ana-mark { cursor: pointer; outline: none; }
+.ana-mark:is(circle, rect):not(:where(.ana-banded, .ana-region)).ana-selected { stroke: var(--ink); stroke-width: 2px; }
+.ana-mark:is(circle, rect, .ana-ribbon, .ana-slice):hover, g.ana-mark:hover > rect { stroke: color-mix(in srgb, var(--ink) 65%, transparent); stroke-width: 1.5px; }
+.ana-mark:is(circle, rect, .ana-ribbon, .ana-slice):focus-visible, g.ana-mark:focus-visible > rect { stroke: var(--accent); stroke-width: 3px; stroke-dasharray: none; }
+.ana-flow-stroke:is(:hover, .ana-selected) { stroke: var(--ink); opacity: .8; }
+.ana-flow-stroke:focus-visible { stroke: var(--accent); opacity: 1; }
+
+.ana-legend { display: flex; flex-wrap: wrap; gap: .375rem 1.125rem; list-style: none; margin: 0; padding: 0; color: var(--muted); font-size: .82rem; }
+.ana-legend li { display: flex; align-items: center; gap: .45rem; }
+.ana-swatch { display: inline-block; width: .625rem; height: .625rem; border-radius: 3px; background: var(--swatch); flex: none; }
+.ana-line-swatch { width: 1rem; height: 0; border-radius: 2px; border-block-start: .1875rem solid var(--swatch); }
+.ana-dash-swatch { width: 1.125rem; height: 0; border-radius: 0; border-block-start: .125rem dashed var(--swatch); }
+.ana-dot-swatch { border-radius: 50%; }
+.ana-ring-swatch { border: 2px solid var(--swatch); border-radius: 50%; background: none; }
+.ana-missing-swatch { border: 1px dashed var(--muted); }
+
+.ana-detail { background: var(--soft); border-radius: 10px; padding: .75rem 1rem; margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.ana-note { font-size: .84rem; margin: 0; }
+.ana-table { max-height: 17rem; }
+.ana-table table { width: 100%; }
+.ana-table caption { color: var(--ink); font-weight: 600; text-align: start; padding: .5rem 0; }
+.ana-table :is(th, td) { white-space: nowrap; text-align: start; padding: .5rem .75rem; }
+.ana-table tbody th { font-weight: 550; }
+.ana-table thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--surface); color: var(--muted); font-size: .82rem; font-weight: 500; border-block-end: 0; box-shadow: inset 0 -1px var(--border); }
+.ana-table .ana-number { text-align: end; }
+.ana-table .ana-number + :not(.ana-number) { padding-inline-start: 1.75rem; }
+.ana-table tr:has(button[aria-pressed="true"]) { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.ana-table button { font: inherit; font-weight: 550; text-align: start; padding: .25rem .5rem; margin-inline-start: -.5rem; border-color: transparent; background: none; }
+.ana-table button[aria-pressed="true"] { color: var(--accent); font-weight: 650; }
+
+.ana-facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1.5rem; }
+.ana-facet { min-width: 0; }
+.ana-facet h3 { margin: 0; font-size: .92rem; font-weight: 600; }
+@media (pointer: fine) {
+  .ana-table button { min-height: 2rem; }
+}
+@media (max-width: 560px) {
+  .ana-controls { gap: .75rem 1rem; }
+  /* Words stay whole. Tables that still exceed the width scroll inside their frame. */
+  .ana-table :is(th, td) { white-space: normal; overflow-wrap: normal; padding-inline: .375rem; }
+  .ana-table tbody :is(th, .ana-number) { white-space: nowrap; }
+  .ana-table .ana-number + :not(.ana-number) { padding-inline-start: .875rem; }
+}
+#content:has(.ana-detail) + #summary[role="status"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

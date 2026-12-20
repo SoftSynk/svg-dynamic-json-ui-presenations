@@ -1,0 +1,253 @@
+/* Library homepage. Mat colors come from library.css and interface tokens from styles.css. */
+.home {
+  --home-gutter: clamp(1.5rem, 3.4cqi, 3rem);
+  --home-header: 3.5rem;
+  --home-sidebar: #faf9f6;
+  --home-sidebar-line: #ebe9e3;
+  --home-hover: color-mix(in srgb, var(--text) 4%, transparent);
+  --home-selected: color-mix(in srgb, var(--text) 7.5%, transparent);
+  display: grid;
+  grid-template-columns: 14.5rem minmax(0, 1fr);
+  min-block-size: 100dvh;
+}
+.studio[data-theme="dark"] .home { --home-sidebar: #1e1e1c; --home-sidebar-line: #2d2d2a; }
+
+/* Sidebar. Sticky rather than fixed, because the studio container can capture fixed descendants. */
+.home-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  block-size: 100dvh;
+  overflow-y: auto;
+  padding: 0 0.75rem 1.5rem;
+  border-inline-end: 1px solid var(--home-sidebar-line);
+  background: var(--home-sidebar);
+}
+.home-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  block-size: var(--home-header);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.home-brand .brand-mark { inline-size: 1.75rem; block-size: 1.75rem; }
+.home-sidebar .home-brand { padding-inline: 0.5rem; }
+.home-sidebar nav { display: grid; gap: 1.125rem; margin-block-start: 0.875rem; }
+.home-nav-group, .home-nav-children { display: grid; gap: 0.125rem; }
+.home-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  inline-size: 100%;
+  min-block-size: 2rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.4375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.home-nav-item svg { flex: none; color: var(--muted); }
+.home-nav-children .home-nav-item { padding-inline-start: 2.25rem; color: var(--muted); font-weight: 400; }
+.home-nav-count { margin-inline-start: auto; color: var(--muted); font-size: 0.75rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.home-nav-item:hover { background: var(--home-hover); color: var(--text); }
+.home-nav-item[aria-current] { background: var(--home-selected); color: var(--text); font-weight: 550; }
+.home-nav-item[aria-current] svg { color: var(--text); }
+
+/* Header */
+.home-page { min-inline-size: 0; }
+.home-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-block-size: var(--home-header);
+  padding-inline: var(--home-gutter);
+  border-block-end: 1px solid var(--line);
+  background: var(--canvas);
+}
+.home-header .home-brand { display: none; }
+.home-breadcrumb { display: flex; gap: 0.5rem; min-inline-size: 0; color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
+.home-breadcrumb button { border-radius: 0.25rem; cursor: pointer; }
+.home-breadcrumb button:hover { color: var(--text); }
+.home-breadcrumb [aria-current] { overflow: hidden; color: var(--text); text-overflow: ellipsis; }
+.home-actions { display: flex; flex: none; gap: 0.5rem; margin-inline-start: auto; }
+.home-actions .studio-button { white-space: nowrap; }
+.home-actions .home-theme { inline-size: var(--ui-control-size); padding: 0; border-color: transparent; color: var(--muted); }
+.home-actions .home-theme:hover { color: var(--text); }
+
+/* Title and search */
+.home-main { max-inline-size: 100rem; margin-inline: auto; padding: 2.5rem var(--home-gutter) 5rem; }
+.home-main:focus { outline: none; }
+.home-main h1 { font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.035em; text-wrap: balance; }
+.home-tools { display: flex; align-items: center; gap: 1rem; margin-block: 1.25rem 2.25rem; }
+.home-filter { display: none; }
+.home-search {
+  display: flex;
+  flex: 0 1 34rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding-inline: 1rem 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.75rem;
+  color: var(--muted);
+  cursor: text;
+}
+.home-search svg { flex: none; }
+.home-search input { flex: 1; min-inline-size: 0; color: var(--text); font-size: 1rem; text-overflow: ellipsis; }
+.home-search input::placeholder { color: var(--muted); opacity: 1; }
+.home-search input:focus-visible { outline: none; }
+.home-search:focus-within { border-color: var(--text); outline: 1px solid var(--text); }
+.home-search kbd {
+  flex: none;
+  min-inline-size: 1.5rem;
+  padding-block: 0.125rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  font: 0.75rem/1.4 var(--ui-font);
+  text-align: center;
+}
+.home-search:focus-within kbd { visibility: hidden; }
+.home-count { margin-inline-start: auto; color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home-error { margin-block-end: 1.5rem; color: var(--warning); }
+
+/* Catalogue */
+.home-section + .home-section { margin-block-start: 3.5rem; }
+.home-section h2 { margin-block-end: 1rem; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.015em; }
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+  gap: 2rem 1.5rem;
+}
+/* Full layouts need more room than single components. */
+[data-collection="templates"] .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.home-card > button { display: grid; inline-size: 100%; border-radius: 1rem; text-align: start; cursor: pointer; }
+.home-card > button:focus-visible { outline-offset: 4px; }
+.home-mat {
+  position: relative;
+  display: block;
+  padding: 9%;
+  border-radius: 1rem;
+  background: var(--mat);
+}
+[data-collection="templates"] .home-mat {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 12%, transparent) 0.75px, transparent 1px);
+  background-size: 0.875rem 0.875rem;
+}
+.home-mat img {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(30 28 24 / 7%), 0 8px 20px -8px rgb(30 28 24 / 20%);
+}
+.home-peek {
+  position: absolute;
+  inset-block-end: 0.625rem;
+  inset-inline-end: 0.625rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.625rem;
+  border-radius: 1rem;
+  background: var(--canvas);
+  box-shadow: var(--raised-shadow);
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0;
+}
+.home-card > button:is(:hover, :focus-visible) .home-peek { opacity: 1; }
+.home-card-title { margin-block-start: 0.75rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.home-card-meta { margin-block-start: 0.125rem; color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
+
+.home-empty { display: grid; justify-items: center; gap: 0.5rem; padding-block: clamp(2rem, 12vh, 7rem); text-align: center; }
+.home-empty h2 { font-size: 1.0625rem; font-weight: 600; }
+.home-empty p { color: var(--muted); }
+.home-empty div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-block-start: 0.5rem; }
+
+/* Container ems follow the 0.875rem studio text size, so 80em is 1120px. */
+@container studio (max-width: 80em) {
+  [data-collection="templates"] .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container studio (max-width: 56em) {
+  .home { grid-template-columns: minmax(0, 1fr); }
+  .home-sidebar, .home-breadcrumb { display: none; }
+  .home-header .home-brand { display: flex; }
+  .home-filter { display: block; flex: 0 0 13rem; }
+  /* Native WebKit select appearance ignores the control height. */
+  .home .home-filter select {
+    appearance: none;
+    min-block-size: 3rem;
+    padding-inline: 1rem 2.25rem;
+    border-radius: 0.75rem;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: right 1.25rem center, right 1rem center;
+    background-repeat: no-repeat;
+    background-size: 0.25rem 0.25rem;
+    font-size: 1rem;
+  }
+}
+
+@container studio (max-width: 40em) {
+  .home { --home-gutter: 1rem; }
+  .home-main { padding-block: 1.5rem 3rem; }
+  .home-main h1 { font-size: 1.75rem; }
+  .home-tools { flex-wrap: wrap; gap: 0.625rem; margin-block: 1rem 1.5rem; }
+  .home-filter, .home-search { flex: 1 0 100%; }
+  .home-search kbd { display: none; }
+  .home-count { margin-inline-start: 0; }
+  .home-section + .home-section { margin-block-start: 2.5rem; }
+  .home-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: 1.5rem 0.75rem; }
+  [data-collection="templates"] .home-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-mat, .home-card > button { border-radius: 0.75rem; }
+  .home-card-title { margin-block-start: 0.5rem; font-size: 0.875rem; }
+}
+
+@container studio (max-width: 24em) {
+  /* Clipped rather than removed, so the brand keeps its accessible text. */
+  .home-header .home-brand span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Very large text on a small screen: the editor button wraps below the brand and theme. */
+@container studio (max-width: 19em) {
+  .home-header { position: static; flex-wrap: wrap; gap: 0.5rem; padding-block: 0.5rem; }
+  .home-header .home-brand { block-size: auto; }
+  .home-actions { display: contents; }
+  .home-actions .home-theme { margin-inline-start: auto; }
+  .home-actions [data-variant="primary"] { flex: 1 0 auto; }
+}
+
+@media (max-height: 30rem) {
+  .home-header { position: static; }
+}
+@media (pointer: coarse) {
+  .home-nav-item { min-block-size: var(--ui-touch-size); }
+  .home-actions .home-theme { inline-size: var(--ui-touch-size); }
+}
+@media (hover: none) {
+  .home-search kbd { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-peek { transition: opacity 120ms ease; }
+  .home-mat img { transition: transform 160ms ease; }
+  .home-card > button:hover img { transform: translateY(-2px); }
+}
+@media (forced-colors: active) {
+  .home-nav-item[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .home-mat { border: 1px solid CanvasText; }
+}

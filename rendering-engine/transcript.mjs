@@ -1,5 +1,10 @@
 import { diagramLabels } from './diagram.mjs';
 import { relationshipLabel } from './graph.mjs';
+import { wireframeDescription } from './screens.mjs';
+
+function screenChoices(items, selected) {
+  return items?.map((text, i) => i === selected ? text + ' (selected)' : text).join(' · ');
+}
 
 /**
  * Produce a plain-text alternative to a validated slide's SVG graphics.
@@ -18,7 +23,28 @@ export function transcript(doc, slideIndex = 0, toggled = new Set()) {
     const p = n.props,
       pre = '  '.repeat(depth);
     let s = '';
+    let caption;
     switch (n.type) {
+      case 'app-screen':
+        if (p.wireframe) {
+          s = [p.caption || `${p.wireframe} wireframe`, wireframeDescription(p.wireframe), p.note]
+            .filter(Boolean).join('\n');
+        } else {
+          s = [
+            p.brand, p.navigationLabel, screenChoices(p.navigation, p.activeNav),
+            p.breadcrumb, p.title, p.description, p.action,
+          ].filter(Boolean).join('\n');
+          caption = [p.caption, p.note].filter(Boolean).join('\n');
+        }
+        break;
+      case 'record-list':
+        s = [
+          p.search, p.filter, screenChoices(p.tabs, p.activeTab),
+          ...(p.rows.length ? p.rows.map(row =>
+            [row.title, row.description, row.status].filter(Boolean).join(' — ')) : [p.empty]),
+          p.summary, p.pagination,
+        ].filter(Boolean).join('\n');
+        break;
       case 'diagram':
         s = [p.description, ...diagramLabels(p, toggled)].filter(Boolean).join('\n');
         break;
@@ -129,6 +155,7 @@ export function transcript(doc, slideIndex = 0, toggled = new Set()) {
     }
     if (s) lines.push(pre + s.replaceAll('\n', '\n' + pre));
     for (const child of n.children || []) visit(child, depth + 1);
+    if (caption) lines.push(pre + caption.replaceAll('\n', '\n' + pre));
   }
   visit(slide.root, 0);
   return lines.filter(Boolean).join('\n');

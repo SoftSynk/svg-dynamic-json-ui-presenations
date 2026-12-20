@@ -43,11 +43,13 @@ test('ordinary and 200-node input remain usable under simulated CPU slowdown', a
     await session.send('Emulation.setCPUThrottlingRate', { rate: slowdown });
     const ordinary = [];
     const stress = [];
+    await studio.openView();
     await studio.select('Width').selectOption('840');
     await expect(studio.svg).toHaveAttribute('width', '840');
     for (let i = 0; i < 12; i++) {
       ordinary.push(await measure({ ...sample, title: `Analytics performance ${slowdown}-${i}` }));
     }
+    await studio.openView();
     await studio.select('Width').selectOption('360');
     await expect(studio.svg).toHaveAttribute('width', '360');
     for (let i = 0; i < 6; i++) {
@@ -68,6 +70,7 @@ test('ordinary and 200-node input remain usable under simulated CPU slowdown', a
   expect(reports[0].ordinary.p95ms).toBeLessThan(250);
   expect(reports[1].stress.p95ms).toBeLessThan(1800);
 
+  await studio.openMoreExports();
   const [download] = await Promise.all([page.waitForEvent('download'), studio.button('Export PNG').click()]);
   const pngPath = info.outputPath('bounded.png');
   await download.saveAs(pngPath);
@@ -90,6 +93,7 @@ test('repeated layout changes release previous 200-node previews', async ({ page
   const studio = await openStudio(page);
   await studio.editor.fill(JSON.stringify(stressPresentation()));
   await expect(studio.svgTitle).toHaveText('Resource limits presentation');
+  await studio.openView();
   await studio.checkbox('Inspect').check();
 
   const session = await context.newCDPSession(page);

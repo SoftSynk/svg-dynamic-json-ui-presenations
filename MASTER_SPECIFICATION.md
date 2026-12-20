@@ -10,7 +10,7 @@ Accept a JSON presentation, verify its structure and semantics, resolve data bin
 | R02 | Native SVG | portable XML, text/selectable where viewer supports, shapes/paths, no remote dependencies or foreignObject |
 | R03 | Layout | responsive stacks, grids and cards reflow without silent clipping, dense flows preserve relationships, fixed diagrams use their authored viewport |
 | R04 | Design | semantic tokens, light/dark, consistent readable typography, neutral panels, status accents only |
-| R05 | Catalog | 25 component contracts with matching renderers and examples, including the fixed-coordinate diagram, plus 40 glyphs |
+| R05 | Catalog | 27 component contracts with matching renderers and examples, including app mockups and fixed-coordinate diagrams, plus 40 glyphs |
 | R06 | Data | numbers, structured chart/table/tree/flow data; explicit safe JSON Pointer bindings |
 | R07 | Decks | ordered slides, title/subtitle, auto or minimum-aspect canvas, slide selection |
 | R08 | Studio | editable JSON with highlight, live preview, catalog, dimensions, theme, reference comparison, token overrides, inspector, text alternative |

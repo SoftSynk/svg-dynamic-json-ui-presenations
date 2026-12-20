@@ -8,7 +8,8 @@ import './styles.css';
 const root = document.getElementById('root');
 if (!root) throw new Error('Studio root element is missing');
 
-const example = await initialExample(window.location.search);
+const search = window.location.search;
+const example = await initialExample(new URLSearchParams(search).get('mode') === 'html' ? '' : search);
 createRoot(root).render(
   <StrictMode>
     <App example={example} />

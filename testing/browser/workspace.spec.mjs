@@ -24,16 +24,58 @@ test('desktop preview focus is keyboard-operable and preserves the source draft'
   await expect(studio.editor).toHaveValue(input);
 });
 
+test('recovering an unfinished edit reveals the focused workspace source', async ({ page }) => {
+  const unfinished = '{"title":"Unfinished"';
+  await page.addInitScript(raw => sessionStorage.setItem('visual-presentation-unfinished-v1', raw), unfinished);
+  const studio = await openStudio(page);
+  await expect(studio.editor).toBeVisible();
+  await studio.button('Focus preview').press('Enter');
+  await expect(studio.editor).toBeHidden();
+
+  await studio.button('Recover unfinished edit').press('Enter');
+  await expect(studio.editor).toBeVisible();
+  await expect(studio.editor).toHaveValue(unfinished);
+  await expect(studio.status).toHaveAttribute('data-state', 'invalid');
+});
+
 test('desktop preview controls fit when text is enlarged', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   const studio = await openStudio(page);
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await studio.openView();
   await expect(studio.select('Aspect')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 
   await studio.select('Aspect').focus();
   await expect(studio.select('Aspect')).toBeFocused();
   expect(await page.evaluate(() => window.scrollX)).toBe(0);
+});
+
+test('preview disclosures open by keyboard and restore focus on Escape', async ({ page, browserName }) => {
+  const studio = await openStudio(page);
+  for (const [name, control] of [
+    ['View', studio.select('Width')],
+    ['More exports', studio.button('Export PNG')],
+  ]) {
+    const trigger = studio.button(name);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(control).toBeHidden();
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(control).toBeVisible();
+    // Option-Tab includes buttons in the macOS WebKit tab order.
+    await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+    await expect(control).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(control).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+  await studio.openView();
+  await studio.editor.click();
+  await expect(studio.button('View')).toHaveAttribute('aria-expanded', 'false');
+  await expect(studio.editor).toBeFocused();
 });
 
 test('canvas zoom preserves SVG export dimensions and does not widen the page', async ({ page }) => {
@@ -68,6 +110,7 @@ test('screenshot comparison shares a display scale and can overlay at adjustable
   const studio = studioPage(page);
   await page.goto('./?example=backend-architecture-reference&slide=2');
   await expect(studio.svg).toHaveAttribute('viewBox', '0 0 1554 856');
+  await studio.openView();
   await studio.checkbox('Reference').check();
   const image = page.getByAltText('Source screenshot for the selected slide');
   await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBe(1554);

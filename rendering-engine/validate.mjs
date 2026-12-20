@@ -331,7 +331,20 @@ function validatePath(d, p) {
   if (arity && (!count || count % arity)) fail(p, 'incomplete SVG path command');
 }
 
-function semantic(type, v, p) {
+function semantic(type, v, p, hasChildren) {
+  if (type === 'app-screen') {
+    if (v.wireframe) {
+      if (hasChildren) fail(`${p}/children`, 'wireframe requires an empty children array');
+      for (const key of Object.keys(v)) {
+        if (!['wireframe', 'caption', 'note'].includes(key))
+          fail(`${p}/props/${key}`, 'wireframe only supports caption and note');
+      }
+    }
+    if (v.activeNav !== undefined && v.activeNav >= (v.navigation?.length ?? 0))
+      fail(`${p}/props/activeNav`, 'index must refer to a navigation item');
+  }
+  if (type === 'record-list' && v.activeTab !== undefined && v.activeTab >= (v.tabs?.length ?? 0))
+    fail(`${p}/props/activeTab`, 'index must refer to a tab');
   if (type === 'diagram') {
     const { width, height, fullBleed, elements, checks = [] } = v;
     const ids = unique(checks.map(check => check.id), p);
@@ -442,7 +455,7 @@ export function normalize(input) {
   let count = 0;
   const ids = new Set();
   const bindings = [];
-  /** @type {{ type: NormalizedNode['type'], props: NormalizedNode['props'], path: string }[]} */
+  /** @type {{ type: NormalizedNode['type'], props: NormalizedNode['props'], path: string, hasChildren: boolean }[]} */
   const resolvedProps = [];
   /**
    * @param {RawNode} node
@@ -462,7 +475,7 @@ export function normalize(input) {
       if (props[key] && typeof props[key] === 'object')
         bindings.push({ props, key });
     }
-    resolvedProps.push({ type: node.type, props, path });
+    resolvedProps.push({ type: node.type, props, path, hasChildren: Boolean(node.children?.length) });
     return {
       id: node.id,
       type: node.type,
@@ -490,11 +503,11 @@ export function normalize(input) {
   };
   // Bound repeated references before validating or independently copying their values.
   preflight(normalized);
-  for (const { type, props, path } of resolvedProps) {
+  for (const { type, props, path, hasChildren } of resolvedProps) {
     validateValue(props, contracts[type].propsSchema, `${path}/props`);
     if (type === 'diagram' && props.fullBleed && !/^\$\/slides\/\d+\/root$/u.test(path))
       fail(path, 'full-bleed diagram must be the slide root');
-    semantic(type, props, path);
+    semantic(type, props, path, hasChildren);
   }
   for (const { props, key } of bindings)
     props[key] = structuredClone(props[key]);

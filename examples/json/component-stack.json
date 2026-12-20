@@ -14,10 +14,29 @@
         "children": [
           {
             "id": "n77",
-            "type": "text",
+            "type": "progress",
             "props": {
-              "text": "Nested content",
-              "variant": "body"
+              "label": "Design",
+              "value": 100,
+              "tone": "success"
+            }
+          },
+          {
+            "id": "stack-item-2",
+            "type": "progress",
+            "props": {
+              "label": "Build",
+              "value": 72,
+              "tone": "info"
+            }
+          },
+          {
+            "id": "stack-item-3",
+            "type": "progress",
+            "props": {
+              "label": "QA",
+              "value": 35,
+              "tone": "warning"
             }
           }
         ]

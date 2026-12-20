@@ -11,17 +11,17 @@
         "id": "n86",
         "type": "card",
         "props": {
-          "title": "Configuration",
-          "description": "Typed and persistent.",
-          "icon": "settings"
+          "title": "Release briefing",
+          "description": "Shipping guide for the support team.",
+          "icon": "file"
         },
         "children": [
           {
             "id": "n85",
-            "type": "text",
+            "type": "badge",
             "props": {
-              "text": "Nested content",
-              "variant": "body"
+              "label": "Ready to share",
+              "tone": "success"
             }
           }
         ]

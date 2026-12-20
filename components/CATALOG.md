@@ -1,6 +1,6 @@
 # Component catalog
 
-Every component below has a JSON example and native SVG reference (desktop and mobile). Canonical exact property types, required fields, bounds and defaults are in `registry.json`. The five container types require a `children` array, which may be empty. Each component fixture renders at 360 and 840 px. Responsive components reflow within the available width. The `diagram` component preserves its authored geometry and scales it to fit.
+Every component below has a JSON example and native SVG reference (desktop and mobile). Canonical exact property types, required fields, bounds and defaults are in `registry.json`. Containers require a `children` array, which may be empty. Each component fixture renders at 360 and 840 px. Responsive components reflow within the available width. Fixed diagrams and screen wireframes preserve their geometry and scale to fit.
 
 ## `stack`
 Vertical composition. Vertical gap; empty stack zero height; children grow naturally.
@@ -169,6 +169,20 @@ SVG branching connection between aligned nodes. 2–4 branches at 12px gap; mobi
 **Children:** no. **Props:** `branches` (required).
 **Defaults:** `{}`.
 **Reference:** [JSON](../examples/json/component-connector.json) · [840 SVG](../examples/svg/component-connector--s1--840--light.svg) · [360 SVG](../examples/svg/component-connector--s1--360--light.svg).
+
+## `app-screen`
+
+App chrome with an optional brand, navigation, toolbar icons, breadcrumb, page heading and primary action. Place ordinary components in `children` for the detailed body. Narrow screens move navigation above the body. `activeNav` selects a zero-based navigation index. `caption` and `note` place a label below the screen.
+
+Use `wireframe` with empty `children` to show just the layout. Choose `dashboard` for KPIs and trends, `workspace` for parallel work panes, `management` for searchable records, or `settings` for grouped preferences. A wireframe accepts `caption` and `note` as accompanying props. Compose several in a two-column `grid` for a responsive comparison.
+
+[JSON](../examples/json/component-app-screen.json) · [840 SVG](../examples/svg/component-app-screen--s1--840--light.svg) · [360 SVG](../examples/svg/component-app-screen--s1--360--light.svg)
+
+## `record-list`
+
+Structured catalogue or inbox with required `rows` and optional search label, filter label, tabs, record count and pagination. Each row has a title and can include a description, status, status tone and registered icon. Use `rows: []` for the empty state and `activeTab` for the selected zero-based tab index. Search, filters, tabs and actions illustrate an interface state in the SVG. The transcript retains the labels and states.
+
+[JSON](../examples/json/component-record-list.json) · [840 SVG](../examples/svg/component-record-list--s1--840--light.svg) · [360 SVG](../examples/svg/component-record-list--s1--360--light.svg)
 
 ## `diagram`
 

@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "title": "Record list component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "requests",
+      "title": "Service requests",
+      "root": {
+        "id": "service-requests",
+        "type": "record-list",
+        "props": {
+          "search": "Search requests",
+          "filter": "Filters",
+          "tabs": ["All requests", "Open", "Closed"],
+          "activeTab": 0,
+          "rows": [
+            {
+              "title": "Replace entry sensor",
+              "description": "Facilities · Request 1042",
+              "status": "Open",
+              "tone": "info",
+              "icon": "settings"
+            },
+            {
+              "title": "Update room inventory",
+              "description": "Operations · Request 1039",
+              "status": "Closed",
+              "tone": "success",
+              "icon": "file"
+            }
+          ],
+          "summary": "2 requests",
+          "rowChevron": true
+        }
+      }
+    }
+  ]
+}

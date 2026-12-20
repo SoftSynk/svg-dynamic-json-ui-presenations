@@ -1,6 +1,6 @@
 import { tokens } from './contract.generated.mjs';
 import { glyphs } from './icons.mjs';
-import { InputError, limits } from './validate.mjs';
+import { contrast, InputError, limits } from './validate.mjs';
 export const esc = (x) =>
   String(x ?? '')
     .replaceAll('&', '&amp;')
@@ -39,9 +39,14 @@ const graphemes = typeof Intl.Segmenter === 'function'
   ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
   : undefined;
 
-function glyphAdvance(character, mono) {
+function glyphAdvance(character, mono, conservativeWidth) {
   const codePoint = character.codePointAt(0);
   if (codePoint > 127 && /[\p{Mark}\u200d]/u.test(character)) return 0;
+  // Tight UI labels need room for wide ligatures and scripts in fallback fonts.
+  if (conservativeWidth) {
+    if (codePoint > 127) return 140;
+    if (!mono && (character === 'm' || character === 'w')) return 96;
+  }
   if (codePoint > 0x2e80) return mono ? 134 : 115;
   if (mono) return 67;
   if (/[ilI.,:;'!|` ]/.test(character)) return gapAdvance;
@@ -49,14 +54,14 @@ function glyphAdvance(character, mono) {
   return /[A-Z]/.test(character) ? 76 : 62;
 }
 
-function textAdvance(text, mono) {
+function textAdvance(text, mono, conservativeWidth) {
   let advance = 0;
-  for (const character of text) advance += glyphAdvance(character, mono);
+  for (const character of text) advance += glyphAdvance(character, mono, conservativeWidth);
   return advance;
 }
 
-export function textWidth(str, size, mono = false) {
-  return (textAdvance(str, mono) * size) / 100;
+export function textWidth(str, size, mono = false, conservativeWidth = false) {
+  return (textAdvance(str, mono, conservativeWidth) * size) / 100;
 }
 
 function* wrapUnits(text) {
@@ -67,7 +72,7 @@ function* wrapUnits(text) {
   }
 }
 
-export function wrapText(str, width, size, mono = false) {
+export function wrapText(str, width, size, mono = false, conservativeWidth = false) {
   const maxAdvance = (Math.max(1, width - 3) * 100) / size;
   const rows = [];
   const splitLongWord = (text) => {
@@ -75,7 +80,7 @@ export function wrapText(str, width, size, mono = false) {
     let start = 0;
     let position = 0;
     for (const unit of wrapUnits(text)) {
-      const nextAdvance = unit.length === 1 ? glyphAdvance(unit, mono) : textAdvance(unit, mono);
+      const nextAdvance = textAdvance(unit, mono, conservativeWidth);
       if (position > start && advance + nextAdvance > maxAdvance) {
         rows.push(text.slice(start, position));
         start = position;
@@ -98,7 +103,7 @@ export function wrapText(str, width, size, mono = false) {
     let advance = 0;
     for (const word of words) {
       if (!word) continue;
-      const wordAdvance = textAdvance(word, mono);
+      const wordAdvance = textAdvance(word, mono, conservativeWidth);
       if (row && advance + gapAdvance + wordAdvance > maxAdvance) {
         rows.push(row);
         row = '';
@@ -124,9 +129,10 @@ export function textBlock(str, w, ctx, opt = {}) {
     color = ctx.c.text,
     align = 'start',
     mono = false,
+    conservativeWidth = false,
     lh = tokens.type.lineHeight,
   } = opt;
-  const lines = wrapText(str, w, size, mono);
+  const lines = wrapText(str, w, size, mono, conservativeWidth);
   const height = Math.ceil(lines.length * size * lh);
   assertLayoutHeight(height, ctx.nodeId);
   const x = align === 'center' ? w / 2 : align === 'end' ? w : 0;
@@ -199,6 +205,26 @@ export function columns(
     y = end;
   }
   return { height: y, svg };
+}
+// Mix the validated palette colors before serialization so raster export, SVG
+// viewers and browser playback use the same paint.
+export function mixColor(base, accent, amount) {
+  const start = Number.parseInt(base.slice(1), 16);
+  const end = Number.parseInt(accent.slice(1), 16);
+  const channel = (shift) => {
+    const from = (start >> shift) & 255;
+    const to = (end >> shift) & 255;
+    return Math.round(from + (to - from) * amount).toString(16).padStart(2, '0');
+  };
+  return `#${channel(16)}${channel(8)}${channel(0)}`;
+}
+// Theme overrides can be close to the contrast floor on the base canvas.
+export function readableTint(canvas, accent, amount, ...inks) {
+  for (const strength of [amount, amount / 2, amount / 4]) {
+    const fill = mixColor(canvas, accent, strength);
+    if (inks.every(ink => contrast(ink, fill) >= 4.5)) return fill;
+  }
+  return canvas;
 }
 export const tone = (ctx, name) =>
   name && name !== 'neutral' ? ctx.c[name] : ctx.c.text;

@@ -112,6 +112,14 @@
     "slides": 3
   },
   {
+    "id": "app-screen-patterns",
+    "title": "App screen patterns",
+    "source": "examples/json/app-screen-patterns.json",
+    "reference": "examples/svg/app-screen-patterns--s1--840--light.svg",
+    "category": "deck",
+    "slides": 2
+  },
+  {
     "id": "engineering-reference",
     "title": "Engineering harness & architecture",
     "source": "examples/json/engineering-reference.json",

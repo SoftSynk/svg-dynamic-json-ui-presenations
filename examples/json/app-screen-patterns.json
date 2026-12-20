@@ -1,0 +1,126 @@
+{
+  "version": "1.0",
+  "title": "App screen patterns",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "catalogue",
+      "title": "App catalogue",
+      "root": {
+        "id": "catalogue-screen",
+        "type": "app-screen",
+        "props": {
+          "brand": "Fieldwork Console",
+          "navigationLabel": "Workspace",
+          "navigation": [
+            "Home",
+            "Publishing",
+            "Catalogue",
+            "Community",
+            "Analytics",
+            "Identity",
+            "Settings"
+          ],
+          "activeNav": 2,
+          "tools": ["search", "user"],
+          "breadcrumb": "Catalogue / Apps",
+          "title": "Apps",
+          "description": "Manage apps across distribution channels",
+          "action": "+ New app",
+          "note": "Illustrative screen with fictional records and counts."
+        },
+        "children": [
+          {
+            "id": "catalogue-records",
+            "type": "record-list",
+            "props": {
+              "search": "Search apps",
+              "filter": "Filters",
+              "tabs": ["All apps", "Listed", "Draft"],
+              "activeTab": 0,
+              "rows": [
+                {
+                  "title": "Trail Notes",
+                  "description": "Android · Windows",
+                  "status": "Listed",
+                  "tone": "success",
+                  "icon": "package"
+                },
+                {
+                  "title": "Field Guide",
+                  "description": "macOS",
+                  "status": "Draft",
+                  "icon": "package"
+                },
+                {
+                  "title": "Weather Desk",
+                  "description": "Android · iOS",
+                  "status": "Needs review",
+                  "tone": "warning",
+                  "icon": "package"
+                }
+              ],
+              "summary": "1–3 of 18 apps",
+              "pagination": "Previous · Next",
+              "rowChevron": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "layout-comparison",
+      "title": "Four layouts for different tasks",
+      "subtitle": "Choose the screen structure that fits the work.",
+      "root": {
+        "id": "layout-grid",
+        "type": "grid",
+        "props": {
+          "columns": 2
+        },
+        "children": [
+          {
+            "id": "dashboard-wireframe",
+            "type": "app-screen",
+            "props": {
+              "wireframe": "dashboard",
+              "caption": "Dashboard layout",
+              "note": "Overview · Metrics and trends"
+            },
+            "children": []
+          },
+          {
+            "id": "workspace-wireframe",
+            "type": "app-screen",
+            "props": {
+              "wireframe": "workspace",
+              "caption": "Workspace layout",
+              "note": "Inbox · Workflow builder"
+            },
+            "children": []
+          },
+          {
+            "id": "management-wireframe",
+            "type": "app-screen",
+            "props": {
+              "wireframe": "management",
+              "caption": "Management layout",
+              "note": "Catalogue · Records and filters"
+            },
+            "children": []
+          },
+          {
+            "id": "settings-wireframe",
+            "type": "app-screen",
+            "props": {
+              "wireframe": "settings",
+              "caption": "Settings layout",
+              "note": "Account · Security and preferences"
+            },
+            "children": []
+          }
+        ]
+      }
+    }
+  ]
+}

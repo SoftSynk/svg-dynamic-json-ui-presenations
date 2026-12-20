@@ -1,4 +1,4 @@
-import { assertLayoutHeight, circle, esc, g, line, num, path, rect, stack, textBlock, textWidth } from './primitives.mjs';
+import { assertLayoutHeight, circle, esc, g, line, mixColor, num, path, rect, stack, textBlock, textWidth } from './primitives.mjs';
 import { cardInset, panel } from './blocks.mjs';
 
 function* tableFields(row, columns, width, ctx) {
@@ -10,7 +10,7 @@ function* tableFields(row, columns, width, ctx) {
           weight: 600,
           color: ctx.c.muted,
         }),
-        textBlock(String(value ?? '—'), width, ctx, { size: 14 }),
+        textBlock(String(value ?? '—'), width, ctx, { size: 14, weight: typeof value === 'number' ? 600 : 400 }),
       ],
       2,
       ctx.nodeId,
@@ -19,24 +19,29 @@ function* tableFields(row, columns, width, ctx) {
 }
 function tableGrid(p, w, ctx) {
   const cw = w / p.columns.length;
+  const numeric = p.columns.map((_, index) =>
+    p.rows.some(row => typeof row[index] === 'number') &&
+    p.rows.every(row => row[index] == null || typeof row[index] === 'number'),
+  );
   let y = 0;
   let svg = '';
   for (const [ri, row] of [p.columns, ...p.rows].entries()) {
     const header = ri === 0;
-    const blocks = row.map((value) =>
+    const blocks = row.map((value, index) =>
       textBlock(String(value ?? '—'), cw - 20, ctx, {
         size: 13,
-        weight: header ? 600 : 400,
+        weight: header || typeof value === 'number' ? 700 : 400,
+        align: numeric[index] ? 'end' : 'start',
         color: header ? ctx.c.muted : ctx.c.text,
       }),
     );
-    const height = Math.max(...blocks.map((block) => block.height)) + 20;
+    const height = Math.max(...blocks.map((block) => block.height)) + 22;
     const end = y + height;
     assertLayoutHeight(end, ctx.nodeId);
-    svg += rect(0, y, w, height, header ? ctx.c.surface : ctx.c.canvas);
+    if (header) svg += rect(0, y, w, height, ctx.c.surface, 'none', 8);
     for (const [index, block] of blocks.entries())
-      svg += g(index * cw + 10, y + 10, block.svg);
-    svg += line(0, end, w, end, ctx.c.border);
+      svg += g(index * cw + 10, y + 11, block.svg);
+    if (!header) svg += line(0, end, w, end, ctx.c.border);
     y = end;
   }
   return { height: y, svg };
@@ -44,7 +49,7 @@ function tableGrid(p, w, ctx) {
 function* tableBlocks(p, w, ctx) {
   const mobile = w < Math.max(420, p.columns.length * 96);
   if (mobile) {
-    for (const [index, row] of p.rows.entries()) {
+    for (const row of p.rows) {
       const body = stack(
         tableFields(row, p.columns, w - 24, ctx),
         9,
@@ -52,7 +57,7 @@ function* tableBlocks(p, w, ctx) {
       );
       yield panel(w, ctx, body, {
         padding: 12,
-        fill: index % 2 ? ctx.c.surface : ctx.c.canvas,
+        fill: ctx.c.canvas,
       });
     }
     if (!p.rows.length)
@@ -68,10 +73,10 @@ export function table(p, w, ctx) {
 function chartLegend(items, width, ctx, gap) {
   return stack(
     items.map(({ label, color }) => {
-      const block = textBlock(label, width - 20, ctx, { size: 12 });
+      const block = textBlock(label, width - 18, ctx, { size: 12, color: ctx.c.muted });
       return {
         height: block.height,
-        svg: rect(0, 4, 10, 10, color, 'none', 2) + g(20, 0, block.svg),
+        svg: circle(5, 8.5, 4, color) + g(18, 0, block.svg),
       };
     }),
     gap,
@@ -112,13 +117,12 @@ function pieChart(p, width, ctx) {
       svg += path(
         `M${num(cx)} ${num(cy)}L${first}A${num(radius)} ${num(radius)} 0 ${fraction > 0.5 ? 1 : 0} 1 ${last}Z`,
         ctx.c.canvas,
-        1,
+        1.5,
         color,
       );
     }
     start = end;
   }
-  svg += circle(cx, cy, radius * 0.57, ctx.c.canvas);
   const legend = categories.map(({ label, value, color }) => ({
     label: `${label} · ${value} (${((100 * value) / total).toFixed(1)}%)`,
     color,
@@ -162,7 +166,7 @@ function cartesianChart(p, width, ctx) {
   let svg = ticks
     .map(
       ({ y, label }) =>
-        line(left, y, left + plotWidth, y, ctx.c.border) +
+        line(left, y, left + plotWidth, y, mixColor(ctx.c.canvas, ctx.c.border, 0.78)) +
         g(
           0,
           y - 8,
@@ -174,7 +178,7 @@ function cartesianChart(p, width, ctx) {
         ),
     )
     .join('');
-  svg += line(left, zero, left + plotWidth, zero, ctx.c.muted);
+  svg += line(left, zero, left + plotWidth, zero, mixColor(ctx.c.border, ctx.c.muted, 0.36));
 
   const band = (step * 0.78) / p.series.length;
   p.series.forEach(({ key }, seriesIndex) => {
@@ -193,7 +197,7 @@ function cartesianChart(p, width, ctx) {
           Math.abs(y - zero),
           color,
           'none',
-          Math.min(2, band / 4),
+          Math.min(4, band / 4, Math.abs(y - zero) / 2),
         );
       }
       return;
@@ -205,9 +209,9 @@ function cartesianChart(p, width, ctx) {
       const closed = `${dataPath}L${num(points.at(-1)[0])} ${num(zero)}L${num(points[0][0])} ${num(zero)}Z`;
       svg += `<g opacity="0.14">${path(closed, 'none', 0, color)}</g>`;
     }
-    svg += path(dataPath, color, 2);
+    svg += path(dataPath, color, 2.35);
     if (points.length <= 25)
-      for (const [x, y] of points) svg += circle(x, y, 2.7, color);
+      for (const [x, y] of points) svg += circle(x, y, 3.15, color, ctx.c.canvas);
   });
 
   const labelCount = Math.max(1, Math.floor(plotWidth / 64));
@@ -240,7 +244,7 @@ function cartesianChart(p, width, ctx) {
 
 export function chart(p, w, ctx) {
   const width = w - cardInset;
-  const title = p.title ? textBlock(p.title, width, ctx, { weight: 600 }) : null;
+  const title = p.title ? textBlock(p.title, width, ctx, { size: 16, weight: 700 }) : null;
   const chartBlocks =
     p.kind === 'pie' ? pieChart(p, width, ctx) : cartesianChart(p, width, ctx);
   const body = stack([title, ...chartBlocks], 10, ctx.nodeId);

@@ -1,5 +1,7 @@
 # Refactoring and verification plan
 
+For current dual-format work, see the [Studio refactoring plan](refactor-studio.md).
+
 This plan applies to the 6 December 2026 working candidate. Finding identifiers refer to the [engineering audit](../reports/audit-codebase.md). Keep the v1.0 input contract, normal renderer output, exact-source downloads, two editors and standalone playback compatible. Resetting an example will deliberately retain its last recoverable edit. Release publication will deliberately reject a conflict at an existing version.
 
 | Sequence and owner | Findings | Actions and affected components | Acceptance |

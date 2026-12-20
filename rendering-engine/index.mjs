@@ -91,13 +91,15 @@ export function renderNormalized(
     w = width - padding * 2;
   const content = stack(
     [
-      title ? textBlock(title, w, ctx, { size: 26, weight: 600 }) : null,
-      slide.subtitle
-        ? textBlock(slide.subtitle, w, ctx, { size: 13, color: c.muted })
-        : null,
+      stack([
+        title ? textBlock(title, w, ctx, { size: width < 480 ? 26 : 30, weight: 700, lh: 1.32 }) : null,
+        slide.subtitle
+          ? textBlock(slide.subtitle, w, ctx, { size: 14, color: c.muted })
+          : null,
+      ], 4),
       renderNode(slide.root, w, ctx),
     ],
-    16,
+    20,
   );
   const height = Math.ceil(
     Math.max(1, content.height + padding * 2, width * ratio),

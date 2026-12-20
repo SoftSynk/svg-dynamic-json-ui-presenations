@@ -14,10 +14,18 @@
         "children": [
           {
             "id": "n79",
-            "type": "text",
+            "type": "badge",
             "props": {
-              "text": "Nested content",
-              "variant": "body"
+              "label": "Design approved",
+              "tone": "success"
+            }
+          },
+          {
+            "id": "row-item-2",
+            "type": "badge",
+            "props": {
+              "label": "QA in progress",
+              "tone": "warning"
             }
           }
         ]

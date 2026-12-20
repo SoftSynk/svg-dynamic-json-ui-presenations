@@ -3,7 +3,23 @@
 import { readFile } from 'node:fs/promises';
 const read = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 
+async function template([, id, slideId, ...extra]) {
+  if (!id || extra.length) throw new Error('Usage: node scripts/author-context.mjs --template ID [SLIDE_ID]');
+  const templates = await read('templates/registry.json');
+  const entry = templates.find(item => item.id === id);
+  if (!entry) throw new Error(`Unknown template ${JSON.stringify(id)}. Run without arguments to list the template sources.`);
+  const document = await read(entry.source);
+  if (slideId === undefined) return document;
+  const slide = document.slides.find(item => item.id === slideId);
+  if (!slide) {
+    const available = document.slides.map(item => item.id).join(', ');
+    throw new Error(`Unknown slide ${JSON.stringify(slideId)} in template ${JSON.stringify(id)}. Available slides: ${available}.`);
+  }
+  return { ...document, slides: [slide] };
+}
+
 async function context(names) {
+  if (names[0] === '--template') return template(names);
   const { definitions, ...document } = await read('schemas/presentation.schema.json');
   if (names[0] === '--definition') {
     const name = names[1];

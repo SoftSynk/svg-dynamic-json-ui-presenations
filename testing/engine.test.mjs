@@ -10,6 +10,8 @@ import {
 import { transcript } from '../rendering-engine/transcript.mjs';
 import { contracts, tokens } from '../rendering-engine/contract.generated.mjs';
 import { contrast } from '../rendering-engine/validate.mjs';
+import { mixColor, readableTint } from '../rendering-engine/primitives.mjs';
+import { renderers } from '../rendering-engine/components.mjs';
 import { performance } from 'node:perf_hooks';
 const root = new URL('../', import.meta.url);
 const read = (p) => readFile(new URL(p, root), 'utf8');
@@ -39,6 +41,53 @@ test('all component fixtures exist', async () => {
   const names = await readdir(new URL('examples/json/', root));
   for (const k of Object.keys(contracts))
     assert(names.includes(`component-${k}.json`));
+});
+
+test('app screen renders the comparison and detailed record state as SVG and readable text', async () => {
+  const doc = parsePresentation(await read('examples/json/app-screen-patterns.json'));
+  const catalogue = renderNormalized(doc, { width: 320, theme: 'dark' }).svg;
+  assert.match(catalogue, /data-type="app-screen".*data-type="record-list"/u);
+  assert.match(transcript(doc), /Catalogue \(selected\)[\s\S]+All apps \(selected\)[\s\S]+Trail Notes — Android · Windows — Listed/u);
+  assert.match(transcript(doc), /18 apps[\s\S]+fictional records and counts/u);
+  const comparison = renderNormalized(doc, { slideIndex: 1 }).svg;
+  assert.deepEqual([...comparison.matchAll(/data-wireframe="(\w+)"/gu)].map(match => match[1]),
+    ['dashboard', 'workspace', 'management', 'settings']);
+  assert.match(transcript(doc, 1), /Workspace layout\n\s+A list and inspector flank the wider work area/u);
+});
+
+test('screen choices reject dangling selections and a wireframe cannot silently hide content', async () => {
+  const source = JSON.parse(await read('examples/json/app-screen-patterns.json'));
+  const root = source.slides[0].root;
+  assert.throws(() => renderPresentation({
+    ...source, slides: [{ ...source.slides[0], root: { ...root, props: { ...root.props, activeNav: 8 } } }],
+  }), /props\/activeNav: index must refer to a navigation item/u);
+  root.props = { wireframe: 'management' };
+  assert.throws(() => renderPresentation(source), /children: wireframe requires an empty children array/u);
+  const records = root.children.pop();
+  root.props.brand = 'Unexpected';
+  assert.throws(() => renderPresentation(source), /props\/brand: wireframe only supports caption and note/u);
+  records.props.activeTab = 4;
+  source.slides[0].root = records;
+  assert.throws(() => renderPresentation(source), /props\/activeTab: index must refer to a tab/u);
+});
+
+test('record lists keep explicit empty states and escaped, bound records', async () => {
+  const root = { id: 'records', type: 'record-list', props: { rows: [] }, bind: { rows: '/rows' } };
+  const deck = { version: '1.0', title: 'Queue', data: { rows: [] }, slides: [{ id: 'queue', root }] };
+  assert.match(renderPresentation(deck).svg, />No records</u);
+  assert.match(transcript(parsePresentation(JSON.stringify(deck))), /No records/u);
+  deck.data.rows = [{ title: '<svg> & Station', status: 'Scheduled' }];
+  assert.match(renderPresentation(deck).svg, /&lt;svg&gt; &amp; Station/u);
+  assert.match(transcript(parsePresentation(JSON.stringify(deck))), /<svg> & Station — Scheduled/u);
+});
+
+test('a sidebar never starves a nested content layout at the desktop breakpoint', async () => {
+  const chart = JSON.parse(await read('examples/json/component-chart.json')).slides[0].root;
+  const content = Array.from({ length: 7 }).reduce((child, _, i) =>
+    ({ id: `panel-${i}`, type: 'card', props: { title: 'Panel' }, children: [child] }), chart);
+  const root = { id: 'screen', type: 'app-screen', props: { navigation: ['Home'] }, children: [content] };
+  const deck = { version: '1.0', title: 'Nested chart', slides: [{ id: 'screen', root }] };
+  for (const width of [607, 608, 620, 650]) assert.match(renderPresentation(deck, { width }).svg, /data-type="chart"/u);
 });
 test('escaped untrusted text and code', () => {
   const malicious =
@@ -358,4 +407,26 @@ test('layout benchmark: full component budget and long text', (t) => {
     `p95=${p95.toFixed(2)} ms (200 nodes, 10 slides, Node, this host)`,
   );
   assert(p95 < 500, 'warm p95 exceeds the regression gate');
+});
+
+
+test('tinted labels retain contrast for a theme color at the threshold', () => {
+  const canvas = '#ffffff';
+  const ink = '#767676';
+  assert.ok(contrast(ink, canvas) >= 4.5);
+  assert.ok(contrast(ink, mixColor(canvas, ink, 0.1)) < 4.5);
+  assert.equal(readableTint(canvas, ink, 0.1, ink), canvas);
+  assert.equal(readableTint(canvas, '#171717', 0.1, '#171717'), '#e8e8e8');
+});
+
+test('a precise progress percentage stacks within a narrow layout', () => {
+  const ctx = { c: tokens.light };
+  const props = { label: 'Remaining', value: 0.1234567890123456, tone: 'info' };
+  const narrow = renderers.progress(props, 96, ctx);
+  const broad = renderers.progress(props, 360, ctx);
+  assert.match(narrow.svg, />Remaining<\/text>/u);
+  assert.ok(narrow.height > broad.height);
+  assert.ok(narrow.svg.includes('text-anchor="start"'));
+  assert.ok(!narrow.svg.includes('text-anchor="end"'));
+  assert.ok(broad.svg.includes('>0.1234567890123456%</text>'));
 });

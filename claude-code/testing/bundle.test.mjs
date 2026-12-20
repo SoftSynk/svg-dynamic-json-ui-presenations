@@ -40,6 +40,31 @@ test('a clean plugin build includes template assets and removes retired sources'
   assert.deepEqual(JSON.parse(lookup('--definition', 'diagramCheck').stdout).diagramCheck, schema.definitions.diagramCheck);
   assert.equal(lookup('--definition', 'node').status, 1);
   assert.equal(lookup('toString').status, 1);
+  const template = registry.find(({ id }) => id === 'app-screen-patterns');
+  assert.ok(template, 'The app screen example is registered');
+  assert.equal(overview.templates[template.source], template.title);
+  const document = JSON.parse(await readFile(join(snapshot, template.source)));
+  const complete = lookup('--template', template.id);
+  assert.equal(complete.status, 0, complete.stderr);
+  assert.deepEqual(JSON.parse(complete.stdout), document);
+  for (const id of ['catalogue', 'layout-comparison']) {
+    const slide = document.slides.find(item => item.id === id);
+    assert.ok(slide);
+    const single = lookup('--template', template.id, id);
+    assert.equal(single.status, 0, single.stderr);
+    assert.deepEqual(JSON.parse(single.stdout), { ...document, slides: [slide] });
+  }
+  for (const [args, error] of [
+    [['--template'], /Usage:.*--template ID/u],
+    [['--template', template.id, 'catalogue', 'extra'], /Usage:/u],
+    [['--template', template.source], /Unknown template/u],
+    [['--template', template.id, 'missing'], /Available slides: catalogue, layout-comparison/u],
+  ]) {
+    const invalid = lookup(...args);
+    assert.equal(invalid.status, 1);
+    assert.equal(invalid.stdout, '');
+    assert.match(invalid.stderr, error);
+  }
   for (const { source, reference } of registry) {
     for (const path of [source, reference]) {
       assert.deepEqual(await readFile(join(snapshot, path)), await readFile(join(project, path)));

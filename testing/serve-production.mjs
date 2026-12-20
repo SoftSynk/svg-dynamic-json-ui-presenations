@@ -15,6 +15,7 @@ const mimeTypes = {
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
 };
@@ -25,6 +26,7 @@ const policy = [
   "font-src data:",
   "img-src 'self' data: blob:",
   "connect-src 'self'",
+  "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
@@ -47,8 +49,10 @@ async function loadDirectory(relative = '') {
       const body = await readFile(join(directory, name));
       const etag = '"' + createHash('sha256').update(body).digest('base64url') + '"';
       const immutable = /^assets\/[^/]+-[\w-]{8,}\.[a-z0-9]+$/.test(name);
+      const runner = /^interactive-[a-z]+\.html$/.test(name);
       files.set(mount + name, { body, headers: {
         ...commonHeaders,
+        ...(runner ? { 'Content-Security-Policy': "frame-ancestors 'self'" } : {}),
         'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
         'Content-Type': mimeTypes[extname(name)] ?? 'application/octet-stream',
         'Content-Length': body.length,

@@ -1,7 +1,8 @@
 // @ts-check
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Copy, Download, Maximize2, Minimize2, Scaling } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Download, Scaling } from 'lucide-react';
 import Artboard from './Artboard.jsx';
+import { ExportActions, FocusPreview, ViewOptions } from './PreviewTools.jsx';
 import { download, exportPng } from '../../playground/shared.mjs';
 import { diagramArtboard, diagramUsesInter } from '../../rendering-engine/diagram.mjs';
 import { previewAspects, previewThemes, previewWidths, renderDraft, viewOptionLabel } from '../../studio/session.mjs';
@@ -45,7 +46,6 @@ export default function Preview({ studio, focused, toggleFocus }) {
     imageSize?.url === reference.url && imageSize.width > 0 &&
     Math.abs(output.width * imageSize.height / imageSize.width - output.height) < 1);
   const overlay = canOverlay && comparisonMode === 'overlay';
-  const focusLabel = focused ? 'Show source panel' : 'Focus preview';
 
   const loadReference = useCallback(/** @param {HTMLImageElement} image */ image => {
     const url = image.getAttribute('src') ?? '';
@@ -72,84 +72,31 @@ export default function Preview({ studio, focused, toggleFocus }) {
 
   return (
     <section id="preview-panel" className="preview-panel min-w-0" aria-labelledby="preview-title">
-      <div className="panel-heading preview-heading">
+      <div className="preview-toolbar">
         <div className="preview-identification">
           <h2 id="preview-title">Preview</h2>
           <span className="canvas-size">{output.width} × {output.height} px</span>
         </div>
-        <div className="export-actions">
-          <Button variant="primary" onClick={() => {
-            void run(async () => download(await exportableSvg(output.svg), 'presentation.svg', 'image/svg+xml;charset=utf-8'));
-          }}><Download size={15} aria-hidden="true" /><span>Export SVG</span></Button>
-          <Button disabled={isExporting} onClick={() => void savePng()}>{isExporting ? 'Exporting PNG…' : 'Export PNG'}</Button>
-          <Button className="copy-button" aria-label="Copy SVG" title="Copy SVG" onClick={() => {
-            void run(async () => {
-              if (!navigator.clipboard?.writeText) throw new Error('Clipboard access requires a secure browser context. Use Export SVG to save the file.');
-              return navigator.clipboard.writeText(await exportableSvg(output.svg));
-            }, 'SVG copied.');
-          }}><Copy size={15} aria-hidden="true" /></Button>
-        </div>
-      </div>
-
-      <div className="preview-toolbar">
-        <div className="view-fields">
-          <div className="field slide-field">
-            <label htmlFor="slide">Slide {slides.length > 1 && <span className="slide-position" aria-hidden="true">{slideIndex + 1} / {slides.length}</span>}</label>
-            <div className="slide-controls">
-              <Button aria-label="Previous slide" disabled={slideIndex === 0}
-                onClick={() => updateView({ slideIndex: slideIndex - 1 })}>
-                <ChevronLeft size={17} aria-hidden="true" />
-              </Button>
-              <select id="slide" value={slideIndex} title={slides[slideIndex].title}
-                onChange={event => updateView({ slideIndex: +event.currentTarget.value })}>
-                {slides.map((slide, index) => (
-                  <option key={slide.id} value={index}>{slide.title || `Slide ${index + 1}`}</option>
-                ))}
-              </select>
-              <Button aria-label="Next slide" disabled={slideIndex >= slides.length - 1}
-                onClick={() => updateView({ slideIndex: slideIndex + 1 })}>
-                <ChevronRight size={17} aria-hidden="true" />
-              </Button>
-            </div>
+        {slides.length > 1 && (
+          <div className="slide-controls" role="group" aria-label="Slide navigation">
+            <Button className="preview-icon-button" aria-label="Previous slide" title="Previous slide" disabled={slideIndex === 0}
+              onClick={() => updateView({ slideIndex: slideIndex - 1 })}>
+              <ChevronLeft size={17} aria-hidden="true" />
+            </Button>
+            <select id="slide" aria-label="Slide" value={slideIndex} title={slides[slideIndex].title}
+              onChange={event => updateView({ slideIndex: +event.currentTarget.value })}>
+              {slides.map((slide, index) => (
+                <option key={slide.id} value={index}>{slide.title || `Slide ${index + 1}`}</option>
+              ))}
+            </select>
+            <Button className="preview-icon-button" aria-label="Next slide" title="Next slide" disabled={slideIndex >= slides.length - 1}
+              onClick={() => updateView({ slideIndex: slideIndex + 1 })}>
+              <ChevronRight size={17} aria-hidden="true" />
+            </Button>
+            <span className="slide-position" aria-label="Slide position">{slideIndex + 1} / {slides.length}</span>
           </div>
-          <label className="field">
-            Width
-            <select value={view.width} onChange={event => {
-              const value = event.currentTarget.value;
-              updateView({ width: value === 'original' ? value : +value });
-            }}>
-              {(hasArtboard || view.width === 'original') && <option value="original">Original</option>}
-              {previewWidths.map(width => <option key={width} value={width}>{width} px</option>)}
-            </select>
-          </label>
-          <label className="field">
-            Theme
-            <select value={view.theme} onChange={event =>
-              updateView({ theme: previewThemes[event.currentTarget.selectedIndex] })}>
-              {previewThemes.map(theme => <option key={theme} value={theme}>
-                {viewOptionLabel(theme)}
-              </option>)}
-            </select>
-          </label>
-          <label className="field">
-            Aspect
-            <select value={view.aspect} onChange={event =>
-              updateView({ aspect: previewAspects[event.currentTarget.selectedIndex] })}>
-              {previewAspects.map(aspect => <option key={aspect} value={aspect}>
-                {viewOptionLabel(aspect)}
-              </option>)}
-            </select>
-          </label>
-        </div>
-      </div>
-
-      {error && output && (
-        <p className="preview-warning" role={sourceInvalid ? undefined : 'alert'}>
-          {!sourceInvalid && <>{error}{' '}</>}Showing the last preview that rendered successfully.
-        </p>
-      )}
-      <div className="canvas-tools">
-        <div className="canvas-view-actions">
+        )}
+        <div className="preview-toolbar-actions">
           <label className="zoom-field">
             <Scaling size={15} aria-hidden="true" />
             <select aria-label="Canvas zoom" value={zoom} onChange={event => setZoom(event.currentTarget.value)}>
@@ -159,37 +106,96 @@ export default function Preview({ studio, focused, toggleFocus }) {
               <option value="200">200%</option>
             </select>
           </label>
-          <label className="toggle"><input type="checkbox" checked={compare} onChange={e => setCompare(e.currentTarget.checked)} />Reference</label>
-          <label className="toggle"><input type="checkbox" checked={debug} onChange={e => setDebug(e.currentTarget.checked)} />Inspect</label>
-          {canOverlay && (
-            <select aria-label="Comparison mode" value={comparisonMode} onChange={event => setComparisonMode(event.currentTarget.value)}>
-              <option value="split">Side by side</option>
-              <option value="overlay">Overlay</option>
-            </select>
-          )}
-          {overlay && (
-            <label className="opacity-control">
-              <span>Opacity</span>
-              <input type="range" min="0" max="100" value={opacity} aria-label="Reference opacity"
-                aria-valuetext={opacity + '%'} onChange={event => setOpacity(+event.currentTarget.value)} />
-              <span className="opacity-value" aria-hidden="true">{opacity}%</span>
-            </label>
-          )}
+          <ViewOptions active={compare || debug}>
+            <p className="preview-dimensions quiet">{output.width} × {output.height} px</p>
+            <div className="preview-options">
+              <label className="field">
+                Width
+                <select value={view.width} onChange={event => {
+                  const value = event.currentTarget.value;
+                  updateView({ width: value === 'original' ? value : +value });
+                }}>
+                  {(hasArtboard || view.width === 'original') && <option value="original">Original</option>}
+                  {previewWidths.map(width => <option key={width} value={width}>{width} px</option>)}
+                </select>
+              </label>
+              <label className="field">
+                Theme
+                <select value={view.theme} onChange={event =>
+                  updateView({ theme: previewThemes[event.currentTarget.selectedIndex] })}>
+                  {previewThemes.map(theme => <option key={theme} value={theme}>{viewOptionLabel(theme)}</option>)}
+                </select>
+              </label>
+              <label className="field">
+                Aspect
+                <select value={view.aspect} onChange={event =>
+                  updateView({ aspect: previewAspects[event.currentTarget.selectedIndex] })}>
+                  {previewAspects.map(aspect => <option key={aspect} value={aspect}>{viewOptionLabel(aspect)}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="preview-option-toggles">
+              <label className="toggle"><input type="checkbox" checked={compare} onChange={e => setCompare(e.currentTarget.checked)} />Reference</label>
+              <label className="toggle"><input type="checkbox" checked={debug} onChange={e => setDebug(e.currentTarget.checked)} />Inspect</label>
+            </div>
+            {canOverlay && (
+              <label className="field comparison-option">
+                Comparison mode
+                <select value={comparisonMode} onChange={event => setComparisonMode(event.currentTarget.value)}>
+                  <option value="split">Side by side</option>
+                  <option value="overlay">Overlay</option>
+                </select>
+              </label>
+            )}
+            {overlay && (
+              <label className="opacity-control">
+                <span>Opacity</span>
+                <input type="range" min="0" max="100" value={opacity} aria-label="Reference opacity"
+                  aria-valuetext={opacity + '%'} onChange={event => setOpacity(+event.currentTarget.value)} />
+                <span className="opacity-value" aria-hidden="true">{opacity}%</span>
+              </label>
+            )}
+          </ViewOptions>
+          <FocusPreview focused={focused} toggleFocus={toggleFocus} />
+          <ExportActions label="Export SVG" text="Export SVG" compactText="SVG" onExport={() => {
+            void run(async () => download(await exportableSvg(output.svg), 'presentation.svg', 'image/svg+xml;charset=utf-8'));
+          }}>
+            {close => (
+              <div className="preview-menu">
+                <Button disabled={isExporting} onClick={() => {
+                  close();
+                  void savePng();
+                }}><Download size={15} aria-hidden="true" />{isExporting ? 'Exporting PNG…' : 'Export PNG'}</Button>
+                <Button onClick={() => {
+                  close();
+                  void run(async () => {
+                    if (!navigator.clipboard?.writeText) throw new Error('Clipboard access requires a secure browser context. Use Export SVG to save the file.');
+                    return navigator.clipboard.writeText(await exportableSvg(output.svg));
+                  }, 'SVG copied.');
+                }}><Copy size={15} aria-hidden="true" />Copy SVG</Button>
+              </div>
+            )}
+          </ExportActions>
         </div>
-        <Button className="focus-preview" aria-label={focusLabel} aria-pressed={focused} title={focusLabel} onClick={toggleFocus}>
-          {focused ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
-        </Button>
       </div>
+
+      {error && output && (
+        <p className="preview-warning" role={sourceInvalid ? undefined : 'alert'}>
+          {!sourceInvalid && <>{error}{' '}</>}Showing the last preview that rendered successfully.
+        </p>
+      )}
       {compare && !reference && <p className="quiet reference-message">This slide has no reference.</p>}
       <Artboard output={output} debug={debug} reference={reference} zoom={zoom} overlay={overlay} opacity={opacity}
         onReferenceLoad={loadReference} onToggle={output.checks?.length ? toggleCheck : undefined} />
 
-      <Disclosure label="SVG source">
-        <pre className="source" tabIndex={0} aria-label="SVG markup">{output?.svg}</pre>
-      </Disclosure>
-      <Disclosure label="Accessible text / data">
-        <pre className="source" tabIndex={0} aria-label="Presentation transcript">{preview.transcript}</pre>
-      </Disclosure>
+      <div className="preview-artifacts">
+        <Disclosure label="SVG source">
+          <pre className="source" tabIndex={0} aria-label="SVG markup">{output?.svg}</pre>
+        </Disclosure>
+        <Disclosure label="Accessible text / data">
+          <pre className="source" tabIndex={0} aria-label="Presentation transcript">{preview.transcript}</pre>
+        </Disclosure>
+      </div>
     </section>
   );
 }

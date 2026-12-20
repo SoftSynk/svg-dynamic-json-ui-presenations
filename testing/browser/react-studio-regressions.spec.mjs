@@ -10,9 +10,30 @@ test('catalog links resolve components and templates with bounded slide numbers'
     ['unknown&slide=-1', 'architecture', 'AI system architecture'],
   ]) {
     await page.goto('./?example=' + query);
-    await expect(studio.template).toHaveValue(selected);
+    await expect(studio.template).toHaveAttribute('data-template', selected);
     await expect(studio.svgTitle).toHaveText(title);
   }
+});
+
+test('app screen patterns are discoverable, editable and export as SVG', async ({ page }) => {
+  const studio = studioPage(page);
+  await page.goto('./?example=app-screen-patterns&slide=2');
+  await expect(studio.template).toHaveAttribute('data-template', 'app-screen-patterns');
+  await expect(studio.svg.locator('[data-wireframe]')).toHaveCount(4);
+  await page.goto('./?example=app-screen-patterns');
+  await expect(studio.svgTitle).toHaveText('App catalogue');
+  const deck = JSON.parse(await studio.editor.inputValue());
+  deck.slides[0].root.children[0].props.rows[0].title = 'New field guide';
+  await studio.editor.fill(JSON.stringify(deck));
+  await studio.openView();
+  await studio.select('Width').selectOption('360');
+  await expect(studio.svg.getByText('New field guide', { exact: true })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await studio.button('Export SVG').click();
+  const svg = await readFile(await (await download).path(), 'utf8');
+  expect(svg).toContain('width="360"');
+  expect(svg).toContain('New field guide');
+  expect(svg).not.toMatch(/<(image|foreignObject)\b/u);
 });
 
 for (const prior of [false, true]) {
@@ -91,7 +112,7 @@ for (const prior of [false, true]) {
 
 test('a failed example reset preserves the recoverable draft', async ({ page }) => {
   const studio = await openStudio(page);
-  await studio.template.selectOption('dashboard');
+  await studio.openTemplate('dashboard');
   await expect(studio.svgTitle).toHaveText('Platform overview');
   const raw = JSON.stringify({ ...JSON.parse(await studio.editor.inputValue()), title: 'Pending review' });
   await studio.editor.fill(raw);
@@ -121,13 +142,14 @@ test('unfinished JSON stays editable until explicitly discarded', async ({ page 
     if (discard) await dialog.accept();
     else await dialog.dismiss();
   });
+  await studio.openView();
   await studio.select('Width').selectOption('360');
-  await studio.template.selectOption('dashboard');
+  await studio.openTemplate('dashboard');
   await expect.poll(() => messages.length).toBe(1);
-  await expect(studio.template).toHaveValue('architecture');
+  await expect(studio.template).toHaveAttribute('data-template', 'architecture');
   await expect(studio.editor).toHaveValue(invalid);
 
-  await page.locator('input[type=file]').setInputFiles({
+  await page.locator('[aria-labelledby="source-title"] input[type=file]').setInputFiles({
     name: 'presentation.json', mimeType: 'application/json', buffer: Buffer.from(initial),
   });
   await expect.poll(() => messages.length).toBe(2);
@@ -146,6 +168,7 @@ test('unfinished JSON stays editable until explicitly discarded', async ({ page 
 
 test('a view failure does not block navigation within a validated deck', async ({ page }) => {
   const studio = await openStudio(page);
+  await studio.openView();
   await studio.select('Width').selectOption('360');
   await expect(studio.svg).toHaveAttribute('width', '360');
   const leaf = { id: 'inner-text', type: 'text', props: { text: 'Nested content' } };
@@ -181,6 +204,7 @@ test('a view failure does not block navigation within a validated deck', async (
 
 test('theme controls retain the validated override when its requested preview fails', async ({ page }) => {
   const studio = await openStudio(page);
+  await studio.openView();
   await studio.select('Theme').selectOption('dark');
   await expect(studio.svg.locator(':scope > rect')).toHaveAttribute('fill', '#171717');
   await studio.details('Theme tokens').click();
@@ -190,6 +214,7 @@ test('theme controls retain the validated override when its requested preview fa
   await studio.editor.fill(JSON.stringify(draft));
   await expect(studio.status).toHaveText('View error');
   await expect(page.getByLabel('text color', { exact: true })).toHaveValue('#242424');
+  await studio.openView();
   await studio.select('Theme').selectOption('document');
   await expect(studio.status).toHaveAttribute('data-state', 'valid');
   await expect(studio.svg.locator('text[fill="#242424"]').first()).toBeVisible();
@@ -202,6 +227,7 @@ test('a delayed copy cannot replace the result of a newer editor action', async 
       value: { writeText: () => new Promise(resolve => { window.testFinishCopy = resolve; }) },
     });
   });
+  await studio.openMoreExports();
   await studio.button('Copy SVG').click();
   await expect.poll(() => page.evaluate(() => typeof window.testFinishCopy)).toBe('function');
   await studio.editor.fill('{');
@@ -240,8 +266,9 @@ test('a page hidden before the debounce preserves the pending valid draft', asyn
 
 test('inspection reports nested cards in the presentation canvas coordinate space', async ({ page }) => {
   const studio = await openStudio(page);
-  await studio.template.selectOption('deck');
+  await studio.openTemplate('deck');
   await expect(studio.svgTitle).toHaveText('Executive overview');
+  await studio.openView();
   await studio.checkbox('Inspect').check();
   const inspect = studio.select('Inspect node');
   const detail = page.getByRole('region', { name: 'Layout inspection' }).locator('pre');
@@ -310,7 +337,7 @@ test('dense but compact valid JSON keeps the editor responsive without an unboun
   const draft = { ...JSON.parse(original), data: { values: Array(16_000).fill(0) } };
   const dense = JSON.stringify(draft);
   expect(dense.length).toBeLessThan(40_000);
-  const editorFrame = page.locator('.json-editor');
+  const editorFrame = page.locator('[aria-labelledby="source-title"] .json-editor');
 
   await studio.editor.fill(dense);
   await expect(studio.status).toHaveAttribute('data-state', 'valid');
@@ -327,7 +354,7 @@ test('restored syntax overlay follows the scrolled editor', async ({ page }) => 
   const studio = await openStudio(page);
   const source = ((await studio.editor.inputValue()) + '\n'.repeat(600)).padEnd(40_001, ' ');
   await studio.editor.fill(source);
-  const frame = page.locator('.json-editor');
+  const frame = page.locator('[aria-labelledby="source-title"] .json-editor');
   await expect(frame).toHaveAttribute('data-highlight', 'false');
   await studio.editor.evaluate(editor => { editor.scrollTop = 600; });
   await expect.poll(() => studio.editor.evaluate(editor => editor.scrollTop)).toBe(600);
@@ -341,3 +368,107 @@ test('restored syntax overlay follows the scrolled editor', async ({ page }) => 
   await expect(frame).toHaveAttribute('data-highlight', 'true');
   await expect.poll(() => frame.locator('pre').evaluate(pre => pre.scrollTop)).toBe(600);
 });
+
+test('replacing a saved JSON draft keeps it recoverable after a reload, import or template edit', async ({ page }) => {
+  const studio = await openStudio(page);
+  const initial = await studio.editor.inputValue();
+  const titled = title => JSON.stringify({ ...JSON.parse(initial), title });
+  const recover = studio.button('Recover previous draft');
+  const importJson = raw => page.locator('[aria-labelledby="source-title"] input[type=file]').setInputFiles({
+    name: 'presentation.json', mimeType: 'application/json', buffer: Buffer.from(raw),
+  });
+  page.on('dialog', () => { throw new Error('A valid draft must not prompt'); });
+
+  await studio.editor.fill(titled('Saved work'));
+  await expect(studio.svgTitle).toHaveText('Saved work');
+  await expect(recover).toHaveCount(0);
+  await page.reload();
+  await studio.button('Restore draft').click();
+  await expect(studio.svgTitle).toHaveText('Saved work');
+  await importJson(titled('Imported'));
+  await expect(studio.svgTitle).toHaveText('Imported');
+  await studio.editor.fill(titled('Imported and edited'));
+  await expect(studio.svgTitle).toHaveText('Imported and edited');
+
+  await page.reload();
+  await recover.click();
+  await expect(studio.editor).toHaveValue(titled('Saved work'));
+  await recover.click();
+  await expect(studio.editor).toHaveValue(titled('Imported and edited'));
+
+  await studio.openTemplate('dashboard');
+  await expect(studio.svgTitle).toHaveText('Platform overview');
+  const dashboard = JSON.parse(await studio.editor.inputValue());
+  await studio.editor.fill(JSON.stringify({ ...dashboard, title: 'Edited dashboard' }));
+  await recover.click();
+  await expect(studio.editor).toHaveValue(titled('Imported and edited'));
+});
+
+test('an unrelated JSON edit keeps earlier unfinished text recoverable', async ({ page }) => {
+  const studio = await openStudio(page);
+  const initial = await studio.editor.inputValue();
+  const unfinished = '{"earlier":';
+  const recover = studio.button('Recover unfinished edit');
+  await studio.editor.fill(unfinished);
+  await expect(recover).toBeVisible();
+  await page.reload();
+
+  await studio.editor.fill(JSON.stringify({ ...JSON.parse(initial), title: 'Unrelated' }));
+  await expect(studio.svgTitle).toHaveText('Unrelated');
+  await expect(recover).toBeVisible();
+  await studio.editor.fill('{"later":');
+  await expect(page.getByRole('alert').filter({ hasText: 'An earlier unfinished edit is waiting' })).toBeVisible();
+  const prompted = page.waitForEvent('dialog').then(async dialog => {
+    const message = dialog.message();
+    await dialog.accept();
+    return message;
+  });
+  await recover.click();
+  expect(await prompted).toContain('could not be saved for recovery');
+  await expect(studio.editor).toHaveValue(unfinished);
+});
+
+for (const stale of [false, true]) {
+  test('a refused unfinished JSON save warns until storage accepts it ' + (stale ? 'after an earlier copy' : 'without a copy'), async ({ page }) => {
+    const key = 'visual-presentation-unfinished-v1';
+    await page.addInitScript(key => {
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (name, value) {
+        if (name === key && window.failUnfinishedWrite) throw new DOMException('Storage is full', 'QuotaExceededError');
+        write.call(this, name, value);
+      };
+    }, key);
+    const studio = await openStudio(page);
+    const initial = await studio.editor.inputValue();
+    const stored = () => page.evaluate(key => sessionStorage.getItem(key), key);
+    const warning = page.getByRole('alert').filter({ hasText: 'Browser storage could not save this edit' });
+    const earlier = '{"draft":';
+    if (stale) {
+      await studio.editor.fill(earlier);
+      await expect.poll(stored).toBe(earlier);
+      await expect(warning).toHaveCount(0);
+    }
+
+    await page.evaluate(() => { window.failUnfinishedWrite = true; });
+    await studio.editor.fill('{"draft":1');
+    await expect(studio.status).toHaveAttribute('data-state', 'invalid');
+    await expect(warning).toBeVisible();
+    expect(await stored()).toBe(stale ? earlier : null);
+
+    // The next flush saves the same text once storage is available, without another edit.
+    await page.evaluate(() => {
+      window.failUnfinishedWrite = false;
+      window.dispatchEvent(new PageTransitionEvent('pagehide'));
+    });
+    await expect(warning).toHaveCount(0);
+    expect(await stored()).toBe('{"draft":1');
+
+    await page.evaluate(() => { window.failUnfinishedWrite = true; });
+    await studio.editor.fill('{"draft":12');
+    await expect(warning).toBeVisible();
+    await studio.editor.fill(initial);
+    await expect(studio.status).toHaveAttribute('data-state', 'valid');
+    await expect(warning).toHaveCount(0);
+    expect(await stored()).toBeNull();
+  });
+}

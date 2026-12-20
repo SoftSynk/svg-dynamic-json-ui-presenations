@@ -1,52 +1,90 @@
 import { limits } from '../rendering-engine/validate.mjs';
 
 export const storageKey = 'visual-presentation-draft-v1';
+export const previousKey = 'visual-presentation-draft-previous-v1';
 export const draftSaveWarning = 'Browser storage could not save this edit. Export JSON to keep a copy, or free storage and retry.';
 
-/** @param {string} raw */
-export function saveDraft(raw) {
-  try {
-    localStorage.setItem(storageKey, raw);
-    return true;
-  } catch {
-    return false;
-  }
+/**
+ * Save one draft per format. When a save would replace a different document, including one written by
+ * another tab, move that document to a single previous slot first. Later saves of the same buffer keep it there.
+ * @param {string} key
+ * @param {string} backupKey
+ * @param {(value: string) => string | null} [textOf] Source text of a stored value, or null when it holds no user work.
+ */
+export function createDraftStore(key, backupKey, textOf = value => value) {
+  /** @type {string | null} Text this buffer opened with or last saved. */
+  let own = null;
+  return {
+    /** @param {string} text */
+    begin(text) { own = text; },
+    /** @param {string} value */
+    save(value) {
+      try {
+        const current = localStorage.getItem(key);
+        const text = textOf(value);
+        const displaced = current === null ? null : textOf(current);
+        if (current !== null && displaced !== null && displaced !== own && displaced !== text) {
+          const backup = localStorage.getItem(backupKey);
+          localStorage.setItem(backupKey, current);
+          try {
+            localStorage.setItem(key, value);
+          } catch (error) {
+            // The draft is still in place, so keep the older backup as well.
+            if (backup === null) localStorage.removeItem(backupKey);
+            else localStorage.setItem(backupKey, backup);
+            throw error;
+          }
+        } else if (current !== value) localStorage.setItem(key, value);
+        own = text;
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
 }
 
-export function loadDraft() {
-  try { return localStorage.getItem(storageKey); } catch { return null; }
+/** @param {string} [key] */
+export function loadDraft(key = storageKey) {
+  try { return localStorage.getItem(key); } catch { return null; }
 }
 
-/** @param {() => import('../studio/session.mjs').DraftFlush} flushDraft */
-export function canReplaceDraft(flushDraft) {
+/**
+ * @param {() => import('../studio/session.mjs').DraftFlush} flushDraft
+ * @param {() => boolean} [isRecoverable] Whether the unsaved text is kept elsewhere after the flush.
+ */
+export function canReplaceDraft(flushDraft, isRecoverable = () => false) {
   const result = flushDraft();
   if (result === 'ready') return true;
-  const reason = result === 'invalid-source'
-    ? 'The current JSON is invalid and could not be saved for recovery.'
-    : 'Browser storage could not save this edit.';
-  return window.confirm(reason + ' Discard the edit and continue? Choose Cancel to keep editing or export JSON.');
+  const recoverable = isRecoverable();
+  const reason = result === 'storage-unavailable' ? 'Browser storage could not save this edit as a draft.'
+    : recoverable ? 'The current JSON is invalid.' : 'The current JSON is invalid and could not be saved for recovery.';
+  return window.confirm(reason + (recoverable ? ' Recover unfinished edit will keep a copy in this tab.' : '')
+    + ' Discard the edit and continue? Choose Cancel to keep editing or export JSON.');
 }
 
 /**
  * Observe same-origin drafts and flush a pending edit when the page is hidden.
- * @param {(draft: string | null) => void} onChange
+ * @param {(draft: string | null, previous: string | null) => void} onChange
  * @param {() => void} flush
  */
 export function observeDraft(onChange, flush) {
   /** @param {Storage | null} [area] */
   function reportCurrentDraft(area) {
     let draft;
+    let previous;
     try {
       const storage = window.localStorage;
       if (area !== undefined && area !== storage) return;
       draft = storage.getItem(storageKey);
+      previous = storage.getItem(previousKey);
     } catch { return; }
-    onChange(draft);
+    onChange(draft, previous);
   }
 
   /** @param {StorageEvent} event */
   function onStorage(event) {
-    if (event.key === storageKey || event.key === null) reportCurrentDraft(event.storageArea);
+    if (event.key === storageKey || event.key === previousKey || event.key === null) reportCurrentDraft(event.storageArea);
   }
 
   function onVisibilityChange() {

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import tokens from '../../design-system/tokens.json' with { type: 'json' };
 import { openStudio } from './studio-page.mjs';
 
 test('formatting and theme edits preserve original JSON literals', async ({ page }) => {
@@ -26,6 +27,7 @@ test('formatting and theme edits preserve original JSON literals', async ({ page
 
 test('a validated edit can be restored even if the requested view cannot render', async ({ page }) => {
   const studio = await openStudio(page);
+  await studio.openView();
   await studio.select('Theme').selectOption('dark');
   await expect(studio.svg.locator(':scope > rect')).toHaveAttribute('fill', '#171717');
 
@@ -41,4 +43,32 @@ test('a validated edit can be restored even if the requested view cannot render'
   await page.reload();
   await studio.button('Restore draft').click();
   await expect(studio.svgTitle).toHaveText(draft.title);
+});
+
+test('token pickers edit the document palette while previewing the opposite theme', async ({ page }) => {
+  const studio = await openStudio(page);
+  const original = JSON.parse(await studio.editor.inputValue());
+  const picker = page.getByLabel('info color', { exact: true });
+  await studio.details('Theme tokens').click();
+
+  for (const [theme, opposite] of [['light', 'dark'], ['dark', 'light']]) {
+    await studio.editor.fill(JSON.stringify({ ...original, theme, tokens: {} }));
+    await expect(studio.svg.locator(':scope > rect')).toHaveAttribute('fill', tokens[theme].canvas);
+    await studio.openView();
+    await studio.select('Theme').selectOption(opposite);
+    await expect(studio.svg.locator(':scope > rect')).toHaveAttribute('fill', tokens[opposite].canvas);
+    await expect(picker).toHaveValue(tokens[theme].info);
+
+    const override = theme === 'light' ? '#1e40af' : '#a5d0ff';
+    await picker.fill(override);
+    await expect(studio.status).toHaveText('View error');
+    await expect(studio.editor).toHaveAttribute('aria-invalid', 'false');
+    await expect(picker).toHaveValue(override);
+    expect(JSON.parse(await studio.editor.inputValue()).tokens).toEqual({ info: override });
+
+    await studio.openView();
+    await studio.select('Theme').selectOption('document');
+    await expect(studio.status).toHaveAttribute('data-state', 'valid');
+    await expect(picker).toHaveValue(override);
+  }
 });

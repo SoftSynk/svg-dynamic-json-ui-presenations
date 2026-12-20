@@ -44,6 +44,23 @@ class PortableFlows(unittest.TestCase):
     def valid_preview(self):
         expect(self.page.locator("#status")).to_have_attribute("data-state", "valid")
 
+    def test_app_screen_patterns_can_be_edited_and_exported_offline(self):
+        self.page.locator("#examples").select_option("app-screen-patterns")
+        svg = self.page.locator("#canvas svg")
+        expect(svg.locator("title")).to_have_text("App catalogue")
+        self.page.locator("#slide").select_option(label="Four layouts for different tasks")
+        expect(svg.locator("[data-wireframe]")).to_have_count(4)
+        self.page.locator("#slide").select_option(label="App catalogue")
+        source = self.page.locator("#json")
+        self.page.locator("#width").select_option("360")
+        source.fill(source.input_value().replace("Field Guide", "Trail Guide"))
+        expect(svg.get_by_text("Trail Guide", exact=True)).to_be_visible()
+        with self.page.expect_download() as downloaded:
+            self.page.locator("#exportSvg").click()
+        result = ElementTree.parse(downloaded.value.path()).getroot()
+        self.assertEqual(result.attrib["width"], "360")
+        self.assertIn("Trail Guide", list(result.itertext()))
+
     def test_initial_example_does_not_overwrite_previous_draft(self):
         draft = (ROOT / "examples/json/bindings.json").read_text()
         self.page.locator("#json").fill(draft)
@@ -140,6 +157,27 @@ class PortableFlows(unittest.TestCase):
         expect(editor).to_have_value(raw)
         self.assertEqual(len(dialogs), prompt_count)
 
+    def test_replaced_draft_can_be_recovered_after_import(self):
+        editor = self.page.locator("#json")
+        recover = self.page.get_by_role("button", name="Recover previous draft")
+        saved = (ROOT / "examples/json/bindings.json").read_text()
+        imported = (ROOT / "examples/json/deck.json").read_text()
+        expect(recover).to_be_hidden()
+        editor.fill(saved)
+        expect(self.page.locator("#restore")).to_be_enabled()
+        self.page.reload()
+        self.page.locator("#restore").click()
+        expect(editor).to_have_value(saved)
+        self.page.locator("#import").set_input_files(str(ROOT / "examples/json/deck.json"))
+        expect(editor).to_have_value(imported)
+        edited = json.dumps({**json.loads(imported), "title": "Edited import"})
+        editor.fill(edited)
+        expect(self.page.locator("#canvas svg title")).not_to_be_empty()
+        recover.click()
+        expect(editor).to_have_value(saved)
+        recover.click()
+        expect(editor).to_have_value(edited)
+
     def test_draft_is_saved_when_only_the_preview_override_fails(self):
         self.page.locator("#theme").select_option("dark")
         draft = json.loads((ROOT / "examples/json/bindings.json").read_text())
@@ -154,6 +192,34 @@ class PortableFlows(unittest.TestCase):
         self.valid_preview()
         self.page.locator("#restore").click()
         expect(self.page.locator("#canvas svg title")).to_have_text("Runtime data binding")
+
+    def test_token_pickers_edit_the_document_palette_in_the_opposite_preview(self):
+        palettes = json.loads((ROOT / "design-system/tokens.json").read_text())
+        document = json.loads((ROOT / "examples/json/bindings.json").read_text())
+        editor = self.page.locator("#json")
+        preview_theme = self.page.locator("#theme")
+        background = self.page.locator("#canvas svg > rect")
+        picker = self.page.get_by_label("info color", exact=True)
+        self.page.get_by_text("Theme tokens", exact=True).click()
+
+        for theme, opposite, override in (("light", "dark", "#1e40af"), ("dark", "light", "#a5d0ff")):
+            with self.subTest(document_theme=theme):
+                preview_theme.select_option("document")
+                editor.fill(json.dumps({**document, "theme": theme, "tokens": {}}))
+                expect(background).to_have_attribute("fill", palettes[theme]["canvas"])
+                preview_theme.select_option(opposite)
+                expect(background).to_have_attribute("fill", palettes[opposite]["canvas"])
+                expect(picker).to_have_value(palettes[theme]["info"])
+
+                picker.fill(override)
+                expect(self.page.locator("#status")).to_have_attribute("data-state", "invalid")
+                self.assertIsNone(editor.get_attribute("aria-invalid"))
+                expect(picker).to_have_value(override)
+                self.assertEqual(json.loads(editor.input_value())["tokens"], {"info": override})
+
+                preview_theme.select_option("document")
+                self.valid_preview()
+                expect(picker).to_have_value(override)
 
     def test_immediate_reload_saves_only_a_valid_pending_draft(self):
         draft = (ROOT / "examples/json/bindings.json").read_text()

@@ -1,0 +1,40 @@
+.composition-stack,.composition-block,.composition-panes{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.composition,.composition-panes{gap:30px}
+.composition-block,.composition-disclosure{min-width:0;align-content:start}
+.composition-grid,.composition-panes[data-compare]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px}
+/* Labels, numbers and inputs need less width than a full component. */
+.composition-grid:not(:has([data-group])){grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+.composition-view{min-width:0;container-type:inline-size}
+.composition-view .value{font-size:clamp(1.3rem,10cqi,2.25rem)}
+/* Cards in a row share the column, so keep currency amounts on one line. */
+.composition-view .grid .value{font-size:clamp(1.1rem,4.4cqi,2.25rem)}
+.composition-view .linked-dashboard textarea{min-height:0}
+.composition-title{margin:0;font-size:1.05rem;font-weight:620;letter-spacing:-.01em;line-height:1.35}
+h2.composition-title{font-size:1.2rem;font-weight:650;letter-spacing:-.018em}
+/* A panel is the one raised surface. Metrics inside layouts use a keyline instead of another card. */
+.composition-block.card{padding:clamp(16px,3vw,22px);border-radius:14px;box-shadow:0 1px 3px rgb(0 0 0/5%)}
+.composition-grid>.composition-block>.composition-view>[data-primitive=metric]>.card{border-top:1px solid var(--outline);padding-top:12px}
+/* Views read as tabs, which keeps them apart from a segmented answer. */
+.composition-switch{gap:0 16px;border-bottom:1px solid var(--border)}
+.composition-switch>.controls{gap:0 20px}
+.composition-switch button{min-height:42px;margin-bottom:-1px;padding:8px 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted)}
+.composition-switch button:hover:enabled{background:none;color:var(--ink)}
+.composition-switch button[aria-pressed=true]{border-bottom-color:var(--accent);color:var(--ink)}
+.composition-switch .field{grid-auto-flow:column;align-items:center;justify-content:start;gap:8px;min-height:42px;cursor:pointer}
+.composition-switch .field>input{order:-1;margin:0}
+.composition-disclosure{border-block:1px solid var(--border)}
+.composition-disclosure>summary{display:flex;align-items:center;gap:12px;padding-block:13px;list-style:none}
+.composition-disclosure>summary::-webkit-details-marker{display:none}
+.composition-disclosure>summary::before{content:'';flex:none;width:7px;height:7px;margin-inline:2px 1px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;rotate:-45deg}
+.composition-disclosure[open]>summary::before{rotate:45deg;translate:0 -2px}
+.composition-disclosure>.composition-stack{padding-block:4px 20px}
+@media(pointer:coarse){.composition-switch button,.composition-switch .field{min-height:44px}}
+@media(prefers-reduced-motion:no-preference){.composition-disclosure>summary::before{transition:rotate .15s,translate .15s}}
+@media(forced-colors:active){
+.composition-switch button{border-bottom-color:Canvas}
+.composition-switch button[aria-pressed=true]{border-bottom-color:Highlight}
+}
+.composition-summary:empty,.composition-notice:empty{display:none}
+.composition-notice{color:var(--series-5);font-size:.88rem}
+/* These components already show the same text beside their chart or record. */
+.composition-view:has(.ana-detail,.map-detail,.product-records,.product-variants,.product-tiles)+.composition-summary{display:none}

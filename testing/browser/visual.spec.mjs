@@ -17,6 +17,7 @@ for (const { width, theme, id, title } of variants) {
     test.skip(!reviewedPlatform, 'Reviewed pixels are tied to Chromium on Apple Silicon macOS system fonts.');
     const studio = await openStudio(page);
     await selectFixture(studio, id, title);
+    await studio.openView();
     await studio.select('Width').selectOption(String(width));
     await studio.select('Theme').selectOption(theme);
     await expect(studio.svg).toHaveAttribute('width', String(width));

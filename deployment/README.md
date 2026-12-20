@@ -1,16 +1,26 @@
 # Build and deployment
 
-The production app consists of static HTML, CSS, JavaScript, SVG and screenshot PNG files. Each browser validates, lays out and exports its own presentations. The host serves the same release to every user.
+The production app consists of static HTML, CSS, JavaScript, SVG and images. Each browser validates, lays out and exports its own presentations and interactive compositions. The host serves the same release to every user.
 
-From the project root, install and build with Node 22.12 or newer.
+## Local Studio with Herd
+
+With Herd and Node.js 22.12 or newer, run these commands from the project root.
 
 ```sh
 npm --prefix frontend ci
 npm --prefix frontend run build
-npm run review
+(cd frontend/dist && herd link presentation --secure)
 ```
 
-Open [the local production studio](http://127.0.0.1:4178/studio/). The review host binds to loopback, snapshots the built files at startup and prints its address. Restart it after rebuilding. Set `STUDIO_TEST_PORT` to use a different port.
+Open the [Studio library](https://presentation.test/). Herd serves `frontend/dist/` directly at the site root and needs no review server. Run `npm --prefix frontend run build` again after changing the source.
+
+Browser drafts are stored per origin. Export and import the editable source to move a draft between Herd, Vite, the loopback review server and GitHub Pages.
+
+## Local alternatives
+
+For live development, run `npm --prefix frontend ci` and `npm --prefix frontend run dev`, then open the URL printed by Vite.
+
+To review the production build on loopback, run `npm --prefix frontend run build` and `npm run review`. Open the address printed by the review server, which defaults to [http://127.0.0.1:4178/studio/](http://127.0.0.1:4178/studio/). The server snapshots the built files at startup. Restart it after rebuilding. Set `STUDIO_TEST_PORT` to use a different port.
 
 ## GitHub Pages
 
@@ -23,10 +33,12 @@ The Vite configuration uses relative asset URLs, so it works under a repository 
 Publish the contents of `frontend/dist/` on a static HTTPS host or CDN. Use a trailing slash when mounting under a subpath such as `/studio/`. The built URLs are relative. Apply these headers to the React build.
 
 ```text
-Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src data:; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
 ```
+
+Serve the `interactive-*.html` runners with `Content-Security-Policy: frame-ancestors 'self'` as the complete CSP response header. The interactive runners carry their own content policy with hashes for the embedded script and stylesheet. This lets Studio load compositions inside its sandboxed preview.
 
 | Resource | Cache-Control |
 | --- | --- |

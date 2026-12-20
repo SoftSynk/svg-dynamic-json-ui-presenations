@@ -52,6 +52,12 @@ class ReleaseTests(unittest.TestCase):
         self.write(release.MANIFEST, json.dumps(dict.fromkeys(names, 'unused')))
         self.assertEqual(set(release.source_files(self.root)), set(names[-2:]))
 
+    def test_interactive_release_profiles_and_offline_archive(self):
+        project = SCRIPT.parents[1]
+        if not (project / 'frontend/dist/index.html').is_file():
+            self.skipTest('Build the frontend to exercise the real interactive release assets.')
+        release.verify_interactive_release(project, self.root / 'interactive')
+
     def test_release_rebuild_detects_stale_or_unrelated_assets(self):
         # Use a real, dependency-free npm build to exercise the same packaging entry point.
         self.write('frontend/package.json', json.dumps({'scripts': {'build': 'node build.mjs'}}))

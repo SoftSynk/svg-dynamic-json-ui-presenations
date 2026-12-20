@@ -38,6 +38,8 @@ const iconFields = {
   'flow.nodes[].icon': props('flow').nodes.items.properties.icon,
   'tree.items[].icon': props('tree').items.items.properties.icon,
   'comparison.items[].icon': props('comparison').items.items.properties.icon,
+  'app-screen.tools[]': props('app-screen').tools.items,
+  'record-list.rows[].icon': props('record-list').rows.items.properties.icon,
 };
 for (const [field, definition] of Object.entries(iconFields))
   assert.deepEqual(definition?.enum?.toSorted(), sortedIcons, 'Icon allowlist drift: ' + field);

@@ -38,7 +38,7 @@ test('subpath build renders local assets and preserves preview on invalid edits'
   });
 
   const studio = await openStudio(page);
-  await expect(page).toHaveURL(/\/studio\/$/);
+  await expect(page).toHaveURL(/\/studio\/\?mode=json$/);
   await selectFixture(studio, 'dashboard', 'Platform overview');
   const original = await studio.svg.evaluate(svg => svg.outerHTML);
   await studio.editor.fill('{');
@@ -50,6 +50,7 @@ test('subpath build renders local assets and preserves preview on invalid edits'
   await studio.button('Reset example').click();
   await expect(studio.status).toHaveAttribute('data-state', 'valid');
   await expect(studio.svgTitle).toHaveText('Platform overview');
+  await studio.openView();
   await studio.select('Width').selectOption('360');
   await expect(studio.svg).toHaveAttribute('width', '360');
   await studio.select('Theme').selectOption('dark');
@@ -68,6 +69,7 @@ test('subpath build renders local assets and preserves preview on invalid edits'
 test('the settings validation slide keeps both outgoing branches on a narrow artboard', async ({ page }) => {
   const studio = await openStudio(page);
   await selectFixture(studio, 'composition', 'Settings validation');
+  await studio.openView();
   await studio.select('Width').selectOption('360');
   await expect(studio.svg).toHaveAttribute('width', '360');
   for (const destination of ['Database', 'Cache']) {
@@ -84,6 +86,7 @@ test('slide controls, token override, layout inspector and transcript are operab
   await expect(studio.svgTitle).toHaveText('Architectural trade-offs');
   await studio.select('Slide').selectOption('2');
   await expect(studio.svgTitle).toHaveText('Implementation sequence');
+  await studio.openView();
   await studio.select('Aspect').selectOption('1:1');
   await expect.poll(async () => Number(await studio.svg.getAttribute('height'))).toBeGreaterThanOrEqual(840);
   await studio.button('Previous slide').click();
@@ -98,6 +101,7 @@ test('slide controls, token override, layout inspector and transcript are operab
   await expect.poll(async () => JSON.parse(await studio.editor.inputValue()).tokens?.text).toBe('#242424');
   await expect(studio.svg.locator('text[fill="#242424"]').first()).toBeVisible();
 
+  await studio.openView();
   await studio.checkbox('Inspect').check();
   const inspect = studio.select('Inspect node');
   await expect(inspect).toBeVisible();
@@ -124,7 +128,8 @@ test('real JSON, SVG and PNG downloads round-trip from the production app', asyn
   ]);
   await chooser.setFiles(join(examples, 'bindings.json'));
   await expect(studio.svgTitle).toHaveText('Runtime data binding');
-  await expect(studio.template).toHaveValue('');
+  await expect(studio.template).toHaveAttribute('data-template', '');
+  await studio.openView();
   await studio.checkbox('Reference').check();
   await expect(page.getByText('This slide has no reference.')).toBeVisible();
 
@@ -150,6 +155,7 @@ test('real JSON, SVG and PNG downloads round-trip from the production app', asyn
     rejected: 0,
   });
 
+  await studio.openMoreExports();
   const pngPath = await saveDownload(page, studio.button('Export PNG'), info, 'png');
   const png = await readFile(pngPath);
   expect([...png.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -185,7 +191,8 @@ test('draft restore recovers a valid document after an invalid session edit', as
   await expect(studio.status).toHaveAttribute('data-state', 'valid');
   await studio.button('Restore draft').click();
   await expect(studio.svgTitle).toHaveText(draft.title);
-  await expect(studio.template).toHaveValue('');
+  await expect(studio.template).toHaveAttribute('data-template', '');
+  await studio.openView();
   await studio.checkbox('Reference').check();
   await expect(page.getByText('This slide has no reference.')).toBeVisible();
   expect(JSON.parse(await studio.editor.inputValue())).toEqual(draft);
@@ -195,6 +202,7 @@ test('clipboard contains the current SVG', async ({ page, context, browserName }
   test.skip(browserName !== 'chromium', 'Clipboard read permission is only implemented by Playwright for Chromium.');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const studio = await openStudio(page);
+  await studio.openMoreExports();
   await studio.button('Copy SVG').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('<svg');
 });
@@ -244,8 +252,10 @@ test('light and dark interface states pass axe WCAG A/AA rules', async ({ page }
   await audit('light');
   await studio.button('Dark interface').click();
   await expect(studio.button('Light interface')).toBeVisible();
+  await studio.openView();
   await studio.select('Theme').selectOption('dark');
   await expect(studio.svg.locator(':scope > rect')).toHaveAttribute('fill', '#171717');
+  await studio.button('View').click();
   await audit('dark');
 });
 

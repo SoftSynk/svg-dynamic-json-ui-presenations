@@ -1,0 +1,667 @@
+[
+  {
+    "id": "input-lab",
+    "title": "Inputs and units",
+    "family": "Controls",
+    "group": "board",
+    "description": "Adjust the capacity of a queue with a slider or decimal field. Keep zero and unfinished decimals intact.",
+    "check": "Entering zero keeps the calculated queue capacity at zero. An incomplete decimal remains editable without becoming an error.",
+    "companion": null
+  },
+  {
+    "id": "form-controls",
+    "title": "Native controls",
+    "family": "Controls",
+    "group": "board",
+    "description": "Try switches, checks, dates, text, color, local file selection and disabled states. Read errors by keyboard.",
+    "check": "Tab through enabled fields and confirm disabled controls cannot receive focus or change values.",
+    "companion": null
+  },
+  {
+    "id": "date-range",
+    "title": "Reporting window",
+    "family": "Controls",
+    "group": "board",
+    "description": "Use a rolling preset, then apply a fixed interval. Refresh the data and verify only the rolling range advances.",
+    "check": "After new data arrives a rolling preset advances while manually applied dates remain fixed.",
+    "companion": null
+  },
+  {
+    "id": "filters",
+    "title": "Filter chips",
+    "family": "Controls",
+    "group": "board",
+    "description": "Filter orders by region and channel. Clear one chip and update only the blocks in its scope.",
+    "check": "Clearing the region chip restores all regions while the selected channel remains active.",
+    "companion": null
+  },
+  {
+    "id": "labeled-select",
+    "title": "Breakdown selector",
+    "family": "Controls",
+    "group": "board",
+    "description": "Group orders by channel, geography or neither. Keep the grand total and focus stable.",
+    "check": "Changing the breakdown preserves the same grand total and leaves focus on the selector.",
+    "companion": null
+  },
+  {
+    "id": "tabs",
+    "title": "Measure tabs",
+    "family": "Controls",
+    "group": "board",
+    "description": "Switch orders to revenue with arrow keys. Update the units, accessible name and active panel together.",
+    "check": "Arrow keys move between tabs and the selected panel reports the corresponding measure and units.",
+    "companion": null
+  },
+  {
+    "id": "surface-kit",
+    "title": "Status and selections",
+    "family": "Controls",
+    "group": "board",
+    "description": "Inspect icon buttons, badges, meter, metric cards, tiles and tooltips using touch, focus or pointer.",
+    "check": "A status remains understandable without color and its tooltip is available through keyboard focus.",
+    "companion": null
+  },
+  {
+    "id": "request-volume",
+    "title": "Request volume",
+    "family": "Dashboards",
+    "group": "board",
+    "description": "Switch between 7 and 30 days. Reconcile the total, bars, selected row and text summary from one series.",
+    "check": "Switch from 12,240 to 43,140 and back. Reconcile bars, table, snapshot and summary for both ranges.",
+    "companion": "bindings",
+    "transfer": "Read real YYYY-MM-DD labels and request values. The weekday starter offers a dated sample. The reverse action creates a JSON snapshot of the selected complete window and recomputes the total.",
+    "directions": [
+      "json-to-html",
+      "html-to-json"
+    ]
+  },
+  {
+    "id": "metric-trends",
+    "title": "Service health",
+    "family": "Dashboards",
+    "group": "board",
+    "description": "Compare KPI deltas and sparkline history. Switch metric tabs and preserve gaps in missing periods.",
+    "check": "A missing week remains a gap in the sparkline and is not reported as zero.",
+    "companion": "dashboard",
+    "transfer": "Copy chart labels, series names and values, including missing observations.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "worklist",
+    "title": "Order worklist",
+    "family": "Dashboards",
+    "group": "board",
+    "description": "Sort numeric columns and select a record. Clear stale details when a filter removes the row.",
+    "check": "Sort 2 and 10 numerically and clear the detail when its selected row is filtered out.",
+    "companion": "component-table",
+    "transfer": "Copy the table columns and row values.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "editable-block",
+    "title": "Editable report block",
+    "family": "Dashboards",
+    "group": "board",
+    "description": "Change a heading and chart selector. Inspect the source, calculation and update time for the same block.",
+    "check": "Changing the heading leaves the block identifier intact and the inspection panel names its source.",
+    "companion": null
+  },
+  {
+    "id": "dashboard-layout",
+    "title": "Rearrange a dashboard",
+    "family": "Dashboards",
+    "group": "board",
+    "description": "Move and resize blocks on a 12-column grid, including by keyboard. Restore positions after narrowing the preview.",
+    "check": "Move a block using the keyboard and confirm its saved position returns after reload.",
+    "companion": null
+  },
+  {
+    "id": "linked-dashboard",
+    "title": "Regional performance",
+    "family": "Dashboards",
+    "group": "board",
+    "description": "Link date and region filters to totals, a chart and a table. Copy the visible subset and test the empty state.",
+    "check": "A filter with no matching rows shows an empty state and does not retain a stale total.",
+    "companion": null
+  },
+  {
+    "id": "data-explorer",
+    "title": "Dataset explorer",
+    "family": "Dashboards",
+    "group": "board",
+    "description": "Load local CSV or JSON, choose fields, inspect row details and see which entries failed validation.",
+    "check": "An invalid numeric cell is identified by row while valid records remain available for inspection.",
+    "companion": null
+  },
+  {
+    "id": "trend",
+    "title": "Trend and moving average",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Inspect individual days and a rolling average. Keep unequal time gaps proportional on resize.",
+    "check": "A missing day breaks the line and an irregular date gap retains its proportional spacing.",
+    "companion": null
+  },
+  {
+    "id": "ranked-bars",
+    "title": "Ranked categories",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Switch sort order and retain a highlighted category. Check long labels and negative values.",
+    "check": "Negative values extend to the negative side of the baseline. The highlighted category remains selected after sorting.",
+    "companion": null
+  },
+  {
+    "id": "grouped-bars",
+    "title": "Clustered comparison",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Compare actual and target side by side. Share one legend and preserve the baseline.",
+    "check": "Both series share the same zero baseline and their single legend matches the displayed colors.",
+    "companion": null
+  },
+  {
+    "id": "stacked-allocation",
+    "title": "Time allocation",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Toggle categories in stacked bars and show absolute hours or shares with a clear denominator.",
+    "check": "Hide one category. Visible-total mode must renormalize to 100%. Fixed-total mode keeps the original denominator and explains the excluded share.",
+    "companion": null
+  },
+  {
+    "id": "area",
+    "title": "Cumulative volume",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Switch from total area to stacked components. Reconcile the boundary against each period’s total.",
+    "check": "The stacked boundary equals the sum of visible components at each recorded period.",
+    "companion": null
+  },
+  {
+    "id": "mixed-time",
+    "title": "Volume and target",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Overlay a benchmark on bars and irregular intervals. Inspect the scale and exact interval edges.",
+    "check": "An interval spanning two days appears twice as wide as one spanning a single day.",
+    "companion": null
+  },
+  {
+    "id": "marimekko",
+    "title": "Weighted composition",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Compare segment size and share with variable-width rectangles. Inspect both quantities.",
+    "check": "A segment tooltip reports both its absolute amount and its share of the enclosing group.",
+    "companion": null
+  },
+  {
+    "id": "distribution",
+    "title": "Histogram and frequency",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Change bin width for raw samples and overlay a frequency curve. Keep pre-counted bins intact.",
+    "check": "Changing bin width preserves the count of raw samples and does not rebin already aggregated counts.",
+    "companion": null
+  },
+  {
+    "id": "scatter",
+    "title": "Individual observations",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Inspect outlying pairs with a crosshair and linked row. Preserve point identity on resize.",
+    "check": "Selecting an outlier highlights the same record in the linked list after the chart resizes.",
+    "companion": null
+  },
+  {
+    "id": "density",
+    "title": "Concentration",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Switch between dots, hexagons and a density layer. Verify that a selection counts the same observations.",
+    "check": "A selected region reports the same observation count in dot and aggregated views.",
+    "companion": null
+  },
+  {
+    "id": "matrix",
+    "title": "Heatmap",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Inspect a labeled cell by touch or keyboard. Distinguish missing values from zero and check the legend.",
+    "check": "A missing cell has a distinct label and appearance from a measured value of zero.",
+    "companion": null
+  },
+  {
+    "id": "facets",
+    "title": "Small multiples",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Compare regions on identical axes, then filter to one region without losing its color.",
+    "check": "Filtering to one region preserves its series color and the common axis range.",
+    "companion": null
+  },
+  {
+    "id": "custom-marks",
+    "title": "Annotated SVG plot",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Mark the largest deviation with a rule, a leader and a direct label. Reflow the annotation at phone width.",
+    "check": "At narrow width the deviation label remains readable and its leader points to the correct mark.",
+    "companion": null
+  },
+  {
+    "id": "box",
+    "title": "Box plot",
+    "family": "Specialist charts",
+    "group": "analytics",
+    "description": "Inspect quartiles, whisker caps, sample size and outliers for two latency distributions.",
+    "check": "Test raw samples with Tukey, minimum–maximum and percentile whiskers. Accept supplied five-number summaries separately and expose grouped tips and outliers where present.",
+    "companion": null
+  },
+  {
+    "id": "funnel",
+    "title": "Conversion funnel",
+    "family": "Specialist charts",
+    "group": "analytics",
+    "description": "Compare entrants, step conversion and drop-off. Check a step with no entrants.",
+    "check": "Preserve input order, distinguish an unmeasured gap from zero and show increases. A zero denominator yields an unavailable rate.",
+    "companion": null
+  },
+  {
+    "id": "pie",
+    "title": "Pie and donut",
+    "family": "Specialist charts",
+    "group": "analytics",
+    "description": "Switch center treatment, select a slice and reconcile absolute values with shares.",
+    "check": "Aggregate duplicate labels, reject a zero total and test donut radius, center, start angle and signed sweep. The slice amounts stay fixed.",
+    "companion": null
+  },
+  {
+    "id": "sankey",
+    "title": "Sankey flow",
+    "family": "Specialist charts",
+    "group": "analytics",
+    "description": "Trace a selected branch through stages. Clear it with Escape and reconcile incoming and outgoing amounts.",
+    "check": "Check row and matrix inputs, strokes and ribbons, multistage selection and zero-weight omission. Equivalent input forms must reconcile.",
+    "companion": null
+  },
+  {
+    "id": "waterfall",
+    "title": "Balance waterfall",
+    "family": "Specialist charts",
+    "group": "analytics",
+    "description": "Inspect opening balance, signed contributions and ending balance. Preserve ordered steps.",
+    "check": "Opening 10 plus 8 minus 2 yields 16. Respect an explicit ending, preserve time order and explain a focused axis. Include zero for balances crossing it.",
+    "companion": null
+  },
+  {
+    "id": "paired-change",
+    "title": "Before and after",
+    "family": "Analysis",
+    "group": "analytics",
+    "description": "Compare values on the same scale with connected dots. Show signed changes in a separate column.",
+    "check": "Equal before and after values produce a zero signed change on the common scale.",
+    "companion": null
+  },
+  {
+    "id": "agreement",
+    "title": "Agreement between estimates",
+    "family": "Analysis",
+    "group": "analytics",
+    "description": "Inspect two estimates against equality on matched scales. Identify the largest disagreement.",
+    "check": "Identical estimates fall on the equality line and the largest disagreement is correctly identified.",
+    "companion": null
+  },
+  {
+    "id": "uncertainty",
+    "title": "Interval and sensitivity",
+    "family": "Analysis",
+    "group": "analytics",
+    "description": "Read the method, sample size and interval. Switch to a sensitivity range when assumptions change.",
+    "check": "The displayed interval and method update together when the assumptions change.",
+    "companion": null
+  },
+  {
+    "id": "frontier",
+    "title": "Decision under a budget",
+    "family": "Analysis",
+    "group": "analytics",
+    "description": "Adjust the ceiling, inspect the best eligible option and explain an infeasible target.",
+    "check": "When no option meets the budget the result identifies the constraint without selecting an ineligible option.",
+    "companion": "comparison",
+    "transfer": "Start with sample budget, cost and benefit data.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "linked-tracks",
+    "title": "Lead changes",
+    "family": "Analysis",
+    "group": "analytics",
+    "description": "Scrub a common time axis across position and pace. Keep overall history fixed when filtering local drivers.",
+    "check": "Selecting a time aligns both tracks while filtering drivers leaves the overall history intact.",
+    "companion": null
+  },
+  {
+    "id": "mix-shift",
+    "title": "Conversion by segment",
+    "family": "Analysis",
+    "group": "analytics",
+    "description": "Hold the audience mix fixed to explore a reversal between segment improvements and the overall rate.",
+    "check": "The fixed audience weights add to one and reproduce the displayed adjusted conversion rate.",
+    "companion": null
+  },
+  {
+    "id": "stock-flow",
+    "title": "Capacity and backlog",
+    "family": "Analysis",
+    "group": "analytics",
+    "description": "Adjust processing rate. Reconcile balance over time and mark the first limiting interval.",
+    "check": "The ending backlog equals the opening backlog plus arrivals minus processed work for each interval.",
+    "companion": null
+  },
+  {
+    "id": "region-map",
+    "title": "Regional coverage",
+    "family": "Maps and diagrams",
+    "group": "maps",
+    "description": "Join embedded geographic boundaries by stable ID. Expose missing joins, source, vintage and attribution.",
+    "check": "A region with no matching data is labeled missing and the boundary source and vintage are available offline.",
+    "companion": null
+  },
+  {
+    "id": "point-map",
+    "title": "Locations and routes",
+    "family": "Maps and diagrams",
+    "group": "maps",
+    "description": "Overlay points and routes on the same projection. Select a location and inspect its source coordinates.",
+    "check": "Selecting a point reveals its original coordinates and works with a keyboard as well as touch.",
+    "companion": null
+  },
+  {
+    "id": "graph",
+    "title": "Data relationships",
+    "family": "Maps and diagrams",
+    "group": "maps",
+    "description": "Trace a dependency or database relation and show the selected path in a textual outline.",
+    "check": "Selecting a dependency highlights its path and lists the same nodes in reading order.",
+    "companion": "architecture",
+    "transfer": "Copy flow nodes and links into a directed dependency diagram.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "tree",
+    "title": "Ownership tree",
+    "family": "Maps and diagrams",
+    "group": "maps",
+    "description": "Expand a branch to reveal the responsible service. Preserve the hierarchy in the keyboard view.",
+    "check": "Collapsing a parent hides its descendants while preserving their hierarchy in the accessible outline.",
+    "companion": "hierarchy",
+    "transfer": "Copy the parent–child structure and labels into an expandable hierarchy.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "process",
+    "title": "Process walkthrough",
+    "family": "Maps and diagrams",
+    "group": "maps",
+    "description": "Step through a branching workflow. Synchronize the selected step and its explanation.",
+    "check": "Moving to a branch updates the highlighted step and its explanation together.",
+    "companion": "composition",
+    "transfer": "Copy flow nodes and edges into a guided walkthrough.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "timeline",
+    "title": "Release milestones",
+    "family": "Maps and diagrams",
+    "group": "maps",
+    "description": "Inspect dependencies and dates from a responsive timeline. Move by keyboard between phases.",
+    "check": "Keyboard navigation reaches every milestone and exposes its date and dependencies.",
+    "companion": "roadmap",
+    "transfer": "Convert milestones with YYYY-MM-DD dates. The phase-label starter offers a dated sample with its own dependencies.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "technical-illustration",
+    "title": "Illustrated system tour",
+    "family": "Maps and diagrams",
+    "group": "maps",
+    "description": "Connect a system overview to component details. Keep labels and connector endpoints legible on reflow.",
+    "check": "Resizing preserves connector endpoints and the details identify the selected component.",
+    "companion": "illustrated-architecture",
+    "transfer": "Use the rendered illustration as a backdrop and create a step for each slide.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "screen-sequence",
+    "title": "Field change walkthrough",
+    "family": "Maps and diagrams",
+    "group": "maps",
+    "description": "Track a field across a sequence of screens. Highlight its before and after values on the same record.",
+    "check": "The same record remains selected while its before and after field values change across screens.",
+    "companion": null
+  },
+  {
+    "id": "calculator",
+    "title": "Usage calculator",
+    "family": "Explainers and simulations",
+    "group": "lab",
+    "description": "Change unit cost and volume. Verify the result at zero, typical values and a boundary.",
+    "check": "Zero volume produces zero cost and invalid numeric input receives a visible error.",
+    "companion": null
+  },
+  {
+    "id": "scenario",
+    "title": "Scenario comparison",
+    "family": "Explainers and simulations",
+    "group": "lab",
+    "description": "Compare assumptions side by side, restore the baseline and explain the largest difference.",
+    "check": "Restoring the baseline returns every assumption and calculated result to its original value.",
+    "companion": "executive",
+    "transfer": "Start with sample scenario assumptions.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "choice",
+    "title": "Decision question",
+    "family": "Explainers and simulations",
+    "group": "lab",
+    "description": "Select an option, inspect its rationale and prepare a follow-up for explicit review.",
+    "check": "Choosing an option updates its rationale without sending a follow-up until the user confirms.",
+    "companion": "decision-question",
+    "transfer": "Copy the comparison options and descriptions into a decision question.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "stepper",
+    "title": "Tokenizer lesson",
+    "family": "Explainers and simulations",
+    "group": "lab",
+    "description": "Step through a small teaching vocabulary. Show text, byte groups and merges with a readable fallback.",
+    "check": "Each merge advances one step and the displayed byte groups reconstruct the original input.",
+    "companion": null
+  },
+  {
+    "id": "trajectory",
+    "title": "Spirograph",
+    "family": "Explainers and simulations",
+    "group": "lab",
+    "description": "Vary the radii and pen distance, then pause or restart. Provide a reduced-motion view.",
+    "check": "Pause stops motion and reduced motion offers a still representation with the same parameters.",
+    "companion": null
+  },
+  {
+    "id": "waves",
+    "title": "Wave interference",
+    "family": "Explainers and simulations",
+    "group": "lab",
+    "description": "Change wavelength, drag a probe or move it with keys. Compare the source contributions at the selected point.",
+    "check": "Moving the probe by keyboard updates both source contributions and their combined value.",
+    "companion": null
+  },
+  {
+    "id": "space-model",
+    "title": "3D orientation",
+    "family": "Explainers and simulations",
+    "group": "lab",
+    "description": "Rotate an original gyroscope model and vary the spin. Offer a labeled 2D view when WebGL is unavailable.",
+    "check": "When WebGL is unavailable the labeled two-dimensional view remains usable without animation.",
+    "companion": null
+  },
+  {
+    "id": "interactive-brief",
+    "title": "Guided briefing",
+    "family": "Explainers and simulations",
+    "group": "lab",
+    "description": "Advance through an introduction, interactive comparison and conclusion. Restore the selected step.",
+    "check": "Reloading a compatible saved session returns to the chosen step and its current selection.",
+    "companion": "deck",
+    "transfer": "Create briefing steps from the slide titles and descriptions.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "catalogue",
+    "title": "App catalogue",
+    "family": "Product design",
+    "group": "product",
+    "description": "Search apps, switch tabs, filter records and paginate. Verify the empty state after a query.",
+    "check": "A query with no matching apps displays an empty state and clearing it restores the records.",
+    "companion": "app-screen-patterns",
+    "transfer": "Copy record titles, descriptions, statuses, search and tabs into a paginated catalogue.",
+    "directions": [
+      "json-to-html"
+    ]
+  },
+  {
+    "id": "contained",
+    "title": "Dialog and mobile preview",
+    "family": "Product design",
+    "group": "product",
+    "description": "Open a compact settings panel, edit a field and return focus to the trigger on close.",
+    "check": "Closing the dialog with Escape returns keyboard focus to the button that opened it.",
+    "companion": null
+  },
+  {
+    "id": "workspace",
+    "title": "Desktop workspace",
+    "family": "Product design",
+    "group": "product",
+    "description": "Switch between navigation sections, a record list and details. Reflow the shell at narrow widths.",
+    "check": "At a narrow viewport the selected record and its details remain reachable without horizontal page scrolling.",
+    "companion": null
+  },
+  {
+    "id": "variants",
+    "title": "Design variants",
+    "family": "Product design",
+    "group": "product",
+    "description": "Switch named layouts by picker or arrows. Preserve independent interactions inside each alternative.",
+    "check": "Changing variants preserves independent selection within each version when returning to it.",
+    "companion": null
+  },
+  {
+    "id": "design-controls",
+    "title": "Live design controls",
+    "family": "Product design",
+    "group": "product",
+    "description": "Adjust spacing, color, visibility and layout. Preview the original, reset and apply changes per component.",
+    "check": "Reset restores original values and applying changes affects only the selected component.",
+    "companion": null
+  },
+  {
+    "id": "tile-grid",
+    "title": "Dense category explorer",
+    "family": "Product design",
+    "group": "product",
+    "description": "Select one labeled tile. Keep the summary, legend and keyboard selection synchronized.",
+    "check": "Touching a tile updates the summary and the same tile can be reached and selected by keyboard.",
+    "companion": null
+  },
+  {
+    "id": "calendar",
+    "title": "Calendar",
+    "family": "Time and diagnostics",
+    "group": "diagnostics",
+    "description": "Navigate day, week and month, inspect overlaps and select a keyboard-accessible event with a zone label.",
+    "check": "Convert timestamps before assigning the zone label. Split overnight events, retain selection on saved day-view migration and check the 200-event boundary.",
+    "companion": null
+  },
+  {
+    "id": "request-waterfall",
+    "title": "Request waterfall",
+    "family": "Time and diagnostics",
+    "group": "diagnostics",
+    "description": "Search nested spans, zoom and compare direct and total duration. Distinguish recorded and inferred critical paths.",
+    "check": "Overlapping children consume their union of time. Restore sorting, zoom and selection. Test 20,000 spans, depth 128 and 100 attributes per span.",
+    "companion": null
+  },
+  {
+    "id": "flame-chart",
+    "title": "CPU flame chart",
+    "family": "Time and diagnostics",
+    "group": "diagnostics",
+    "description": "Pan and zoom sampled stacks, include idle time, and reconcile selected self and inclusive durations.",
+    "check": "Reconcile idle, self and inclusive time in chronological order. Test 20,000 frames, 20,000 samples, stack depth 128 and 100,000 total stack entries.",
+    "companion": null
+  },
+  {
+    "id": "stack-trace",
+    "title": "Error stack trace",
+    "family": "Time and diagnostics",
+    "group": "diagnostics",
+    "description": "Open chained causes, grouped runtime frames and source excerpts. Fall back to an unstructured error.",
+    "check": "Verify raw fallback, grouped frames, asynchronous boundaries and saved selection. Check 2,000 frames per stack, 32 causes and 500 source lines per frame.",
+    "companion": null
+  },
+  {
+    "id": "composition",
+    "title": "Weekly service review",
+    "family": "Compositions",
+    "group": "composition",
+    "description": "Combine KPI cards, service history and a handoff for a weekly operating review.",
+    "check": "Switch to p95 latency and verify the gap on 26 June. Open the handoff for the follow-up actions.",
+    "companion": null
+  },
+  {
+    "id": "product-review",
+    "title": "Compare launch options",
+    "family": "Compositions",
+    "group": "composition",
+    "description": "Compare a targeted pilot with a broad launch and test the revenue assumptions for each option.",
+    "check": "Adjust a pilot assumption, switch to the broad launch and verify the pilot change is retained on return.",
+    "companion": null
+  },
+  {
+    "id": "learning-guide",
+    "title": "Explore wave interference",
+    "family": "Compositions",
+    "group": "composition",
+    "description": "Use a wave probe to investigate superposition, then open the answer to a prediction.",
+    "check": "Move the probe by keyboard to update both source amplitudes and their sum. Open the answer to check the prediction.",
+    "companion": null
+  }
+]

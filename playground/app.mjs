@@ -1,5 +1,5 @@
 import {
-  saveDraft, observeDraft, draftSaveWarning, canReplaceDraft,
+  createDraftStore, observeDraft, draftSaveWarning, canReplaceDraft, loadDraft, previousKey, storageKey,
   download, exportPng, readImport, fetchJson, fetchText, highlightEditorJson,
 } from './shared.mjs';
 import {
@@ -40,6 +40,11 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   const slide = byId('slide');
   const fileInput = byId('import');
   const restore = byId('restore');
+  const recover = document.createElement('button');
+  recover.id = 'recoverPrevious';
+  recover.textContent = 'Recover previous draft';
+  recover.hidden = true;
+  restore.before(recover);
   const inspector = byId('inspectNode');
   const inspectDetails = byId('inspectDetails');
   const debug = byId('debug');
@@ -62,10 +67,11 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   let inspectable = new Map();
   let selectedNode;
 
+  const drafts = createDraftStore(storageKey, previousKey);
   const session = createPresentationSession(raw => {
-    const saved = saveDraft(raw);
+    const saved = drafts.save(raw);
     draftWarning.hidden = saved;
-    if (saved) updateSavedDraft(raw);
+    if (saved) updateSavedDraft(raw, loadDraft(previousKey));
     return saved;
   });
   const flushDraft = () => session.flushDraft(source);
@@ -270,9 +276,10 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     }
   }
 
-  function updateSavedDraft(raw) {
+  function updateSavedDraft(raw, previous) {
     savedDraft = raw;
     restore.disabled = raw === null;
+    recover.hidden = previous === null;
   }
 
   function updateDocumentControls(doc, view) {
@@ -286,9 +293,8 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     slide.value = String(view.slideIndex);
     const hasArtboard = diagramArtboard(doc.slides[view.slideIndex].root);
     width.querySelector('[value="original"]').hidden = !hasArtboard && view.width !== 'original';
-    const theme = view.theme === 'document' ? doc.theme : view.theme;
     for (const [key, input] of tokenInputs) {
-      input.value = doc.tokens[key] ?? tokens[theme][key];
+      input.value = doc.tokens[key] ?? tokens[doc.theme][key];
       input.disabled = false;
     }
   }
@@ -312,13 +318,14 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     updateReference();
   }
 
-  function setRaw(raw, { persist = true, firstSlide = false, referenceId = source.referenceId } = {}) {
+  function setRaw(raw, { persist = true, newDocument = false, referenceId = source.referenceId } = {}) {
     sourceRevision++;
     notice.textContent = '';
     editorNotice.textContent = '';
     setExampleError();
     draftWarning.hidden = true;
-    if (firstSlide) {
+    if (newDocument) {
+      drafts.begin(raw);
       slide.value = '0';
       diagramMode = undefined;
     }
@@ -345,7 +352,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
       }
       activeExample = selected;
       width.value = String(exampleWidth(options().width, isReference, narrowPreview()));
-      setRaw(raw, { persist: false, firstSlide: true, referenceId: selected.id });
+      setRaw(raw, { persist: false, newDocument: true, referenceId: selected.id });
     } catch (error) {
       if (!disposed && revision === sourceRevision) {
         catalog.value = source.referenceId;
@@ -422,7 +429,7 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
     try {
       const raw = await readImport(file);
       if (!disposed && revision === sourceRevision && canReplaceDraft(flushDraft)) {
-        setRaw(raw, { firstSlide: true, referenceId: '' });
+        setRaw(raw, { newDocument: true, referenceId: '' });
       }
     } catch (error) {
       if (!disposed && revision === sourceRevision) editorNotice.textContent = error.message;
@@ -483,7 +490,13 @@ export function mountStudio(root, { assetBase = '../' } = {}) {
   byId('reset').addEventListener('click', () => { void selectExample(); });
   restore.addEventListener('click', () => {
     const raw = savedDraft;
-    if (raw !== null && canReplaceDraft(flushDraft)) setRaw(raw, { persist: false, firstSlide: true, referenceId: '' });
+    if (raw !== null && canReplaceDraft(flushDraft)) setRaw(raw, { persist: false, newDocument: true, referenceId: '' });
+  });
+  recover.addEventListener('click', () => {
+    if (!canReplaceDraft(flushDraft)) return;
+    // Saving a pending edit can change which draft is the previous one.
+    const raw = loadDraft(previousKey);
+    if (raw !== null) setRaw(raw, { newDocument: true, referenceId: '' });
   });
 
   async function initialize() {

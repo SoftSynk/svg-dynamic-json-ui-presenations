@@ -1,0 +1,36 @@
+{
+  "version": "1.0",
+  "title": "App screen component",
+  "theme": "light",
+  "slides": [
+    {
+      "id": "workspace",
+      "root": {
+        "id": "operations-screen",
+        "type": "app-screen",
+        "props": {
+          "brand": "Operations",
+          "navigationLabel": "Workspace",
+          "navigation": ["Overview", "Dispatch", "Settings"],
+          "activeNav": 1,
+          "tools": ["search", "user"],
+          "breadcrumb": "Workspace / Dispatch",
+          "title": "Dispatch",
+          "description": "Track incoming work and assign it to your team",
+          "action": "+ New request"
+        },
+        "children": [
+          {
+            "id": "dispatch-status",
+            "type": "callout",
+            "props": {
+              "title": "Queue is clear",
+              "text": "New requests will appear here.",
+              "tone": "info"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { tokens } from './contract.generated.mjs';
-import { assertLayoutHeight, circle, g, icon, line, rect, stack, textBlock, textWidth, tone } from './primitives.mjs';
+import { assertLayoutHeight, circle, g, icon, line, mixColor, readableTint, rect, stack, textBlock, textWidth, tone } from './primitives.mjs';
 
 const T = tokens.type;
 
@@ -13,7 +13,7 @@ export function panel(
     padding = tokens.space.card,
     border = ctx.c.border,
     fill = ctx.c.canvas,
-    radius = tokens.radius.card,
+    radius = tokens.radius.container,
   } = {},
 ) {
   const height = body.height + padding * 2;
@@ -28,11 +28,17 @@ export function panel(
 
 function* cardBlocks(p, w, ctx, children) {
   if (p.icon) {
+    const size = 32;
     const x =
-      p.align === 'center' ? (w - 24) / 2 : p.align === 'end' ? w - 24 : 0;
-    yield { height: 24, svg: icon(p.icon, x, 0, 24, tone(ctx, p.tone)) };
+      p.align === 'center' ? (w - size) / 2 : p.align === 'end' ? w - size : 0;
+    const color = p.tone === 'neutral' || !p.tone ? ctx.c.muted : tone(ctx, p.tone);
+    yield {
+      height: size,
+      svg: g(x, 0, rect(0, 0, size, size, mixColor(ctx.c.canvas, color, 0.1), 'none', 10) +
+        icon(p.icon, 7, 7, 18, color)),
+    };
   }
-  yield textBlock(p.title, w, ctx, { weight: 600, size: T.card, align: p.align });
+  yield textBlock(p.title, w, ctx, { weight: 700, size: T.card + 1, align: p.align });
   if (p.description)
     yield textBlock(p.description, w, ctx, {
       size: T.caption,
@@ -48,9 +54,11 @@ export function card(p, w, ctx, children = []) {
     7,
     ctx.nodeId,
   );
-  return panel(w, ctx, body, {
-    border: p.tone && p.tone !== 'neutral' ? tone(ctx, p.tone) : ctx.c.border,
-  });
+  const accent = p.tone && p.tone !== 'neutral' ? tone(ctx, p.tone) : null;
+  return panel(w, ctx, body, accent ? {
+    fill: readableTint(ctx.c.canvas, accent, 0.045, ctx.c.text, ctx.c.muted, accent),
+    border: mixColor(ctx.c.border, accent, 0.27),
+  } : undefined);
 }
 export function list(p, w, ctx) {
   const markerSize = 14;
@@ -72,16 +80,15 @@ export function list(p, w, ctx) {
             item.description && textBlock(item.description, width, ctx, { size: T.caption, color: ctx.c.muted }),
           ], 4, ctx.nodeId)
         : textBlock(item, width, ctx);
-      const mark = p.ordered ? `${i + 1}.` : '•';
       const color = detailed && item.tone && item.tone !== 'neutral' ? tone(ctx, item.tone) : ctx.c.muted;
-      const marker = detailed && !p.ordered
-        ? circle(4, 9, 4, color)
-        : g(0, 0, textBlock(mark, markerWidth, ctx, { color, size: markerSize }).svg);
+      const marker = p.ordered
+        ? textBlock(`${i + 1}.`, markerWidth, ctx, { color, size: markerSize, weight: 600 }).svg
+        : circle(4, 9, detailed ? 3.25 : 2.5, color);
       yield {
         height: body.height,
         svg: marker + g(offset, 0, body.svg),
       };
     }
   }
-  return stack(items(), 8, ctx.nodeId);
+  return stack(items(), 10, ctx.nodeId);
 }

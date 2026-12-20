@@ -37,6 +37,7 @@ jobs:
       - name: Build the production Studio
         run: |
           npm ci --prefix frontend
+          node frontend/scripts/catalog.mjs --check
           npm --prefix frontend run typecheck
           npm --prefix frontend run build
       - name: Exercise the Studio, mobile layout and offline playback
@@ -44,8 +45,10 @@ jobs:
         run: |
           npm ci
           npx --no-install playwright install --with-deps chromium firefox webkit
+          node --test interactive/*.test.mjs
+          node interactive-library.mjs --components
           npm test -- --project=chromium --project=mobile-chromium browser/studio.spec.mjs browser/mobile.spec.mjs browser/workspace.spec.mjs browser/react-studio-regressions.spec.mjs browser/reference-presentations.spec.mjs browser/source-editing.spec.mjs
-          npm test -- --project=chromium --project=firefox --project=webkit browser/session-preview.spec.mjs
+          npm test -- --project=chromium --project=firefox --project=webkit browser/session-preview.spec.mjs browser/interactive.spec.mjs
       - name: Verify the schema, portable editor and release tooling
         run: |
           python3 -m venv "$RUNNER_TEMP/studio-python"

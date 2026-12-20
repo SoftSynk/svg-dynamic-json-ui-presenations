@@ -2,6 +2,8 @@
 
 Compact working summary for writing presentation JSON without reading the schema, registry or contract. The schema (`schemas/presentation.schema.json`), registry (`components/registry.json`) and contract (`specifications/JSON_CONTRACT.md`) stay authoritative, and `claude-code/testing/cheatsheet.test.mjs` checks this sheet against them. Unknown fields are rejected, so use only what is listed here.
 
+For Interactive HTML from a repository checkout, use the [composition guide](docs/interactive-studio.md#compose-a-custom-template). Session Visuals accepts presentation JSON.
+
 ## Pick the shape first
 
 In a checkout, write the JSON described below. Run `npm run present -- input.json output.html` from the repository root for an offline presentation with an editable source download. The Session Visuals plugin also provides these tools.
@@ -9,6 +11,7 @@ In a checkout, write the JSON described below. Run `npm run present -- input.jso
 - One decision with options: `show_question`.
 - Status with evidence: `show_progress`.
 - Anything else (a before and after, a comparison, a dependency picture, a small dashboard): `show_presentation` with the document below. Pass it as `presentationJson` (a JSON string) or as `presentationPath` (a `.json` file in the project).
+- For application mockups or layout sketches, use the [app screen patterns](#app-screens).
 - For a familiar report, adapt a pattern below. For an illustrated brief, compose the artwork from the subject and its relationships. Validation errors name the path (`$/slides/0/root/children/1/props/...`).
 
 ## Document
@@ -53,6 +56,8 @@ Containers take `children` (0 to 50). Leaves take none. Strings have length caps
 | `hero` | `title` ≤200 | `eyebrow` ≤80, `description` ≤600, `icon`, `align` |
 | `comparison` | `items` (2 to 4) | none |
 | `connector` | `branches` 2 to 4 | none |
+| `app-screen` (container) | none | `wireframe`, `caption` ≤120, `note` ≤300, `brand` ≤80, `navigationLabel` ≤60, `navigation`, `activeNav`, `tools`, `breadcrumb` ≤160, `title` ≤120, `description` ≤300, `action` ≤60 |
+| `record-list` | `rows` | `search` ≤80, `filter` ≤60, `tabs`, `activeTab`, `summary` ≤100, `pagination` ≤100, `empty` ≤200, `rowChevron` boolean |
 | `diagram` | `width` ≤2048, `height` ≤4096, `elements` | `background`, `fullBleed`, `checks`, `description` ≤1500 |
 
 Icons: `monitor database settings workflow layers server cloud shield check warning code folder file user users chart clock target zap globe lock mail search box arrow-down arrow-up arrow-left arrow-right git-branch cpu book calendar link list circle sparkles refresh credit-card package info`.
@@ -66,6 +71,23 @@ Icons: `monitor database settings workflow layers server cloud shield check warn
 - `tree`: `items` 1 to 80 of `{id,parent,label,icon?}`; `parent` is another item's id or `null`; no cycles.
 - `list`: `items` 1 to 40; each is a string or `{title,description?,tone?}`.
 - `comparison`: `items` 2 to 4 of `{title,description?,icon?,points:[strings, up to 10],tone?}`. `points` is required; use `[]` for none.
+- `app-screen`: `navigation` holds 1 to 10 labels of at most 80 characters. `activeNav` is a zero-based index into `navigation`. `tools` holds 1 to 3 registered icon names.
+- `record-list`: `rows` holds 0 to 20 of `{title,description?,status?,tone?,icon?}`. Title is capped at 120 characters, description at 300, status at 80. `tabs` holds 1 to 6 labels of at most 80 characters. `activeTab` is a zero-based index into `tabs`. `empty` defaults to “No records”.
+
+### App screens
+
+Use `app-screen` for application chrome and compose its content for the task.
+
+| Task | Layout | Detailed content |
+|---|---|---|
+| See metrics and trends at a glance | `dashboard` | `grid`, `metric`, `chart` |
+| Work across linked panes, such as inbox and detail | `workspace` | `row` with labeled `section` children |
+| Find, review, or list records | `management` | `record-list` with search, tabs and explicit statuses |
+| Change preferences or account options | `settings` | `section` and `card` with setting labels and states |
+
+For a wireframe, set `props.wireframe` to the layout name with `children: []`. Only `caption` and `note` may accompany `wireframe`. Put multiple wireframes in a two-column `grid` for comparison. App screen controls represent the chosen state in SVG. Use `diagram` when a design requires exact geometry.
+
+Copy the editable catalogue example with `node scripts/author-context.mjs --template app-screen-patterns catalogue`. Use `layout-comparison` for the four wireframes. Both slides are in `examples/json/app-screen-patterns.json` in a checkout and in the plugin's bundled sources.
 
 ### Diagram primitives
 
@@ -116,4 +138,10 @@ Before and after:
 
 ```json
 {"version":"1.0","title":"Before and after","slides":[{"id":"change","title":"Search now answers in one step instead of three","root":{"id":"pair","type":"grid","props":{"columns":2},"children":[{"id":"before","type":"card","props":{"title":"Before","tone":"warning"},"children":[{"id":"b1","type":"list","props":{"ordered":true,"items":["Open the filter menu","Pick a field","Type the term"]}}]},{"id":"after","type":"card","props":{"title":"After","tone":"success"},"children":[{"id":"a1","type":"list","props":{"ordered":true,"items":["Type the term"]}}]}]}}]}
+```
+
+App management screen:
+
+```json
+{"version":"1.0","title":"App catalogue","slides":[{"id":"catalogue","root":{"id":"shell","type":"app-screen","props":{"brand":"Example Studio","navigation":["Home","Catalogue"],"activeNav":1,"title":"Apps","action":"New app"},"children":[{"id":"records","type":"record-list","props":{"rows":[{"title":"Atlas Journal","description":"Android · Windows","status":"Listed","tone":"success","icon":"box"}],"search":"Search apps","tabs":["All apps","Listed"],"activeTab":0}}]}}]}
 ```
