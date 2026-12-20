@@ -247,6 +247,15 @@
     "companion": null
   },
   {
+    "id": "difference",
+    "title": "Difference chart",
+    "family": "Charts",
+    "group": "analytics",
+    "description": "Compare two series over time, see which one leads and read the signed gap on any date.",
+    "check": "Regions change fill exactly where the lines cross, and a missing value leaves the gap open.",
+    "companion": null
+  },
+  {
     "id": "custom-marks",
     "title": "Annotated SVG plot",
     "family": "Charts",

@@ -4,9 +4,8 @@ import {volumeProgram} from './inline.mjs';
 import { componentData, validateComponent } from './components.mjs';
 import * as composition from './composition/samples.mjs';
 
-export const maxSourceBytes = 1_000_000;
-export const maxStateBytes = 16_384;
-const encoder = new TextEncoder();
+import { byteLength, checkedJsonMember, maxSourceBytes, maxStateBytes } from './source-json.mjs';
+export { byteLength, checkedJsonMember, maxSourceBytes, maxStateBytes };
 
 export function escapeText(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -14,18 +13,6 @@ export function escapeText(value) {
 
 export function safeJSON(value, pretty = false) {
   return JSON.stringify(value, null, pretty ? 2 : undefined).replaceAll('<', '\\u003c');
-}
-
-/** Disallow dangerous object keys and numbers outside the finite JSON range. */
-export function checkedJsonMember(key, value) {
-  if (['__proto__','constructor','prototype'].includes(key) || typeof value === 'number' && !Number.isFinite(value)) {
-    throw new Error('Unsupported key or nonfinite value.');
-  }
-  return value;
-}
-
-export function byteLength(text) {
-  return encoder.encode(text).length;
 }
 
 export function checkedState(state) {

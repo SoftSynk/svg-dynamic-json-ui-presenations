@@ -1,5 +1,5 @@
 import {el, div, button, field, select, choices, range, numeric, stat} from '../dom.mjs';
-import {dateKey} from './samples.mjs';
+import {dateKey,spanStatuses} from './samples.mjs';
 
 const dayMs=86400000;
 const dayKey=date=>date.toISOString().slice(0,10);
@@ -22,6 +22,9 @@ function calendar(root,{data},api) {
     from:dateFormatter.format(Date.parse(event.start)),
     through:dateFormatter.format(Date.parse(event.end)-1),
   })).toSorted((a,b)=>Date.parse(a.start)-Date.parse(b.start));
+  const now=data.now===undefined?null:Date.parse(data.now);
+  const nowKey=now===null?null:dateFormatter.format(now);
+  const progress=event=>now===null||now<Date.parse(event.start)?'':now<Date.parse(event.end)?' · In progress':' · Ended';
   const content=div('diagnostic-calendar');
   const detail=el('p',{class:'card',role:'status'});
   const label=el('h2');
@@ -58,9 +61,17 @@ function calendar(root,{data},api) {
         const overlap=today.some(other=>other!==event&&Date.parse(other.start)<Date.parse(event.end)&&Date.parse(event.start)<Date.parse(other.end));
         const from=event.from===key?timeFormatter.format(Date.parse(event.start)):'Midnight';
         const until=event.through===key?timeFormatter.format(Date.parse(event.end)):'Midnight';
-        return button(div('',el('strong',{},event.title),el('span',{class:'muted'},from+' – '+until+(overlap?' · overlap':''))),
-          ()=>{selected=event.id;refresh();},{'data-event':event.id});
+        return button(div('',el('strong',{},event.title),
+          el('span',{class:'muted'},from+' – '+until+(overlap?' · overlap':'')+(event.video?' · Video call':'')+progress(event)),
+          mode===0&&event.detail?el('span',{class:'muted'},event.detail):null),
+          ()=>{selected=event.id;refresh();},{'data-event':event.id,'data-tone':event.tone});
       });
+      if (key===nowKey) {
+        const later=today.findIndex(event=>Date.parse(event.start)>now);
+        const marker=el('p',{class:'diagnostic-now'},'Now · '+timeFormatter.format(now));
+        if (!rows.length) rows.push(el('p',{class:'muted'},'No events'));
+        rows.splice(later<0?rows.length:later,0,marker);
+      }
       return div('diagnostic-day',el('h3',{},displayDay.format(current)),rows.length?rows:el('p',{class:'muted'},'No events'));
     }));
     refresh();
@@ -68,9 +79,12 @@ function calendar(root,{data},api) {
   function refresh() {
     content.querySelectorAll('[data-event]').forEach(item=>setPressed(item,item.dataset.event===selected));
     const active=events.find(event=>event.id===selected);
-    detail.textContent=active ? active.title+' · '+active.from+' '+timeFormatter.format(Date.parse(active.start))+' – '+
+    const time=active ? active.title+' · '+active.from+' '+timeFormatter.format(Date.parse(active.start))+' – '+
       active.through+' '+timeFormatter.format(Date.parse(active.end))+' · '+data.zone : 'Select an event to see its time.';
-    api.summary(label.textContent+' · '+detail.textContent);
+    const tone=active?.tone;
+    detail.textContent=time+(active?.video?' · Video call':'')+(active?progress(active):'')+
+      (tone?' · '+tone[0].toUpperCase()+tone.slice(1)+' tone':'')+(active?.detail?' · '+active.detail:'');
+    api.summary(label.textContent+' · '+time);
     api.save({view:views[mode],date:dayKey(date),selected});
   }
 }
@@ -84,6 +98,7 @@ export function directDuration(span,children) {
   }
   return span.end-span.start-used;
 }
+const statusCue=status=>status&&el('span',{class:'diagnostic-status','data-status':status},spanStatuses[status]);
 
 function waterfall(root,{data},api) {
   const byParent=new Map();
@@ -130,7 +145,7 @@ function waterfall(root,{data},api) {
   }
   function draw() {
     const term=query.toLowerCase().trim();
-    const filtered=sorted.filter(item=>(item.name+' '+item.id).toLowerCase().includes(term));
+    const filtered=sorted.filter(item=>[item.name,item.id,item.service,spanStatuses[item.status]].join(' ').toLowerCase().includes(term));
     if (order!=='start') filtered.sort((a,b)=>b[order]-a[order]||a.start-b.start);
     page=Math.min(page,Math.max(0,Math.ceil(filtered.length/40)-1));
     const first=page*40;
@@ -143,7 +158,8 @@ function waterfall(root,{data},api) {
       const right=Math.max(left,Math.min(100,100*(row.end-start)/duration));
       bar.firstElementChild.style.setProperty('--bar-left',left+'%');
       bar.firstElementChild.style.setProperty('--bar-width',(right-left)+'%');
-      const item=button(div('',el('strong',{},row.name),el('span',{class:'muted'},ms(row.total)+' total · '+ms(row.direct)+' direct · '+classification(row)),bar),
+      const item=button(div('',el('strong',{},row.name),el('span',{class:'muted'},(row.service?row.service+' · ':'')+ms(row.total)+' total · '+ms(row.direct)+' direct · '+classification(row)),
+        statusCue(row.status),bar),
         ()=>{selected=row;draw();results.querySelector('[aria-pressed=true]')?.focus();},{'aria-pressed':String(row===selected)});
       if (row.critical||inferred.has(row.id)) item.dataset.critical='';
       item.style.setProperty('--span-depth',Math.min(5,row.depth)*10+'px');
@@ -155,15 +171,24 @@ function waterfall(root,{data},api) {
     if (document.activeElement===previous&&previous.disabled) (next.disabled?search:next).focus();
     if (document.activeElement===next&&next.disabled) (previous.disabled?search:previous).focus();
     details.replaceChildren(el('h2',{},selected.name),div('grid',stat('Total',ms(selected.total)),stat('Direct',ms(selected.direct)),
-      stat('Critical path',classification(selected))),el('dl',{class:'diagnostic-attributes'},Object.entries(selected.attributes??{}).flatMap(([key,value])=>
+      stat('Critical path',classification(selected)),selected.service&&stat('Service',selected.service),
+      selected.status&&stat('Status',statusCue(selected.status))),el('dl',{class:'diagnostic-attributes'},Object.entries(selected.attributes??{}).flatMap(([key,value])=>
       [el('dt',{},key),el('dd',{},String(value))])));
-    api.summary(counter.textContent+' · '+selected.name+' · '+ms(selected.direct)+' direct, '+ms(selected.total)+' total');
+    api.summary(counter.textContent+' · '+selected.name+(selected.service?' · '+selected.service:'')+
+      (selected.status?' · '+spanStatuses[selected.status]:'')+' · '+ms(selected.direct)+' direct, '+ms(selected.total)+' total');
     api.save({query,order,zoom,selected:selected.id,page});
   }
 }
 
 function flame(root,{data},api) {
-  const names=new Map(data.frames.map(frame=>[frame.id,frame.name]));
+  const names=new Map(data.frames.map(frame=>[frame.id,frame.name+(frame.category?' · '+frame.category:'')]));
+  const categories=[...new Set(data.frames.map(frame=>frame.category).filter(Boolean))];
+  const categoryOf=new Map(data.frames.map(frame=>[frame.id,frame.category]));
+  const paint=(node,category)=>{
+    node.dataset.category=category;
+    node.style.setProperty('--category','var(--series-'+(categories.indexOf(category)%6+1)+')');
+    return node;
+  };
   const samples=data.samples.toSorted((a,b)=>a.start-b.start);
   const intervals=[];
   const totals=new Map();
@@ -198,7 +223,8 @@ function flame(root,{data},api) {
   root.append(div('controls diagnostic-controls',
     select('Zoom',[1,2,4,8,16,32,64].map(value=>[value,value+'×']),zoom,value=>{zoom=Number(value);page=0;draw();}),
     panControl),
-    summary,plot,div('between',label,div('controls',prev,next)));
+    summary,...(categories.length?[el('ul',{class:'diagnostic-legend','aria-label':'Frame categories'},
+      categories.map(category=>paint(el('li',{},category),category)))]:[]),plot,div('between',label,div('controls',prev,next)));
   draw();
   function draw() {
     panInput.disabled=zoom===1;
@@ -223,6 +249,7 @@ function flame(root,{data},api) {
           'aria-pressed':String(selected===id),'data-sample':focusKey,title:name+' · '+ms(item.duration),
         });
         if (id===null) cell.dataset.idle='';
+        if (categoryOf.get(id)) paint(cell,categoryOf.get(id));
         const left=Math.max(0,100*(item.start-start)/width);
         const right=Math.min(100,100*(item.start+item.duration-start)/width);
         cell.style.setProperty('--flame-left',left+'%');

@@ -11,7 +11,7 @@ import {example,parseHtml,sourceFor} from '../frontend/interactive/profiles.mjs'
 import {runner} from '../frontend/interactive/build.mjs';
 import {fragment,editableSource} from '../frontend/interactive/authoring.mjs';
 import {playback} from '../frontend/interactive/player.mjs';
-import {componentList,componentExample} from '../frontend/interactive/components.mjs';
+import {componentList,componentDocument} from '../frontend/interactive/components.mjs';
 import assert from 'node:assert/strict';
 
 const args=process.argv.slice(2);
@@ -19,8 +19,8 @@ const thumbs=args.includes('--thumbnails');
 const components=args.includes('--components');
 const filters=args.filter(arg=>!arg.startsWith('--'));
 if(thumbs&&components)throw new Error('Thumbnail generation requires library examples.');
-const entries=(components?componentList.map(({type,title})=>({
-  id:type,group:'composition',doc:()=>({id:'composition',title,data:{blocks:[componentExample(type)]}}),
+const entries=(components?componentList.map(({type})=>({
+  id:type,group:'composition',doc:()=>componentDocument(type).doc,
 })):htmlEntries.map(({id,group})=>({id,group,doc:()=>example(id)})));
 for(const filter of filters){
   if(!entries.some(({id,group})=>id===filter||group===filter))throw new Error('Unknown entry or group: '+filter);
@@ -112,8 +112,8 @@ async function openPage(viewport,deviceScaleFactor){
 try {
   for (const {id,group,doc:documentFor} of selected) {
     current=id;
+    const compositionThumb=thumbs&&group==='composition';
     try{
-      const compositionThumb=thumbs&&group==='composition';
       const viewport=compositionThumb?{width:900,height:600}:{width:720,height:480};
       if(!pages.has(compositionThumb)){
         pages.set(compositionThumb,await openPage(viewport,compositionThumb?0.4:thumbs?0.5:1));
@@ -183,7 +183,13 @@ try {
       const inlineAlert=group==='composition'?await page.locator(alerts).filter({hasText:/\S/}).allTextContents():[];
       if(inlineAlert.length)issues.push([id,'Inline',...inlineAlert]);
       console.log(id,Buffer.byteLength(out),Buffer.byteLength(inline));
-    } catch(e) {issues.push([id,e.message.slice(0,220)]);}
+    } catch(e) {
+      issues.push([id,e.message.slice(0,220)]);
+      // A timed-out navigation can still be running when the next example starts.
+      const page=pages.get(compositionThumb);
+      pages.delete(compositionThumb);
+      await page?.close();
+    }
   }
 } finally {
   await browser.close();

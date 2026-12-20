@@ -33,7 +33,7 @@ export function rankedBars(view, data) {
 }
 
 export function groupedBars(view, data) {
-  view.select('scale', 'Display', [['amount', 'Actual and target'], ['gap', 'Difference from first series']]);
+  view.select('scale', 'Display', [['amount', 'All series'], ['gap', 'Difference from first series']]);
   return view.draw(() => {
     const gap = view.get('scale') === 'gap';
     const keys = gap ? data.series.slice(1) : data.series;

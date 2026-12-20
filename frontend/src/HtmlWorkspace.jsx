@@ -44,10 +44,10 @@ export function HtmlEditor({ studio, showPreview, openComponents }) {
             }} />
           <Button aria-label="Download HTML source" title="Download HTML source" disabled={!raw}
             onClick={() => downloadHtmlSource(raw, !error && current)}>
-            <Download size={14} aria-hidden="true" /><span className="source-file-label">Source</span>
+            <Download size={14} aria-hidden="true" /><span className="source-file-label">Download</span>
           </Button>
           <ComponentPicker onOpen={openComponents} />
-          <Button variant="primary" aria-label="Run preview" disabled={!raw || loading} onClick={run}>
+          <Button variant="primary" aria-label="Run preview" title="Run preview" disabled={!raw || loading} onClick={run}>
             <Play size={14} aria-hidden="true" /><span>Run<span className="source-run-detail"> preview</span></span>
           </Button>
         </div>
@@ -117,7 +117,7 @@ export function HtmlPreview({ studio, dark, focused, toggleFocus, onSnapshot }) 
               <span className="sr-only">Selected player </span>
               {hasRange
                 ? selectedRows.length + ' rows · ' + selectedRows[0].date + ' to ' + selectedRows.at(-1)?.date
-                : 'Choose a complete reporting window.'}
+                : 'Selected export needs 7 consecutive days.'}
             </p>
           )}
         </div>
@@ -144,7 +144,7 @@ export function HtmlPreview({ studio, dark, focused, toggleFocus, onSnapshot }) 
           </ViewOptions>
           <FocusPreview focused={focused} toggleFocus={toggleFocus} />
           <ExportActions label={volume ? 'Export selected player' : 'Export full-data player'}
-            text={volume ? 'Export selected' : 'Export player'} compactText={volume ? 'Selected' : 'Export'} disabled={playerDisabled}
+            text={volume ? 'Export selected' : 'Export full-data player'} compactText={volume ? 'Export' : 'Player'} disabled={playerDisabled}
             describedBy={volume ? 'selected-export-scope' : undefined}
             onExport={() => void studio.exportPlayer(volume ? 'selected' : 'all')}>
             {close => (
@@ -153,10 +153,10 @@ export function HtmlPreview({ studio, dark, focused, toggleFocus, onSnapshot }) 
                   <>
                     <p id="full-export-scope" className="export-description">
                       <strong>Full dataset</strong>
-                      <span>{allRows.length} rows · {first} to {last}</span>
+                      <span>{allRows.length === 1 ? '1 row · ' + first : allRows.length + ' rows · ' + first + ' to ' + last}</span>
                       <span>Each row includes date and requests. The inline fragment uses the full dataset.</span>
                     </p>
-                    <Button disabled={playerDisabled} aria-describedby="full-export-scope" onClick={() => {
+                    <Button disabled={!playable} aria-describedby="full-export-scope" onClick={() => {
                       close();
                       void studio.exportPlayer('all');
                     }}><Download size={15} aria-hidden="true" />Export full-data player</Button>
@@ -165,11 +165,11 @@ export function HtmlPreview({ studio, dark, focused, toggleFocus, onSnapshot }) 
                 <Button disabled={!playable} aria-describedby={volume ? 'full-export-scope' : undefined} onClick={() => {
                   close();
                   void studio.exportPlayer('inline');
-                }}><CodeXml size={15} aria-hidden="true" />Export inline fragment</Button>
+                }}><CodeXml size={15} aria-hidden="true" /><span>Export inline fragment</span><span className="export-tag" aria-hidden="true">HTML</span></Button>
                 {volume && <Button disabled={!playable || !hasRange} onClick={() => {
                   close();
                   onSnapshot();
-                }}><FileCode2 size={15} aria-hidden="true" />Create JSON snapshot</Button>}
+                }}><FileCode2 size={15} aria-hidden="true" /><span>Create JSON snapshot</span><span className="export-tag" aria-hidden="true">JSON</span></Button>}
               </div>
             )}
           </ExportActions>

@@ -1,5 +1,4 @@
-const maxStateBytes=16384;
-const byteLength=text=>new TextEncoder().encode(text).length;
+import {byteLength,maxStateBytes} from './source-json.mjs';
 
 /** Read an optional host capability. A missing or blocked host is the same as no capability. */
 function capability(name) {
@@ -33,10 +32,9 @@ export function hostView(host,mount,validate) {
     return;
   }
   const doc={id,title,data};
-  // Encoded views: the one on screen, and those the host has not acknowledged yet.
-  const pending=new Set();
+  // Count outstanding writes for each encoded view. Readers can revisit a view before its first write settles.
+  const pending=new Map();
   let controller,previous;
-  let version=0;
 
   /** Encode a saved view, or return null when it belongs to another template, version or size. */
   function compatible(snapshot) {
@@ -55,8 +53,12 @@ export function hostView(host,mount,validate) {
     const message={modelContent:choice?{choice}:null,privateContent:{version:1,id,view}};
     if(byteLength(JSON.stringify(message))>=maxStateBytes)return;
     previous=encoded;
-    pending.add(encoded);
-    const settled=()=>pending.delete(encoded);
+    pending.set(encoded,(pending.get(encoded)??0)+1);
+    const settled=()=>{
+      const remaining=pending.get(encoded)-1;
+      if(remaining)pending.set(encoded,remaining);
+      else pending.delete(encoded);
+    };
     try{Promise.resolve(window.openai?.setWidgetState?.(message)).then(settled,settled);}catch{settled();}
   }
 
@@ -64,7 +66,6 @@ export function hostView(host,mount,validate) {
   async function show(encoded) {
     if(encoded===previous||pending.has(encoded))return;
     previous=encoded;
-    const generation=++version;
     controller?.abort();
     controller=new AbortController();
     const signal=controller.signal;
@@ -86,7 +87,7 @@ export function hostView(host,mount,validate) {
       }
       ready=true;
     } catch {
-      if(generation!==version)return;
+      if(signal.aborted)return;
       if(encoded!=='{}')return show('{}');
       controller.abort();
       content.replaceChildren();

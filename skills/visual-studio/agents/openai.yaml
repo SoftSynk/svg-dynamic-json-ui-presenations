@@ -1,0 +1,4 @@
+interface:
+  display_name: "Visual Studio"
+  short_description: "Build offline dashboards, diagrams and slide decks"
+  default_prompt: "Use $visual-studio to turn my data into an interactive report and save its editable source."

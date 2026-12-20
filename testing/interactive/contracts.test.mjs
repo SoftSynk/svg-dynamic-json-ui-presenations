@@ -22,8 +22,8 @@ const frame=group=>{
 };
 
 test('catalog, recognized local inline programs and negative fixtures cover all ten families',async()=>{
-  assert.equal(htmlEntries.length,68);
-  assert.equal(new Set(htmlEntries.map(entry=>entry.id)).size,68);
+  assert.equal(htmlEntries.length,69);
+  assert.equal(new Set(htmlEntries.map(entry=>entry.id)).size,htmlEntries.length);
   assert.equal(new Set(htmlEntries.map(entry=>entry.family)).size,10);
   assert.deepEqual(groups.toSorted(),[...new Set(htmlEntries.map(entry=>entry.group))].sort());
   for(const {id,group} of htmlEntries){

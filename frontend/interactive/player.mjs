@@ -1,5 +1,5 @@
 import {checkedState,escapeText,safeJSON,validateDoc} from './profiles.mjs';
-import {selectedRows} from './board/samples.mjs';
+import {selectedRows,windowRows} from './board/samples.mjs';
 
 export function playback(doc,state,scope,frame) {
   validateDoc(doc);
@@ -8,10 +8,13 @@ export function playback(doc,state,scope,frame) {
   let source=doc;
   let fallback=doc.title;
   if (isVolume) {
-    const rows=selectedRows(doc.data,selection);
-    selection={days:rows.length,selection:rows.find(r=>r.date===selection.selection)?.date};
+    // A full export may contain incomplete periods. The player explains missing days.
+    const rows=scope==='all' ? windowRows(doc.data.rows,selection.days===30?30:7) : selectedRows(doc.data,selection);
     if (scope!=='all') source={...doc,data:{rows:rows.map(({date,requests})=>({date,requests}))}};
-    fallback=rows.length+' days · '+rows.reduce((n,row)=>n+row.requests,0).toLocaleString('en-US')+' requests';
+    if (rows.length) {
+      selection={days:rows.length,selection:rows.find(r=>r.date===selection.selection)?.date};
+      fallback=rows.length+' days · '+rows.reduce((n,row)=>n+row.requests,0).toLocaleString('en-US')+' requests';
+    }
   }
   const content=frame.replace('<!--SNAPSHOT-->',()=>'<script type="application/json" id="snapshot">'+
     safeJSON({doc:source,state:selection})+'</script>');

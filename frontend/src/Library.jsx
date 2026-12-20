@@ -191,7 +191,7 @@ export default function Library({ controls, onPick, current, mode, dark }) {
         <ChevronDown className="library-chevron" size={15} aria-hidden="true" />
       </button>
       <dialog className="studio-library" aria-labelledby="studio-library-title" ref={dialog}
-        data-collection={collection}
+        data-collection={collection} data-detail={detail ? 'true' : undefined}
         onCancel={event => {
           if (!detail && !opening) return;
           event.preventDefault();
@@ -224,9 +224,6 @@ export default function Library({ controls, onPick, current, mode, dark }) {
           </Button>
         </header>
         <div className="library-tools" hidden={Boolean(detail)}>
-          <p className="library-intro">{collection === 'templates'
-            ? 'Browse complete reference examples and use a copy to get started.'
-            : 'Preview reusable blocks and copy them into your work.'}</p>
           <label className="library-search">
             <Search size={17} strokeWidth={1.75} aria-hidden="true" />
             <span className="sr-only">Search library</span>
@@ -282,9 +279,8 @@ export default function Library({ controls, onPick, current, mode, dark }) {
               <ArrowLeft size={16} aria-hidden="true" />Back to components
             </button>
             <div className="library-detail-heading">
-              <p>{detail.family} <span aria-hidden="true">·</span> {detail.mode.toUpperCase()}</p>
               <h3>{detail.title}</h3>
-              <p>{shortDescription(detail)}</p>
+              <p>{detail.family} <span aria-hidden="true">·</span> {detail.mode.toUpperCase()}</p>
               <Transfer entry={detail} />
             </div>
             <ComponentDetail key={keyOf(detail)} entry={detail} dark={dark} busy={Boolean(opening)} onOpen={() => void openExample(detail)} />

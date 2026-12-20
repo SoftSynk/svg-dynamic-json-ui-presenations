@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, open, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, open, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -36,6 +36,21 @@ test('standalone export preserves a 17-slide source and keeps the playable file 
   assert.notEqual(invalid.status, 0);
   assert.match(invalid.stderr, /slides\/16\/root\/type/);
   assert.equal(await readFile(output, 'utf8'), html);
+});
+
+test('standalone export refuses to replace the file behind a JSON symlink', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'presentation-alias-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const source = join(dir, 'source.json');
+  const output = join(dir, 'deck.html');
+  const original = await readFile(new URL('../examples/json/deck.json', import.meta.url));
+  await writeFile(output, original);
+  await symlink(output, source);
+  const script = fileURLToPath(new URL('../scripts/present.mjs', import.meta.url));
+  const result = spawnSync(process.execPath, [script, source, output], { encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /different output/);
+  assert.deepEqual(await readFile(source), original);
 });
 
 test('an opened source enforces the observed size, including concurrent appends and truncation', async t => {

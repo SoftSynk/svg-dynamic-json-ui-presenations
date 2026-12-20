@@ -9,11 +9,13 @@
   margin: 0;
   padding: 0.5rem var(--source-inset);
   gap: 0.25rem 0.75rem;
+  background: var(--canvas);
 }
 
 .editor-panel .source-heading h2 {
   font-size: 0.9375rem;
-  letter-spacing: -0.015em;
+  font-weight: 650;
+  letter-spacing: -0.018em;
 }
 
 /* Valid stays quiet. Errors keep the shared danger color. */
@@ -50,8 +52,10 @@
   align-items: center;
   flex: none;
   gap: 0.125rem;
-  padding: 0 calc(var(--source-inset) - 0.5rem) 0.5rem;
+  padding: 0.25rem calc(var(--source-inset) - 0.5rem);
+  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  background: var(--canvas);
 }
 
 .editor-panel .source-toolbar > .studio-button {
@@ -69,13 +73,17 @@
   color: var(--text);
 }
 
+.editor-panel .source-toolbar > .format-source {
+  margin-inline-start: auto;
+}
+
 .editor-panel .source-toolbar > .studio-button:focus-visible {
   outline-offset: calc(-1 * var(--ui-focus-width));
 }
 
 .editor-panel .json-editor {
-  --source-padding-block: 1rem;
-  --source-gutter-width: calc(4ch + 1.5rem);
+  --source-padding-block: 1.125rem;
+  --source-gutter-width: calc(4ch + 1rem);
   display: grid;
   grid-template-columns: var(--source-gutter-width) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -103,6 +111,7 @@
   overflow: hidden;
   color: var(--code-gutter);
   text-align: end;
+  font-variant-numeric: tabular-nums;
   pointer-events: none;
   user-select: none;
 }
@@ -151,6 +160,7 @@
   max-height: 45%;
   overflow: auto;
   padding-inline: var(--source-inset);
+  background: var(--canvas);
 }
 
 .editor-panel .source-tokens summary {
@@ -217,6 +227,7 @@
   padding-inline: 0.625rem;
   color: var(--primary-ink);
   background: var(--primary);
+  border-color: var(--primary);
 }
 .editor-panel .source-toolbar > .studio-button[data-variant="primary"]:not(:disabled):hover {
   color: var(--primary-ink);
@@ -233,11 +244,12 @@
   min-inline-size: var(--ui-control-size);
 }
 
-@container html-actions (max-width: 24rem) {
+/* Keep Components and Run labeled as the source panel narrows. */
+@container html-actions (max-width: 26.5rem) {
   .source-run-detail { display: none; }
 }
 
-@container html-actions (max-width: 21rem) {
+@container html-actions (max-width: 22.25rem) {
   .source-file-label { display: none; }
 }
 

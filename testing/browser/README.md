@@ -4,9 +4,9 @@ Run from the repository root with Node 22.12 or newer.
 
 ```sh
 npm ci --prefix frontend
-npm --prefix frontend run build
 npm ci --prefix testing
 npm --prefix testing exec -- playwright install chromium firefox webkit
+npm run check:studio
 npm --prefix testing test
 ```
 
@@ -22,7 +22,7 @@ Set `STUDIO_CAPTURE_CATALOG=1` when running `fixtures.spec.mjs` to capture six c
 
 To check exported presentations, run `npm --prefix testing test -- --project=chromium browser/session-preview.spec.mjs`. It opens local HTML with the browser context offline and exercises playback, navigation, print layout and the editable JSON download. Native Desktop card rendering is checked separately through the [Session Visuals guide](../../claude-code/README.md).
 
-The Linux Pages workflow runs desktop and mobile Chromium checks and exercises file playback across Chromium, Firefox and WebKit. The complete matrix command above also exercises the other desktop suites across engines and the WebKit touch profile. The reviewed pixel baselines run on macOS Apple Silicon. [CI steps](../../.github/workflows/studio.yml)
+The Linux Pages workflow runs desktop and mobile Chromium checks and exercises the library home, interactive editor and file playback across Chromium, Firefox and WebKit. The complete matrix command above also exercises the other desktop suites across engines and the WebKit touch profile. The reviewed pixel baselines run on macOS Apple Silicon. [CI steps](../../.github/workflows/studio.yml)
 
 The performance test records input-to-render-frame p50 and p95 for ordinary edits and a 200-node document with a 100-point chart, long text, and a graph fallback. It measures the local host at its normal speed and with Chromium's 4× CPU slowdown. A retention check changes the layout of a 200-component slide 60 times with inspection enabled and compares DOM nodes and event listeners after garbage collection. It also verifies that a tall PNG is bounded and that a 201-node document fails without replacing the last valid preview.
 

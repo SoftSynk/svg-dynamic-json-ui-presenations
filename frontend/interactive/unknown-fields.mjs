@@ -1,11 +1,21 @@
-import {entryFor} from '../interactive/catalog.mjs';
-import {componentData,componentFor} from '../interactive/components.mjs';
+import {entryFor} from './catalog.mjs';
+import {componentData,componentFor} from './components.mjs';
+import {viewFor} from './board/samples.mjs';
 
 const maxWarnings=20;
 const isObject=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 
 /** Optional settings that the component validators accept but the starters leave out. Keep in step with each `samples.mjs`. */
+const dimension={key:'',label:''};
+const breakdown={dimensions:[dimension],measure:dimension};
 const optional={
+  'date-range':{earliest:'',presets:[7],defaultDays:7},
+  filters:breakdown,
+  'labeled-select':breakdown,
+  worklist:{rowKey:''},
+  calendar:{now:'',events:[{detail:'',video:false,tone:''}]},
+  'request-waterfall':{spans:[{service:'',status:''}]},
+  'flame-chart':{frames:[{category:''}]},
   pie:{options:{innerRadius:0.58,startAngle:0,sweep:360,center:[0.5,0.5]}},
   'technical-illustration':{backdrop:{src:'',alt:''}},
 };
@@ -19,8 +29,12 @@ function describe(values) {
 }
 
 /** The starters are the field reference. Levels where authors choose the names stay open. */
-function fieldsFor(type) {
+function fieldsFor(type,data) {
   const fields=describe([componentData(type),optional[type]]);
+  if(type==='filters'||type==='labeled-select'){
+    const {custom,dimensions,measure}=viewFor(data);
+    if(custom)fields.set('rows',new Map([...dimensions,measure].map(({key})=>[key,null])));
+  }
   if(type==='request-waterfall')fields.get('spans').set('attributes',null);
   if(type==='data-explorer')fields.set('records',null);
   if(type==='tree')fields.get('root').set('children',fields.get('root'));
@@ -51,7 +65,7 @@ export function unknownFields({id,data}) {
     }
   }
   function inspect(type,value,path) {
-    if(componentFor(type).kind==='template')walk(value,fieldsFor(type),path,path);
+    if(componentFor(type).kind==='template')walk(value,fieldsFor(type,value),path,path);
   }
   function blocks(list,path) {
     list.forEach((block,i)=>{

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openStudio, selectFixture, studioPage } from './studio-page.mjs';
+import { componentList } from '../../frontend/interactive/components.mjs';
+import { contracts } from '../../rendering-engine/contract.generated.mjs';
 
 function fitsViewport(page) {
   return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -24,7 +26,8 @@ test('touch HTML selection persists through a workspace switch',async({page},inf
   await expect(dialog.locator('.library-count')).toHaveText('22 templates');
   await expect.poll(dialogFits).toBe(true);
   await dialog.getByRole('button', { name: 'Components', exact: true }).tap();
-  await expect(dialog.locator('.library-count')).toHaveText('122 components');
+  const allComponents = componentList.length + Object.keys(contracts).length;
+  await expect(dialog.locator('.library-count')).toHaveText(allComponents + ' components');
   const category = dialog.getByRole('combobox', { name: 'Category' });
   await category.selectOption('Time and diagnostics');
   await expect(category).toHaveValue('Time and diagnostics');
@@ -219,6 +222,10 @@ test('touch users select a library section, preview a block and reach the editor
   await section.selectOption('html-components');
   await expect(page).toHaveURL(/#html-components$/);
   await expect(section).toHaveValue('html-components');
+  const category = page.getByRole('combobox', { name: 'Category' });
+  await category.selectOption('Time and diagnostics');
+  await expect(category).toHaveValue('Time and diagnostics');
+  expect(await fitsViewport(page)).toBe(true);
 
   const search = page.getByRole('searchbox', { name: 'Search library' });
   await search.fill('calendar');
@@ -240,6 +247,8 @@ test('touch users select a library section, preview a block and reach the editor
   await expect(page.getByRole('group', { name: 'Workspace format' })).toBeVisible();
   await page.getByRole('button', { name: 'Library home', exact: true }).tap();
   await expect(section).toHaveValue('html-components');
+  await expect(category).toHaveValue('Time and diagnostics');
+  await expect(search).toHaveValue('calendar');
   expect(await fitsViewport(page)).toBe(true);
 });
 

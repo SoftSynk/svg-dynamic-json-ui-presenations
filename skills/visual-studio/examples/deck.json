@@ -1,0 +1,16 @@
+{
+  "mode": "json",
+  "title": "Service review",
+  "slides": [
+    {"title":"Response time fell by 36 ms","subtitle":"Sample data · Weekday medians","root":
+      ["chart",{"kind":"line","series":[{"key":"ms","label":"Milliseconds"}],"data":[
+        {"label":"Mon","values":{"ms":220}},{"label":"Tue","values":{"ms":216}},
+        {"label":"Wed","values":{"ms":198}},{"label":"Thu","values":{"ms":186}},{"label":"Fri","values":{"ms":184}}
+      ]}]
+    },
+    {"title":"Friday cleared both targets","root":["grid",[
+      ["metric",{"label":"Response time","value":"184 ms","change":"Target under 200 ms","tone":"success"}],
+      ["metric",{"label":"Availability","value":"99.97%","change":"Target above 99.9%","tone":"success"}]
+    ],{"columns":2}]}
+  ]
+}

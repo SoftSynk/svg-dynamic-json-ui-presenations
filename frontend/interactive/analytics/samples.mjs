@@ -19,6 +19,11 @@ const trend = [
 
 export const samples = {
   trend: { unit: 'Orders', rows: trend },
+  difference: { unit: 'Orders', series: ['Online', 'In store'], rows: [
+    ['2026-05-01', 24, 38], ['2026-05-04', 27, 36], ['2026-05-06', 31, 35], ['2026-05-08', 39, 33],
+    ['2026-05-11', 46, 30], ['2026-05-13', 41, 34], ['2026-05-15', 35, 39], ['2026-05-18', 33, 45],
+    ['2026-05-20', 40, 42], ['2026-05-22', 50, 37],
+  ].map(([date, online, store]) => ({date, Online: online, 'In store': store})) },
   'ranked-bars': { unit: 'Thousands of USD', rows: [
     { id: 'service', label: 'Customer service and implementation', value: 17 },
     { id: 'retail', label: 'Retail partnerships', value: -8 },
@@ -225,6 +230,9 @@ export function validate(id, data) {
   }
   switch (id) {
     case 'trend': rows(data, {date: day, value: nullable(num)}, row => row.date); break;
+    case 'difference':
+      series(data, 'date', nullable(num), 2);
+      requireThat(data.series.length === 2, 'A difference chart compares exactly two series.'); break;
     case 'ranked-bars': rows(data, {id: text, label: text, value: num}, row => row.id); break;
     case 'grouped-bars': series(data, 'label', num, 2); break;
     case 'stacked-allocation': series(data, 'label', nonnegative); break;

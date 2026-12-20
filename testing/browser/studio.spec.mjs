@@ -174,8 +174,8 @@ test('real JSON, SVG and PNG downloads round-trip from the production app', asyn
 
   await studio.button('Reset example').click();
   await expect(studio.svgTitle).not.toHaveText('Runtime data binding');
-  const [roundTrip] = await Promise.all([page.waitForEvent('filechooser'), studio.button('Import JSON').click()]);
-  await roundTrip.setFiles(jsonPath);
+  // The first import exercised the native chooser. Reimport the download without opening it twice in quick succession.
+  await page.locator('[aria-labelledby="source-title"] input[type=file]').setInputFiles(jsonPath);
   await expect(studio.svgTitle).toHaveText('Runtime data binding');
 });
 

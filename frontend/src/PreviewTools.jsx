@@ -131,7 +131,7 @@ export function ViewOptions({ active, children }) {
  */
 export function ExportActions({ label, text, compactText, disabled, onExport, describedBy, children }) {
   return (
-    <div className="export-actions">
+    <div className="export-actions" role="group" aria-label="Export preview">
       <Button variant="primary" className="export-main" aria-label={label} aria-describedby={describedBy}
         title={label} disabled={disabled} onClick={onExport}>
         <Download size={15} aria-hidden="true" />

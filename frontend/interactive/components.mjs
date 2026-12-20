@@ -18,12 +18,20 @@ const containers=[
     example:{title:'Rollout plan',children:[{type:'segmented'},{type:'progress'}]}},
   {type:'grid',title:'Grid',description:'Place blocks side by side. Columns wrap to fit the available width.',
     example:{title:'Operations overview',children:[{type:'metric'},{type:'facts'}]}},
+  {type:'row',title:'Row',description:'Keep short values and actions on one centered line that wraps when space runs out.',
+    example:{title:'Release status',children:[{type:'badge'},{type:'text',data:{text:'Waiting for the last store review'}}]}},
+  {type:'controls',title:'Controls',description:'Arrange labeled inputs in up to two columns. They stack when space is narrow.',
+    example:{title:'Delivery preferences',children:[{type:'select'},{type:'date-input'}]}},
   {type:'panel',title:'Panel',description:'Frame related blocks as one section.',
     example:{title:'Weekly report',children:[{type:'text-input'},{type:'toggle'}]}},
   {type:'disclosure',title:'Disclosure',description:'Keep supporting blocks closed until a reader opens them. Requires a title.',
     example:{title:'Release commands',children:[{type:'code'}]}},
   {type:'switcher',title:'Switcher',description:'Show one titled block at a time, or select several to compare. Every child requires a title.',
     example:{title:'Operations overview',children:[{type:'metric',title:'Shipping'},{type:'bars',title:'Traffic'}]}},
+  {type:'tab-group',title:'Tab group',description:'Show one titled block at a time under keyboard-accessible tabs. Every child requires a title.',
+    example:{title:'Launch plan',children:[{type:'steps',title:'Schedule'},{type:'facts',title:'Details'}]}},
+  {type:'dashboard',title:'Editable dashboard',description:'Arrange titled blocks on a 12-column grid. Move, resize and rename each card independently.',
+    example:{title:'Shipping overview',children:[{type:'metric',title:'Fulfillment'},{type:'bars',title:'Regional demand'}]}},
 ];
 
 const registry=new Map([
@@ -61,14 +69,24 @@ export function validateComponent(type,data) {
 export function componentExample(type) {
   const {kind,title,example}=componentFor(type);
   if(kind==='container'){
-    const children=example.children.map(({type,title})=>({
+    const children=example.children.map(({type,title,data})=>({
       ...componentExample(type),
       ...(title&&{title}),
+      ...(data&&{data:structuredClone(data)}),
     }));
     return {id:type,type,title:example.title,children};
   }
   // Primitives carry their own label or text, so a title above them would repeat it.
   return {id:type,type,...(kind==='template'&&{title}),data:componentData(type)};
+}
+
+/** A single-block composition with its initial preview state. @param {string} type */
+export function componentDocument(type) {
+  const {title}=componentFor(type);
+  const block=componentExample(type);
+  const doc={id:'composition',title,data:{blocks:[block]}};
+  const state=type==='disclosure'?{blocks:{[block.id]:{type,view:{open:true}}}}:{};
+  return {doc,state};
 }
 
 function isObject(value) {
@@ -87,6 +105,7 @@ function rejectReserved(value) {
 export function validateComposition(data) {
   if(!isObject(data)||Object.keys(data).length!==1||!Object.hasOwn(data,'blocks'))throw new Error('Supply only a blocks array.');
   const ids=new Map();
+  const links=[];
   let nodes=0,templates=0;
 
   function inspectList(list,path,depth,parent) {
@@ -118,11 +137,15 @@ export function validateComposition(data) {
     check(!Object.hasOwn(block,'title')||typeof title==='string'&&title.trim()&&title.length<=limits.title,
       'Use a title of 1–'+limits.title+' characters.');
     check(title!==undefined||type!=='disclosure','A disclosure requires a title.');
-    check(title!==undefined||parent!=='switcher','Every block in a switcher requires a title.');
+    check(title!==undefined||!['switcher','tab-group','dashboard'].includes(parent),'Every block in a '+parent+' requires a title.');
     if(kind==='container'){inspectList(block.children,path+'.children',depth+1,type);return;}
     check(kind!=='template'||++templates<=limits.templates,'Use up to '+limits.templates+' full components. Primitives and containers do not count.');
     attempt(()=>{rejectReserved(block.data);validateComponent(type,block.data);});
+    if(type==='link'&&block.data.target)links.push({place,target:block.data.target});
   }
   inspectList(data.blocks,'blocks',1);
+  for(const {place,target} of links) {
+    if(!ids.has(target))throw new Error(place+' · No block uses the link target "'+target+'".');
+  }
   return data;
 }

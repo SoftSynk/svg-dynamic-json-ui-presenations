@@ -1,5 +1,7 @@
-import {el,div,field,select,stat,table} from '../dom.mjs';
+import {button,el,div,field,select,stat,table} from '../dom.mjs';
+import {icon} from './icons.mjs';
 import {validatePrimitive} from './primitives.mjs';
+import {tooltip} from './tooltip.mjs';
 
 // Several blocks share one document, so element ids never come from block data.
 let instances = 0;
@@ -63,9 +65,52 @@ function textEntry(root,block,api,control) {
   entry(root,block,api,{control,read:()=>control.value,expected:'Use plain text.'});
 }
 
+/** One native checkbox, drawn as a box or a switch. */
+function flagInput(root,block,api,{role,names:[on,off],arrange}) {
+  const {label,description} = block.data;
+  const help = description && el('p',{id:uid(),class:'muted'},description);
+  const draw = value => api.summary(label + ' · ' + (value ? on : off));
+  const value = starting(block,api);
+  const control = el('input',{type:'checkbox',role,checked:value,'aria-describedby':help?.id,
+    onchange:() => {draw(control.checked); api.save({value:control.checked});}});
+  root.append(arrange(el('span',{},label),control),...(help ? [help] : []));
+  draw(value);
+}
+
+/** Native radios for one choice. `describe` returns the extra attributes of one option. */
+function radios(block,api,describe,draw) {
+  const name = uid();
+  const value = starting(block,api);
+  draw(value);
+  return block.data.options.map((option,i) => el('input',{type:'radio',name,value:option.label,checked:option.label === value,...describe(i),
+    onchange:() => {draw(option.label); api.save({value:option.label});}}));
+}
+
+/** Open every closed section and switcher view around a block. */
+function reveal(node) {
+  for (let item = node; item; item = item.parentElement) {
+    if (item !== node && item.localName === 'details') item.open = true;
+    const panes = item.parentElement;
+    if (!item.hidden || !panes?.matches('.composition-panes')) continue;
+    // The switcher owns which views are shown, so use its own button.
+    panes.previousElementSibling.querySelectorAll('button')[[...panes.children].indexOf(item)].click();
+  }
+}
+
+/** Scroll to a node and continue keyboard navigation from there, as a fragment link does. */
+function jump(node,focus=node) {
+  reveal(node);
+  node.scrollIntoView();
+  if (!focus.hasAttribute('tabindex')) {
+    focus.setAttribute('tabindex','-1');
+    focus.addEventListener('blur',()=>focus.removeAttribute('tabindex'),{once:true});
+  }
+  focus.focus({preventScroll:true});
+}
+
 const views = {
   heading(root,{data,headingLevel=2}) {root.append(el('h'+headingLevel,{class:'primitive-heading'},data.text));},
-  text(root,{data}) {root.append(el('p',{class:'primitive-prose'},data.text));},
+  text(root,{data}) {root.append(el('p',{class:'primitive-prose','data-size':data.size,'data-tone':data.tone},data.text));},
   callout(root,{data}) {
     const tone = data.tone ?? 'info';
     root.append(el('div',{class:'primitive-callout',role:'note','data-tone':tone},
@@ -81,6 +126,32 @@ const views = {
     return scrollable(pre,title || (data.language ? data.language + ' code' : 'Code'));
   },
   badge(root,{data}) {root.append(el('span',{class:'primitive-badge','data-tone':data.tone ?? 'neutral'},data.text));},
+  icon(root,{data}) {
+    const labeled = data.showLabel !== false;
+    root.append(el('span',{class:'primitive-symbol','data-tone':data.tone ?? 'neutral'},
+      icon(data.name,labeled ? null : data.label),labeled ? el('span',{},data.label) : null));
+  },
+  tooltip(root,{data},{signal}) {
+    const tip = el('span',{id:uid(),class:'primitive-tip',role:'tooltip',popover:'manual'},data.text);
+    const trigger = button([el('span',{},data.label),icon('info')],null,{class:'primitive-term','aria-describedby':tip.id});
+    const wrapper = el('span',{class:'primitive-hint'},trigger,tip);
+    root.append(wrapper);
+    tooltip(wrapper,trigger,tip,{placement:data.placement,signal});
+  },
+  link(root,{data:{label,target}}) {
+    // The contract limits target to letters, digits and hyphens, so it is safe inside this selector.
+    const find = () => (root.closest('.composition') ?? root.getRootNode()).querySelector('[data-block="' + target + '"]');
+    if (target && !find()) throw new Error('Check link.target: no block uses the id ' + target + '.');
+    const follow = event => {
+      // A native fragment would change the host page URL, or load the host page inside a srcdoc frame.
+      event.preventDefault();
+      const node = target ? find() : root.closest('main');
+      // Announce the first visible part of the report. The title can be hidden.
+      if (target) jump(node,node.localName === 'details' ? node.firstElementChild : node);
+      else jump(node,[...node.children].find(child=>!child.hidden));
+    };
+    root.append(el('a',{class:'primitive-link',href:'#' + (target ?? 'top'),onclick:follow,onauxclick:event=>event.preventDefault()},label));
+  },
   divider(root) {root.append(el('hr'));},
 
   metric(root,{data}) {root.append(stat(data.label,shown(data.value),data.context));},
@@ -90,9 +161,13 @@ const views = {
   list(root,{data}) {root.append(el('ul',{class:'primitive-list'},data.items.map(item=>el('li',{},item))));},
   table(root,{data}) {
     const view = table(data.columns,data.rows.map(row=>row.map(shown)),data.caption);
+    view.toggleAttribute('data-compact',data.compact === true);
     data.columns.forEach((_,i) => {
-      if (!data.rows.every(row=>typeof row[i] === 'number')) return;
-      view.querySelectorAll('tr').forEach(row=>row.children[i].classList.add('primitive-number'));
+      const align = data.align?.[i] ?? (data.rows.every(row=>typeof row[i] === 'number') ? 'right' : 'left');
+      view.querySelectorAll('tr').forEach(row=>{
+        row.children[i].dataset.align = align;
+        if(data.nowrap?.[i])row.children[i].setAttribute('data-nowrap','');
+      });
     });
     root.append(view);
     return scrollable(view,data.caption);
@@ -118,6 +193,26 @@ const views = {
         item.description && el('p',{class:'muted'},item.description)))));
   },
 
+  button(root,block,api) {
+    const {label,variant='secondary',fullWidth,message} = block.data;
+    let pressed = starting(block,api) === true;
+    const symbol = el('span',{class:'primitive-button-icon'});
+    const note = message && el('p',{class:'muted'},message);
+    const control = button([symbol,el('span',{},label)],() => {
+      pressed = !pressed;
+      draw();
+      api.save({value:pressed});
+    },{class:'primitive-button','data-variant':variant,'data-full':fullWidth});
+    const draw = () => {
+      const name = pressed ? 'check' : block.data.icon;
+      control.setAttribute('aria-pressed',String(pressed));
+      symbol.replaceChildren(...(name ? [icon(name)] : []));
+      if (note) note.hidden = !pressed;
+      api.summary(label + ' · ' + (pressed ? message ?? 'Pressed' : 'Not pressed'));
+    };
+    root.append(control,...(note ? [note] : []));
+    draw();
+  },
   'text-input'(root,block,api) {textEntry(root,block,api,el('input',{type:'text',maxlength:500}));},
   'text-area'(root,block,api) {textEntry(root,block,api,el('textarea',{rows:4,maxlength:2000}));},
   'number-input'(root,block,api) {
@@ -176,28 +271,30 @@ const views = {
   },
   segmented(root,block,api) {
     const {label,options} = block.data;
-    const name = uid();
-    const value = starting(block,api);
     // Each radio keeps its own description, so moving between options announces the matching text.
     const notes = options.map(option => option.description && el('p',{id:uid(),class:'muted'},option.description));
-    const draw = value => {
+    const controls = radios(block,api,i=>({'aria-describedby':notes[i]?.id}),value => {
       options.forEach((option,i) => {if (notes[i]) notes[i].hidden = option.label !== value;});
       api.summary(label + ' · ' + value);
-    };
+    });
     root.append(el('fieldset',{},el('legend',{},label),div('primitive-segments',options.map((option,i) =>
-      el('label',{},el('input',{type:'radio',name,value:option.label,checked:option.label === value,'aria-describedby':notes[i]?.id,
-        onchange:() => {draw(option.label); api.save({value:option.label});}}),el('span',{},option.label))))),...notes.filter(Boolean));
-    draw(value);
+      el('label',{},controls[i],el('span',{},option.label))))),...notes.filter(Boolean));
+  },
+  'radio-group'(root,block,api) {
+    const {label,options} = block.data;
+    // The whole row is the target, while the name and the description stay separate.
+    const names = options.map(option => el('span',{id:uid()},option.label));
+    const notes = options.map(option => option.description && el('span',{id:uid(),class:'muted'},option.description));
+    const controls = radios(block,api,i=>({'aria-labelledby':names[i].id,'aria-describedby':notes[i]?.id}),
+      value => api.summary(label + ' · ' + value));
+    root.append(el('fieldset',{class:'primitive-checks'},el('legend',{},label),
+      options.map((_,i)=>el('label',{},controls[i],el('span',{},names[i],notes[i])))));
+  },
+  checkbox(root,block,api) {
+    flagInput(root,block,api,{names:['Checked','Not checked'],arrange:(text,control)=>div('primitive-checks',el('label',{},control,text))});
   },
   toggle(root,block,api) {
-    const {label,description} = block.data;
-    const help = description && el('p',{id:uid(),class:'muted'},description);
-    const draw = value => api.summary(label + ' · ' + (value ? 'On' : 'Off'));
-    const value = starting(block,api);
-    const control = el('input',{type:'checkbox',role:'switch',checked:value,'aria-describedby':help?.id,
-      onchange:() => {draw(control.checked); api.save({value:control.checked});}});
-    root.append(el('label',{class:'primitive-toggle'},el('span',{},label),control),...(help ? [help] : []));
-    draw(value);
+    flagInput(root,block,api,{role:'switch',names:['On','Off'],arrange:(text,control)=>el('label',{class:'primitive-toggle'},text,control)});
   },
   checklist(root,{data},api) {
     const saved = api.state?.checked;
@@ -234,6 +331,18 @@ const views = {
     };
     search.addEventListener('input',() => {draw(); api.save({query:search.value});});
     root.append(field(data.label,search),list,tally);
+    draw();
+  },
+  'file-input'(root,{data:{label,accept,multiple,description}},api) {
+    const help = el('p',{id:uid(),class:'muted'},(description ? description + ' ' : '') + 'This page does not open or upload files.');
+    const control = el('input',{type:'file',accept:accept?.join(','),multiple,'aria-describedby':help.id});
+    // Report only how many files are selected. The browser shows their names; saved views never contain them.
+    const draw = () => {
+      const count = control.files.length;
+      api.summary(label + ' · ' + (count ? count + (count === 1 ? ' file' : ' files') + ' selected' : 'No file selected'));
+    };
+    control.addEventListener('change',draw);
+    root.append(field(label,control),help);
     draw();
   },
 };

@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "visual": "node scripts/visual.mjs",
+    "visual:serve": "node scripts/visual.mjs serve",
+    "test:agent": "node --test testing/interactive/agent-*.test.mjs",
+    "check:studio": "node frontend/scripts/catalog.mjs --check && npm --prefix frontend run typecheck && npm --prefix frontend run build && node --test --test-concurrency=3 testing/interactive/*.test.mjs",
     "present": "node scripts/present.mjs",
     "test": "node --test testing/*.test.mjs",
     "fixtures": "node scripts/build-reference-decks.mjs && node scripts/generate-fixtures.mjs",

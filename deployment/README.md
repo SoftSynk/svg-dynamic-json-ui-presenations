@@ -49,6 +49,8 @@ Enable Brotli or gzip on the host for JavaScript, CSS, SVG and HTML. Serve each 
 
 ## Portable studio and release archive
 
+The release checks load the loopback API modules without starting a server and run the agent CLI against both [skill examples](../skills/visual-studio/examples/). The dashboard must validate as HTML and the deck as JSON, both without warnings.
+
 Distribute `playground/offline.html` for a self-contained file. Its embedded script and stylesheet use their own hash-based policy. From the project root, `npm run preview` serves the portable source interface on loopback.
 
 For a single deck, `npm run present -- input.json output.html` produces a standalone player with the source JSON. This is a separate artifact from the editable Studio.

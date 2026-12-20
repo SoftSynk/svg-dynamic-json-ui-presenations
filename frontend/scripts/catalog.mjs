@@ -6,8 +6,9 @@ import lock from '../package-lock.json' with {type: 'json'};
 import {parsePresentation} from '../../rendering-engine/index.mjs';
 import {createCatalog} from '../../studio/catalog.mjs';
 import {htmlEntries} from '../interactive/catalog.mjs';
-import {componentList} from '../interactive/components.mjs';
+import {componentExample, componentList, validateComposition} from '../interactive/components.mjs';
 import {companionHtml, jsonSnapshot} from '../interactive/companions.mjs';
+import {visualizeKinds, visualizeRows} from '../interactive/visualize.mjs';
 import {example, maxSourceBytes, maxStateBytes, parseHtml, sourceFor} from '../interactive/profiles.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -57,6 +58,9 @@ async function generate() {
     assert.deepEqual(reopened.data.rows, requests.data.rows.slice(-days));
   }
 
+  const registered = new Map(componentList.map(item => [item.type, item]));
+  for (const row of visualizeRows) validateComposition({blocks: [componentExample(row.id)]});
+
   const families = [...new Set(htmlEntries.map(entry => entry.family))];
   const runnerCount = new Set(htmlEntries.map(entry => entry.group)).size;
   const transferCount = pairs.reduce((total, entry) => total + entry.directions.length, 0);
@@ -85,6 +89,20 @@ async function generate() {
     '`node frontend/scripts/interactive.mjs components` to list types and ' +
     '`node frontend/scripts/interactive.mjs component TYPE` for a block with editable data. ' +
     'Combine blocks into a new template using the [composition guide](interactive-studio.md#compose-a-custom-template).', '',
+    '### Visualize 1.1.1 names', '',
+    'Search [HTML components](' + local + '#html-components) for `Visualize` or any name below. Use **Copy block JSON** to add the local equivalent to a composition. Studio uses its own data format and offline runtime.', '');
+  for (const [kind, label] of Object.entries(visualizeKinds)) {
+    const rows = visualizeRows.filter(row => row.kind === kind);
+    if (!rows.length) continue;
+    out.push('#### ' + label, '', '| Public names | Local component |', '| --- | --- |');
+    for (const row of rows) {
+      const entry = htmlEntries.find(item => item.id === row.id);
+      const names = row.names.map(name => '`' + name + '`').join(', ');
+      out.push('| ' + names + ' | ' + (entry ? htmlLink(entry) : text(registered.get(row.id).title)) + ' (`' + row.id + '`) |');
+    }
+    out.push('');
+  }
+  out.push(
     '## Presentation JSON', '',
     'Open the example, navigate all listed slides and check the SVG preview. Source files are editable and have a `?example=ID&slide=N` route with one-based slide numbers.', '');
   for (const group of catalog.groups) {

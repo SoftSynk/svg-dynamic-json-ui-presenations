@@ -15,6 +15,12 @@ export const primitives = [
     data:{code:'npm run check\nnpm run build',language:'Shell'}},
   {type:'badge',title:'Badge',family:'Content',description:'Label a status in a few words.',
     data:{text:'In review',tone:'warning'}},
+  {type:'icon',title:'Icon',family:'Content',description:'Mark a short label with a symbol from the built-in set.',
+    data:{name:'truck',label:'Out for delivery',tone:'info'}},
+  {type:'tooltip',title:'Tooltip',family:'Content',description:'Explain a term on hover, focus or tap. Keep essential content outside it.',
+    data:{label:'p95 latency',text:'95% of requests finish within this time. The slowest 5% take longer.',placement:'top'}},
+  {type:'link',title:'Link',family:'Content',description:'Jump to the top of the report, or to another block by its id.',
+    data:{label:'Back to top'}},
   {type:'divider',title:'Divider',family:'Content',description:'Separate two groups of blocks.',data:{}},
 
   {type:'metric',title:'Metric',family:'Data display',description:'Show one number or short result with context.',
@@ -32,6 +38,8 @@ export const primitives = [
   {type:'steps',title:'Steps',family:'Data display',description:'Show an ordered process with done, current and next steps.',
     data:{items:[{label:'Draft',status:'done'},{label:'Review',status:'current',description:'Waiting for the store team'},{label:'Publish',status:'next'}]}},
 
+  {type:'button',title:'Button',family:'Inputs',description:'Let a reader confirm one thing. Press again to undo it.',
+    data:{label:'Mark as reviewed',value:false,variant:'primary',icon:'flag',message:'Marked as reviewed in this view.'}},
   {type:'text-input',title:'Text input',family:'Inputs',description:'Edit one line of text.',
     data:{label:'Report name',value:'Morning report'}},
   {type:'text-area',title:'Text area',family:'Inputs',description:'Write a longer note over several lines.',
@@ -54,6 +62,13 @@ export const primitives = [
       {label:'Pilot',description:'One team tries the change for two weeks.'},
       {label:'Phased',description:'Teams join in three groups.'},
       {label:'Everyone',description:'All teams change on the same day.'}]}},
+  {type:'radio-group',title:'Radio group',family:'Inputs',description:'Choose one option with every explanation visible.',
+    data:{label:'Data retention',value:'90 days',options:[
+      {label:'30 days',description:'Covers the current billing period.'},
+      {label:'90 days',description:'Covers a full quarter for trend reviews.'},
+      {label:'One year',description:'Covers the annual audit.'}]}},
+  {type:'checkbox',title:'Checkbox',family:'Inputs',description:'Agree to or include one thing.',
+    data:{label:'Include archived projects',value:false,description:'Adds projects closed in the last 12 months.'}},
   {type:'toggle',title:'Toggle',family:'Inputs',description:'Turn one setting on or off.',
     data:{label:'Weekly summary',value:true,description:'Sent every Monday morning.'}},
   {type:'checklist',title:'Checklist',family:'Inputs',description:'Tick off items and see how many are complete.',
@@ -63,6 +78,16 @@ export const primitives = [
       {label:'Trail Notes',description:'Android, Windows'},
       {label:'Field Guide',description:'macOS'},
       {label:'Weather Desk',description:'Android, iOS'}]}},
+  {type:'file-input',title:'File input',family:'Inputs',description:'Choose a local file. Nothing is opened, uploaded or saved.',
+    data:{label:'Order export',accept:['.csv','.xlsx'],description:'Use the export from the orders page.'}},
+];
+
+/** The shapes live in icons.mjs, which needs a document to draw them. */
+export const iconNames = [
+  'arrow-down','arrow-left','arrow-right','arrow-up','bell','bookmark','calendar','chart-column','check','circle-check',
+  'circle-x','clock','credit-card','download','file-text','flag','folder','globe','heart','house','info','lightbulb',
+  'link','lock','mail','map-pin','minus','package','pencil','phone','plus','search','settings','shield-check',
+  'shopping-cart','star','tag','trending-down','trending-up','triangle-alert','truck','upload','user','users','x',
 ];
 
 const tones = ['info','success','warning'];
@@ -83,6 +108,9 @@ const oneOf = (...names) => (value,path) => need(names.includes(value),path,'one
 const cell = (value,path) => typeof value === 'number' ? number(value,path) : line(500,true)(value,path);
 const result = (value,path) => typeof value === 'number' ? number(value,path) : line(160)(value,path);
 const color = (value,path) => need(typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value),path,'a hex color such as #364ba5');
+const iconName = oneOf(...iconNames);
+const blockId = (value,path) => need(typeof value === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(value),path,'the id of a block in this composition');
+const extension = (value,path) => need(typeof value === 'string' && /^\.[a-z0-9]{1,10}$/.test(value),path,'a lowercase file extension such as .csv');
 const isDate = value => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) && !value.startsWith('0000')
   && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
 const date = (value,path) => need(isDate(value),path,'a calendar date as YYYY-MM-DD');
@@ -124,22 +152,30 @@ const options = max => shape({label:line(120),value:line(80),options:items(2,max
 
 const contracts = new Map(Object.entries({
   heading:shape({text:line(160)}),
-  text:shape({text:prose(10000)}),
+  text:shape({text:prose(10000)},{size:oneOf('normal','small'),tone:oneOf('neutral','muted','error')}),
   callout:shape({text:prose(2000)},{tone:oneOf(...tones)}),
   quote:shape({text:prose(2000)},{source:line(160)}),
   code:shape({code:prose(20000)},{language:line(40)}),
   badge:shape({text:line(60)},{tone:oneOf('neutral',...tones)}),
+  icon:shape({name:iconName,label:line(120)},{showLabel:flag,tone:oneOf('neutral',...tones)}),
+  tooltip:shape({label:line(80),text:line(240)},{placement:oneOf('top','right','bottom','left')}),
+  link:shape({label:line(120)},{target:blockId}),
   divider:shape({}),
   metric:shape({label:line(120),value:result},{context:line(240)}),
   facts:shape({items:items(1,50,shape({label:line(120),value:result}))}),
   list:shape({items:items(1,200,line(500))}),
-  table:shape({columns:items(1,12,line(120)),rows:items(1,500,items(1,12,cell)),caption:line(160)},{},(data,path) =>
-    data.rows.forEach((row,i) => need(row.length === data.columns.length,path + '.rows[' + i + ']','one cell for each column'))),
+  table:shape({columns:items(1,12,line(120)),rows:items(1,500,items(1,12,cell)),caption:line(160)},
+    {compact:flag,align:items(1,12,oneOf('left','center','right')),nowrap:items(1,12,flag)},(data,path) => {
+      data.rows.forEach((row,i) => need(row.length === data.columns.length,path + '.rows[' + i + ']','one cell for each column'));
+      need(!data.align || data.align.length === data.columns.length,path + '.align','one alignment for each column');
+      need(!data.nowrap || data.nowrap.length === data.columns.length,path + '.nowrap','one boolean for each column');
+    }),
   progress:shape({label:line(120),value:within(0,100)}),
   bars:shape({label:line(120),items:items(1,24,shape({label:line(120),value:within(0,1e12)}))},{unit:line(24)},
     (data,path) => distinct(data.items,path + '.items')),
   steps:shape({items:items(1,24,shape({label:line(120),status:oneOf('done','current','next')},help))},{},(data,path) =>
     need(data.items.filter(item=>item.status === 'current').length <= 1,path + '.items','at most one current step')),
+  button:shape({label:line(80)},{value:flag,variant:oneOf('primary','secondary','ghost'),fullWidth:flag,icon:iconName,message:line(240)}),
   'text-input':shape({label:line(120),value:line(500,true)},help),
   'text-area':shape({label:line(120),value:prose(2000,true)},help),
   'number-input':numeric,
@@ -152,10 +188,13 @@ const contracts = new Map(Object.entries({
   'color-input':shape({label:line(120),value:color},help),
   select:options(50),
   segmented:options(6),
+  'radio-group':options(12),
+  checkbox:shape({label:line(240),value:flag},help),
   toggle:shape({label:line(120),value:flag},help),
   checklist:shape({label:line(120),items:items(1,50,shape({label:line(240)},{checked:flag}))},{},
     (data,path) => distinct(data.items,path + '.items')),
   'search-list':shape({label:line(120),items:items(1,200,shape({label:line(120)},help))}),
+  'file-input':shape({label:line(120)},{accept:items(1,12,extension),multiple:flag,...help}),
 }));
 
 /** Throw an error naming the first unsupported field. Returns nothing for valid data. */

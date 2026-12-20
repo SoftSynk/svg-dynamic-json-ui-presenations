@@ -2,6 +2,7 @@
 import { contracts } from '../../rendering-engine/contract.generated.mjs';
 import { catalog } from './catalog.js';
 import { htmlEntries } from '../interactive/catalog.mjs';
+import { visualizeAliases } from '../interactive/visualize.mjs';
 
 /** @typedef {'json'|'html'} Mode */
 /** @typedef {'templates'|'components'} Collection */
@@ -111,9 +112,9 @@ const groupList = /** @type {const} */ ([
 
 // Complete, legible samples lead. Other full examples follow, then small glyphs and reusable HTML blocks.
 const homeLead = [
-  'json:component-app-screen', 'json:component-chart', 'json:component-record-list', 'json:component-card',
-  'json:component-flow', 'json:component-table', 'json:component-metric', 'json:component-diagram',
-  'json:component-timeline', 'json:component-hero', 'json:component-comparison', 'json:component-code',
+  'json:component-app-screen', 'json:component-chart', 'json:component-diagram', 'json:component-hero',
+  'json:component-metric', 'json:component-card', 'json:component-record-list', 'json:component-flow',
+  'json:component-timeline', 'json:component-table', 'json:component-comparison', 'json:component-code',
   'json:component-tree', 'json:component-progress', 'json:component-callout', 'json:component-list',
   'json:component-section', 'json:component-grid', 'json:component-row', 'json:component-stack',
   'json:component-text', 'json:component-markdown',
@@ -140,7 +141,8 @@ export function libraryGroups(blocks) {
 
 /** @param {LibraryEntry} entry @param {string} query */
 export function matchesQuery(entry, query) {
-  const text = [entry.title, entry.id, entry.type, entry.family, entry.description, entry.mode, entry.collection].join(' ').toLowerCase();
+  const aliases = entry.mode === 'html' && entry.collection === 'components' ? visualizeAliases(entry.id) : '';
+  const text = [entry.title, entry.id, entry.type, entry.family, entry.description, entry.mode, entry.collection, aliases].join(' ').toLowerCase();
   return query.trim().toLowerCase().split(/\s+/u).every(term => text.includes(term));
 }
 

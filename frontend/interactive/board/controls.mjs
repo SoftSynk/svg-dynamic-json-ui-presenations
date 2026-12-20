@@ -1,5 +1,5 @@
 import {el,div,button,field,stat,numeric,markChoice} from '../dom.mjs';
-import {dateOK} from './samples.mjs';
+import {dateOK,windowFor} from './samples.mjs';
 
 export function inputs(root,{data},api) {
   const {scope=''}=api;
@@ -64,30 +64,34 @@ export function form(root,{data},api) {
 export function dates(root,{data},api) {
   const shift=(date,n)=>new Date(Date.parse(date)+86400000*n).toISOString().slice(0,10);
   const saved=api.state;
+  const {earliest,presets,defaultDays}=windowFor(data);
+  const bounded=data.earliest!==undefined;
   const latest=dateOK(saved.latest)&&saved.latest>data.latest?saved.latest:data.latest;
-  const fixed=saved.rolling===0&&dateOK(saved.from)&&dateOK(saved.to)&&saved.from<=saved.to&&saved.to<=latest;
-  const rolling=fixed?0:saved.rolling===30?30:7;
+  const fixed=saved.rolling===0&&dateOK(saved.from)&&dateOK(saved.to)&&saved.from>=earliest&&saved.from<=saved.to&&saved.to<=latest;
+  const rolling=fixed?0:presets.includes(saved.rolling)?saved.rolling:defaultDays;
   const state={latest,rolling,from:fixed?saved.from:null,to:fixed?saved.to:null};
-  const start=el('input',{type:'date'}),end=el('input',{type:'date'});
+  const limits={type:'date',min:bounded?earliest:null};
+  const start=el('input',limits),end=el('input',limits);
   const warning=el('p',{role:'alert'}),report=div('card');
-  const controls=div('controls',[7,30].map(n=>button('Last '+n+' days',()=>{state.rolling=n;draw();})));
+  const controls=div('controls',presets.map(n=>button('Last '+n+(n===1?' day':' days'),()=>{state.rolling=n;draw();})));
   function draw(save=true) {
     if(state.rolling) {
       state.to=state.latest;
-      state.from=shift(state.to,1-state.rolling);
+      const first=shift(state.to,1-state.rolling);
+      state.from=first<earliest?earliest:first;
     }
     start.value=state.from;end.value=state.to;
-    markChoice(controls,[7,30].indexOf(state.rolling));
+    markChoice(controls,presets.indexOf(state.rolling));
     warning.textContent='';
     report.replaceChildren(div('muted',state.rolling?'Rolling window':'Fixed dates'),
-      el('h2',{},state.from+' – '+state.to),div('muted','Latest data · '+state.latest));
+      el('h2',{},state.from+' – '+state.to),div('muted',bounded?'Available data · '+earliest+' – '+state.latest:'Latest data · '+state.latest));
     api.summary((state.rolling?'Rolling window':'Fixed dates')+' · '+state.from+' to '+state.to+' · Latest '+state.latest);
     if(save) api.save(state);
   }
   root.append(controls,div('controls',field('From',start),field('Through',end),
     button('Apply dates',()=>{
-      if(!start.value||!end.value||start.value>end.value||end.value>state.latest) {
-        warning.textContent='Use ordered dates through '+state.latest+'.';return;
+      if(!start.value||!end.value||start.value<earliest||start.value>end.value||end.value>state.latest) {
+        warning.textContent='Use ordered dates '+(bounded?'from '+earliest+' ':'')+'through '+state.latest+'.';return;
       }
       Object.assign(state,{from:start.value,to:end.value,rolling:0});draw();
     })),warning,report,button('Refresh · add one day',()=>{

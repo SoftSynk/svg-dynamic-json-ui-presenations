@@ -1,0 +1,17 @@
+{
+  "title": "Five orders need a second look",
+  "blocks": [
+    ["text", {"text":"Sample review · 12 June", "tone":"muted", "size":"small"}],
+    ["dashboard", [
+      ["metric", {"label":"Orders checked","value":80,"context":"75 cleared on the first pass"},"Review volume"],
+      ["bars", {"label":"Open orders by reason","items":[{"label":"Address","value":3},{"label":"Payment","value":2}]},"Exceptions"]
+    ]],
+    ["tab-group", [
+      ["worklist", {"columns":["Order","Reason","Owner"],"rowKey":"Order","rows":[
+        ["R-12","Address","Lea"],["R-18","Payment","Sam"],["R-23","Address","Sam"],
+        ["R-31","Payment","Lea"],["R-47","Address","Lea"]
+      ]},"Open orders"],
+      ["steps", {"items":[{"label":"Check incoming orders","status":"done"},{"label":"Contact customers","status":"current"},{"label":"Release holds","status":"next"}]},"Next steps"]
+    ]]
+  ]
+}

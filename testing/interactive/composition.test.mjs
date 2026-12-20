@@ -5,13 +5,13 @@ import {chromium, firefox, webkit} from 'playwright';
 import {fragment, editableSource} from '../../frontend/interactive/authoring.mjs';
 import {groups, runner} from '../../frontend/interactive/build.mjs';
 import {componentEntries, entryFor, htmlEntries} from '../../frontend/interactive/catalog.mjs';
-import {componentExample, componentList, limits, validateComposition} from '../../frontend/interactive/components.mjs';
+import {componentDocument, componentExample, componentList, limits, validateComposition} from '../../frontend/interactive/components.mjs';
 import {samples, validate} from '../../frontend/interactive/composition/samples.mjs';
 import {primitives} from '../../frontend/interactive/composition/primitives.mjs';
 import {playback} from '../../frontend/interactive/player.mjs';
 import {example, parseHtml, sourceFor} from '../../frontend/interactive/profiles.mjs';
 
-const containerTypes = ['stack', 'grid', 'panel', 'disclosure', 'switcher'];
+const containerTypes = ['stack', 'grid', 'row', 'controls', 'panel', 'disclosure', 'switcher', 'tab-group', 'dashboard'];
 const compositionIds = htmlEntries.filter(entry => entry.group === 'composition').map(entry => entry.id);
 const document = blocks => ({id: 'composition', title: 'Review', data: {blocks}});
 const text = (id, extra) => ({id, type: 'text', data: {text: 'Ready'}, ...extra});
@@ -19,8 +19,8 @@ const copy = (type, id) => ({...componentExample(type), id});
 const rejects = (blocks, pattern) => assert.throws(() => validateComposition({blocks}), pattern);
 const nested = levels => levels === 1 ? text('leaf') : {id: 'level-' + levels, type: 'stack', children: [nested(levels - 1)]};
 
-test('the catalog exposes 65 components, every primitive and five containers with distinct types', () => {
-  assert.equal(componentEntries.length, 65);
+test('the catalog exposes the full examples, every primitive and all containers with distinct types', () => {
+  assert.equal(componentEntries.length, 66);
   assert.deepEqual(compositionIds, ['composition', 'product-review', 'learning-guide']);
   assert.deepEqual(componentEntries, htmlEntries.filter(entry => !compositionIds.includes(entry.id)));
   assert.equal(entryFor('composition').group, 'composition');
@@ -43,6 +43,24 @@ test('each component example is valid, unshared and equal to the standalone samp
   }
   for (const {id} of componentEntries) assert.deepEqual(componentExample(id).data, example(id).data, id);
   for (const type of ['composition', 'constructor', 'toString', 'missing']) assert.throws(() => componentExample(type), type);
+});
+
+test('component preview documents preserve the catalog title, block JSON and disclosure state', () => {
+  for (const {type, title} of componentList) {
+    const {doc, state} = componentDocument(type);
+    const block = componentExample(type);
+    assert.deepEqual(doc, {id: 'composition', title, data: {blocks: [block]}}, type);
+    assert.equal(JSON.stringify(doc.data.blocks[0]), JSON.stringify(block), type);
+    assert.deepEqual(state, type === 'disclosure'
+      ? {blocks: {disclosure: {type, view: {open: true}}}}
+      : {}, type);
+  }
+});
+
+test('links can point ahead to nested blocks but reject missing destinations before rendering',()=>{
+  const link={id:'jump',type:'link',data:{label:'Jump to notes',target:'notes'}};
+  validateComposition({blocks:[link,{id:'group',type:'stack',children:[text('notes')]}]});
+  rejects([link],/blocks\[0\] "jump" · No block uses the link target "notes"/);
 });
 
 test('the three starters round trip and only registered compositions validate', () => {
@@ -75,6 +93,19 @@ test('unknown fields, malformed nodes and nested compositions fail with their pa
   rejects([{id: 'a', data: {}}], /Add a component type/);
 });
 
+test('row, controls and tab-group accept only the shared container fields', () => {
+  for (const type of ['row', 'controls', 'tab-group']) {
+    const block = {id: 'a', type, children: [text('b', {title: 'B'})]};
+    validateComposition({blocks: [block]});
+    for (const field of ['data', 'justified', 'columns', 'selected']) {
+      rejects([{...block, [field]: true}], new RegExp('"a" · Unsupported field "' + field + '"\\. A ' + type + ' block accepts id, type, title and children'));
+    }
+    for (const children of [undefined, null, {}, []]) rejects([{...block, children}], /children · Add at least one block/);
+    rejects([{...block, children: [text('a', {title: 'B'})]}], /children\[0\] "a" · This id is already used/);
+    assert.equal(new Set(componentExample(type).children.map(child => child.id)).size, 2);
+  }
+});
+
 test('ids and titles stay bounded, unique and required where a reader needs them', () => {
   for (const id of ['', 'A', '1a', 'a_b', '-a', 'a:b', 'a'.repeat(limits.id + 1), 'constructor', 'prototype', '__proto__', 5, undefined]) {
     rejects([text(id)], /blocks\[0\] · Use an id/);
@@ -85,6 +116,7 @@ test('ids and titles stay bounded, unique and required where a reader needs them
   validateComposition({blocks: [text('a', {title: 'x'.repeat(160)})]});
   rejects([{id: 'a', type: 'disclosure', children: [text('b')]}], /disclosure requires a title/);
   rejects([{id: 'a', type: 'switcher', children: [text('b', {title: 'B'}), text('c')]}], /children\[1\] "c" · Every block in a switcher/);
+  rejects([{id: 'a', type: 'tab-group', children: [text('b', {title: 'B'}), text('c')]}], /children\[1\] "c" · Every block in a tab-group/);
   const unsafe = JSON.parse('[{"id":"a","type":"data-explorer","data":{"records":[{"__proto__":1}]}}]');
   rejects(unsafe, /Unsupported key __proto__/);
 });
@@ -313,6 +345,81 @@ for (const [name, engine] of Object.entries({chromium, firefox, webkit})) descri
     const again = await open(t, blocks, {state});
     assert.deepEqual(await shown(again), ['pilot', 'launch']);
     assert.ok(await again.block('ranks').isVisible());
+  });
+
+  test('a tab group follows the tab keyboard pattern, keeps edits and restores by child id', async t => {
+    const blocks = [{id: 'plan', type: 'tab-group', title: 'Plan', children: [
+      {...copy('text-input', 'name'), title: 'Name'}, {...copy('trend', 'traffic'), title: 'Traffic'},
+      {id: 'nested', type: 'tab-group', title: 'More', children: [text('one', {title: 'One'}), text('two', {title: 'Two'})]}]}];
+    const {inner, run, block} = await open(t, blocks);
+    const tab = (name, view = inner) => view.getByRole('tab', {name, exact: true});
+    const shown = view => view.locator('[data-block=plan] > [role=tabpanel] > :not([hidden])').evaluateAll(items => items.map(item => item.dataset.block));
+    const expectTab = async (name, id) => {
+      assert.equal(await tab(name).evaluate(item => item.ownerDocument.activeElement === item), true, name);
+      assert.equal(await tab(name).getAttribute('aria-selected'), 'true');
+      assert.deepEqual(await block('plan').locator('> .composition-switch [role=tab]').evaluateAll(items => items.filter(item => item.tabIndex === 0).map(item => item.textContent)), [name]);
+      assert.deepEqual(await shown(inner), [id]);
+      assert.equal(await inner.getByRole('tabpanel', {name, exact: true}).count(), 1);
+    };
+    assert.equal(await inner.getByRole('tablist', {name: 'Plan', exact: true}).count(), 1);
+    assert.deepEqual(await references(inner.locator('body')), {duplicates: [], missing: []});
+    assert.deepEqual((await run()).states, [], 'mounting saves nothing');
+    await block('name').getByRole('textbox').fill('Evening report');
+    await tab('Name').focus();
+    for (const [key, name, id] of [['ArrowLeft', 'More', 'nested'], ['ArrowRight', 'Name', 'name'], ['End', 'More', 'nested'],
+      ['Home', 'Name', 'name'], ['ArrowRight', 'Traffic', 'traffic']]) {
+      await inner.locator(':focus').press(key);
+      await expectTab(name, id);
+    }
+    await block('traffic').locator('.ana-svg').first().waitFor();
+    assert.equal(await inner.locator('#summary').textContent(), 'Plan · Traffic');
+    await tab('More').click();
+    await tab('Two').click();
+    assert.deepEqual(await shown(inner), ['nested'], 'an inner tab changes only its own group');
+    const state = (await run()).states.at(-1);
+    assert.deepEqual(state.blocks, {
+      name: {type: 'text-input', view: {value: 'Evening report'}},
+      plan: {type: 'tab-group', view: {selected: 'nested'}}, nested: {type: 'tab-group', view: {selected: 'two'}}});
+    await tab('Name').click();
+    assert.equal(await block('name').getByRole('textbox').inputValue(), 'Evening report');
+
+    const reordered = await open(t, [{...blocks[0], children: blocks[0].children.toReversed()}], {state});
+    assert.deepEqual(await shown(reordered.inner), ['nested']);
+    assert.ok(await reordered.block('two').isVisible());
+    for (const selected of ['removed', 2, null]) {
+      const reset = await open(t, blocks, {state: {blocks: {plan: {type: 'tab-group', view: {selected}}}}});
+      assert.deepEqual(await shown(reset.inner), ['name'], String(selected));
+    }
+  });
+
+  test('rows center and wrap natural-width values while controls stay within two columns', async t => {
+    const input = id => copy('text-input', id);
+    const blocks = [
+      {id: 'line', type: 'row', children: [copy('badge', 'status'), text('note'), copy('toggle', 'switch'), copy('segmented', 'choice')]},
+      {id: 'wide', type: 'row', children: [copy('bars', 'bars'), copy('divider', 'rule'), copy('calculator', 'full'),
+        {id: 'box', type: 'panel', children: [text('inside')]}]},
+      {id: 'inputs', type: 'controls', children: [copy('select', 'speed'), copy('date-input', 'date'), input('third')]},
+      {id: 'columns', type: 'grid', children: ['a', 'b', 'c'].map(id => ({id, type: 'controls', children: [input(id + '-one'), input(id + '-two')]}))},
+    ];
+    const {page, inner, block} = await open(t, blocks);
+    const boxes = id => block(id).locator('> div > [data-block]').evaluateAll(items => items.map(item => {
+      const {x, y, width, height} = item.getBoundingClientRect();
+      return {x: Math.round(x), y: Math.round(y), width, middle: y + height / 2};
+    }));
+    const columns = async id => new Set((await boxes(id)).map(item => item.x)).size;
+    const overflow = () => inner.locator('html').evaluate(item => item.scrollWidth - item.clientWidth);
+    const [badge, note] = await boxes('line');
+    assert.ok(badge.width > 40 && badge.width < 160 && note.width > 20 && note.width < 160, JSON.stringify([badge, note]));
+    assert.ok(Math.abs(badge.middle - note.middle) < 1 && note.x > badge.x, 'short values share one centered line');
+    for (const {width} of await boxes('wide')) assert.ok(width >= 299, 'column-filling blocks do not collapse');
+    assert.equal(await columns('inputs'), 2);
+    assert.equal(await columns('a'), 1, 'columns follow their own width, not the page');
+    assert.equal(await overflow(), 0);
+    await page.setViewportSize({width: 320, height: 900});
+    await page.waitForTimeout(80);
+    assert.equal(await columns('inputs'), 1);
+    assert.ok(new Set((await boxes('line')).map(item => item.y)).size > 1, 'the row wraps');
+    assert.equal(await overflow(), 0);
   });
 
   test('a narrow column uses the compact component layout on a wide page', async t => {

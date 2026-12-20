@@ -81,6 +81,50 @@ test('search supports a keyboard shortcut, case-insensitive matching and scoped 
   await expectScope(page, 'json-components');
 });
 
+test('list view and previews follow filtered results and survive an editor visit', async ({ page }) => {
+  await page.goto('./#json-components');
+  const category = page.getByRole('combobox', { name: 'Category' });
+  await category.selectOption('Data display');
+  await button(page, 'List view').click();
+  const filtered = await keys(page);
+  expect(filtered).toEqual(['chart', 'metric', 'progress', 'record-list', 'table'].map(id => 'json:component-' + id));
+  const [first, second] = await cards(page).evaluateAll(nodes => nodes.map(node => node.dataset.entry));
+  const secondTitle = await card(page, second).locator('.home-card-title').textContent();
+  await card(page, first).press('Enter');
+  const dialog = preview(page);
+  await expect(button(dialog, 'Previous item')).toBeDisabled();
+  await button(dialog, 'Next item').click();
+  await expect(dialog).toHaveAccessibleName(secondTitle);
+  await page.keyboard.press('Escape');
+  await expect(card(page, second)).toBeFocused();
+
+  await search(page).fill('table');
+  await button(page, 'Open editor').click();
+  await button(page, 'Library home').click();
+  await expect(search(page)).toHaveValue('table');
+  await expect(category).toHaveValue('Data display');
+  await expect(button(page, 'List view')).toHaveAttribute('aria-pressed', 'true');
+  await expect(card(page, 'json:component-table')).toBeVisible();
+  await search(page).fill('no matches here');
+  await button(page, 'Clear filters').click();
+  await expectScope(page, 'json-components');
+  await category.selectOption('Content');
+  await page.locator('a[href="#html-components"]').click();
+  await expect(category).toHaveValue('');
+  await button(page, 'Grid view').click();
+  await expectScope(page, 'html-components');
+});
+
+test('first editor visit follows the library format, then resumes that workspace', async ({ page }) => {
+  await page.goto('./#html-components');
+  await button(page, 'Open editor').click();
+  await expect(page.locator('#html-source')).toBeVisible();
+  await button(page, 'Library home').click();
+  await page.locator('a[href="#json"]').click();
+  await button(page, 'Open editor').click();
+  await expect(page.locator('#html-source')).toBeVisible();
+});
+
 test('editor deep links remain available', async ({ page }) => {
   const studio = studioPage(page);
   for (const [route, ready] of [

@@ -1,6 +1,6 @@
 // @ts-check
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Copy, Download, Scaling } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, ImageDown, Scaling } from 'lucide-react';
 import Artboard from './Artboard.jsx';
 import { ExportActions, FocusPreview, ViewOptions } from './PreviewTools.jsx';
 import { download, exportPng } from '../../playground/shared.mjs';
@@ -165,14 +165,14 @@ export default function Preview({ studio, focused, toggleFocus }) {
                 <Button disabled={isExporting} onClick={() => {
                   close();
                   void savePng();
-                }}><Download size={15} aria-hidden="true" />{isExporting ? 'Exporting PNG…' : 'Export PNG'}</Button>
+                }}><ImageDown size={15} aria-hidden="true" /><span>{isExporting ? 'Exporting PNG…' : 'Export PNG'}</span><span className="export-tag" aria-hidden="true">Raster</span></Button>
                 <Button onClick={() => {
                   close();
                   void run(async () => {
                     if (!navigator.clipboard?.writeText) throw new Error('Clipboard access requires a secure browser context. Use Export SVG to save the file.');
                     return navigator.clipboard.writeText(await exportableSvg(output.svg));
                   }, 'SVG copied.');
-                }}><Copy size={15} aria-hidden="true" />Copy SVG</Button>
+                }}><Copy size={15} aria-hidden="true" /><span>Copy SVG</span><span className="export-tag" aria-hidden="true">Clipboard</span></Button>
               </div>
             )}
           </ExportActions>

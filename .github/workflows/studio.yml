@@ -34,21 +34,19 @@ jobs:
         run: |
           npm run check
           python3 scripts/build-offline.py --check
-      - name: Build the production Studio
+      - name: Install Studio and browser dependencies
         run: |
           npm ci --prefix frontend
-          node frontend/scripts/catalog.mjs --check
-          npm --prefix frontend run typecheck
-          npm --prefix frontend run build
+          npm ci --prefix testing
+          (cd testing && npx --no-install playwright install --with-deps chromium firefox webkit)
+      - name: Check the catalog, types, production build and interactive runtime
+        run: npm run check:studio
       - name: Exercise the Studio, mobile layout and offline playback
         working-directory: testing
         run: |
-          npm ci
-          npx --no-install playwright install --with-deps chromium firefox webkit
-          node --test interactive/*.test.mjs
           node interactive-library.mjs --components
           npm test -- --project=chromium --project=mobile-chromium browser/studio.spec.mjs browser/mobile.spec.mjs browser/workspace.spec.mjs browser/react-studio-regressions.spec.mjs browser/reference-presentations.spec.mjs browser/source-editing.spec.mjs
-          npm test -- --project=chromium --project=firefox --project=webkit browser/session-preview.spec.mjs browser/interactive.spec.mjs
+          npm test -- --project=chromium --project=firefox --project=webkit browser/session-preview.spec.mjs browser/interactive.spec.mjs browser/library-home.spec.mjs
       - name: Verify the schema, portable editor and release tooling
         run: |
           python3 -m venv "$RUNNER_TEMP/studio-python"

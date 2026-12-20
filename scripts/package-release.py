@@ -172,13 +172,16 @@ def interactive_inventory(project):
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { htmlEntries } from './frontend/interactive/catalog.mjs';
-import { componentList, componentExample } from './frontend/interactive/components.mjs';
+import { componentList, componentDocument } from './frontend/interactive/components.mjs';
 import { example, parseHtml, sourceFor } from './frontend/interactive/profiles.mjs';
 import { editableSource, fragment } from './frontend/interactive/authoring.mjs';
 import { groups } from './frontend/interactive/build.mjs';
 import { createCatalog } from './studio/catalog.mjs';
+import { createApi } from './agent/server.mjs';
 import templates from './templates/registry.json' with { type: 'json' };
 
+// Load the staged API and its dependencies without opening a listening socket.
+assert.equal(typeof createApi, 'function');
 const runners = new Map();
 for (const group of groups) {
     runners.set(group, await readFile('frontend/dist/interactive-' + group + '.html', 'utf8'));
@@ -199,9 +202,9 @@ for (const { id, group } of htmlEntries) {
     if (group !== 'composition') assert(types.has(id), 'Missing reusable component for ' + id);
 }
 for (const { type, title } of componentList) {
-    const block = componentExample(type);
-    assert.equal(block.type, type);
-    const model = { id: 'composition', title, data: { blocks: [block] } };
+    const { doc: model } = componentDocument(type);
+    assert.equal(model.title, title);
+    assert.equal(model.data.blocks[0].type, type);
     assert.deepEqual(parseHtml(sourceFor(model)), model, type);
 }
 console.log(JSON.stringify({ html: htmlEntries, json, groups, components: componentList }));
@@ -259,13 +262,13 @@ def verify_catalog_thumbnails(directory, inventory):
              + [f'json-{name}.jpg' for name in inventory['json']]
              + block_names)
     expected = set(names)
-    if len(block_types) != 30 or len(names) != 144 or len(expected) != 144:
-        raise ValueError('The release inventory must contain 144 unique thumbnails, including 30 block previews.')
+    if len(block_types) != 41 or len(expected) != len(names):
+        raise ValueError('The release inventory must have 41 block previews and unique thumbnail filenames.')
     thumbs = build_files(directory)
     if expected != set(thumbs):
         missing = ', '.join(sorted(expected.difference(thumbs)))
         extra = ', '.join(sorted(set(thumbs).difference(expected)))
-        raise ValueError(f'Expected 144 catalog thumbnails. Missing {missing or "none"}; extra {extra or "none"}.')
+        raise ValueError(f'Expected {len(expected)} catalog thumbnails. Missing {missing or "none"}; extra {extra or "none"}.')
     seen = {}
     for name, path in sorted(thumbs.items()):
         data = path.read_bytes()
@@ -281,8 +284,8 @@ def verify_interactive_assets(project):
     inventory = interactive_inventory(project)
     html_entries, json_ids, groups = inventory['html'], inventory['json'], inventory['groups']
     html_ids = {entry['id'] for entry in html_entries}
-    if len(html_entries) != 68 or len(html_ids) != 68 or len(json_ids) != 46 or len(set(json_ids)) != 46:
-        raise ValueError('The release inventory must contain 68 unique HTML and 46 unique JSON entries.')
+    if len(html_entries) != 69 or len(html_ids) != len(html_entries) or len(json_ids) != 46 or len(set(json_ids)) != len(json_ids):
+        raise ValueError('The release inventory must contain 69 unique HTML and 46 unique JSON entries.')
     if {entry['id'] for entry in html_entries if entry['group'] == 'composition'} != {
         'composition', 'product-review', 'learning-guide'
     }:
@@ -303,6 +306,15 @@ def verify_interactive_assets(project):
         if library not in analytics:
             raise ValueError(f'Missing embedded notice for {library.decode().strip()}.')
     return inventory
+
+
+def verify_agent_cli(project):
+    """Exercise both agent renderers with the examples shipped in the skill."""
+    for sample, mode in [('dashboard', 'html'), ('deck', 'json')]:
+        path = f'skills/visual-studio/examples/{sample}.json'
+        receipt = json.loads(subprocess.check_output(['node', 'scripts/visual.mjs', 'check', path], cwd=project))
+        if receipt.get('ok') is not True or receipt.get('mode') != mode or receipt.get('warnings'):
+            raise ValueError(f'Expected a valid {mode} example without warnings: {path}')
 
 
 def verify_html_cli(project, workspace, inventory):
@@ -413,6 +425,7 @@ def verify_interactive_release(project, workspace):
         return
     workspace.mkdir(parents=True, exist_ok=True)
     inventory = verify_interactive_assets(project)
+    verify_agent_cli(project)
     verify_html_cli(project, workspace, inventory)
     verify_offline_package(project, workspace)
 

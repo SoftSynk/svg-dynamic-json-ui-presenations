@@ -1,27 +1,34 @@
 import {el,div,button,field,stat,numeric,table,select,choices,markChoice} from '../dom.mjs';
 import {tabset} from './controls.mjs';
-import {dateOK} from './samples.mjs';
+import {dateOK,viewFor} from './samples.mjs';
 
 const sum=(rows,key)=>rows.reduce((acc,row)=>acc+row[key],0);
 const values=(rows,key)=>[...new Set(rows.map(r=>r[key]))].sort();
 const amount=(v,key)=>(key==='revenue'?'$':'')+numeric(v);
 
-function breakdown(rows,field,key='orders',style='Bar') {
-  const groups=field?values(rows,field).map(name=>[name,sum(rows.filter(r=>r[field]===name),key)]):[['All orders',sum(rows,key)]];
-  const max=Math.max(1,...groups.map(pair=>pair[1]));
-  if(style==='Table') return table(['Group',key],groups.map(([name,n])=>[name,amount(n,key)]),'Breakdown');
+function breakdown(rows,field,key='orders',style='Bar',{all='All orders',format=v=>amount(v,key)}={}) {
+  const groups=field?values(rows,field).map(name=>[name,sum(rows.filter(r=>r[field]===name),key)]):[[all,sum(rows,key)]];
+  const max=Math.max(...groups.map(pair=>pair[1]))||1;
+  if(style==='Table') return table(['Group',key],groups.map(([name,n])=>[name,format(n)]),'Breakdown');
   return div('stack',groups.map(([name,n])=>{
     const bar=div('order-bar');
     bar.style.width=n/max*100+'%';
-    return div('order-row',div('between',name,el('strong',{},amount(n,key))),div('order-track',bar));
+    return div('order-row',div('between',name,el('strong',{},format(n))),div('order-track',bar));
   }));
 }
 
-export function analysis(root,{id,data:{rows}},api) {
-  let key=api.state.key||'orders',group=api.state.group??'region';
-  const summary=stat('All orders',numeric(sum(rows,'orders')),'Across every group');
+/** Wording and bars for the configured measure. A custom key never takes on the sample's units. */
+function measureView(data) {
+  const view=viewFor(data),{custom,measure}=view;
+  return {...view,total:custom?measure.label:'All orders',
+    bars:(rows,group)=>breakdown(rows,group,measure.key,'Bar',custom?{all:'All rows',format:numeric}:{})};
+}
+
+export function analysis(root,{id,data},api) {
+  const {rows}=data;
+  let key=api.state.key||'orders';
   function render(panel) {
-    panel.replaceChildren(stat(key==='orders'?'Orders':'Revenue · USD',amount(sum(rows,key),key)),breakdown(rows,group,key));
+    panel.replaceChildren(stat(key==='orders'?'Orders':'Revenue · USD',amount(sum(rows,key),key)),breakdown(rows,'region',key));
     api.summary(key+' · '+amount(sum(rows,key),key));
   }
   if(id==='tabs') {
@@ -30,74 +37,84 @@ export function analysis(root,{id,data:{rows}},api) {
       if(save) api.save({key});
     },api.scope));
   } else {
-    const detail=div('stack');
-    root.append(select('Group orders by',[['region','Region'],['channel','Channel'],['','No breakdown']],group,v=>{
-      group=v;detail.replaceChildren(breakdown(rows,group));api.save({group});
-    }),summary,detail);
-    detail.append(breakdown(rows,group));
+    const {custom,dimensions,measure,total,bars}=measureView(data);
+    const options=[...dimensions.map(({key,label})=>[key,label]),['','No breakdown']];
+    let group=options.some(([key])=>key===api.state.group)?api.state.group:dimensions[0].key;
+    const detail=div('stack',bars(rows,group));
+    root.append(select(custom?'Group by':'Group orders by',options,group,v=>{
+      group=v;detail.replaceChildren(bars(rows,group));api.save({group});
+    }),stat(total,numeric(sum(rows,measure.key)),'Across every group'),detail);
   }
 }
 
-const filterNames={region:'region',channel:'channel',from:'from',to:'through'};
-const isDate=key=>key==='from'||key==='to';
-const capital=text=>text[0].toUpperCase()+text.slice(1);
+/** Filters over the orders rows. `name` is the wording for chips, and `test` marks a date bound. */
+const orderFilters={
+  region:{key:'region',label:'Region',name:'region'},
+  channel:{key:'channel',label:'Channel',name:'channel'},
+  from:{key:'from',label:'From',name:'from',test:(row,date)=>row.date>=date},
+  to:{key:'to',label:'Through',name:'through',test:(row,date)=>row.date<=date},
+};
 
 /** Accept only known filters whose saved value still exists in the source. */
-function filterState(rows,keys,saved,initial={}) {
-  return Object.fromEntries(keys.map(key=>{
+function filterState(rows,filters,saved,initial={}) {
+  return Object.fromEntries(filters.map(({key,test})=>{
     const value=saved[key];
-    const valid=value===''||(isDate(key)?dateOK(value):rows.some(r=>r[key]===value));
+    const valid=value===''||(test?dateOK(value):rows.some(r=>r[key]===value));
     return [key,valid?value:initial[key]??''];
   }));
 }
 
-/** Controls and removable chips for the named filters; other view state never becomes a chip. */
-function filterBar(rows,keys,state,change) {
+/** Controls and removable chips for the given filters; other view state never becomes a chip. */
+function filterBar(rows,filters,state,change) {
   const inputs={},controls=div('controls'),chips=div('controls');
-  for(const key of keys) {
-    const label=capital(filterNames[key]);
-    const control=isDate(key)?field(label,el('input',{type:'date',value:state[key],onchange:e=>change(key,e.target.value)})):
+  for(const {key,label,test} of filters) {
+    const control=test?field(label,el('input',{type:'date',value:state[key],onchange:e=>change(key,e.target.value)})):
       select(label,[['','All'],...values(rows,key)],state[key],v=>change(key,v));
     inputs[key]=control.querySelector('input,select');
     controls.append(control);
   }
   function sync({disabled=false,invalidDates=false}={}) {
-    for(const [key,input] of Object.entries(inputs)) {
-      input.disabled=disabled;
-      if(isDate(key)) input.setAttribute('aria-invalid',String(invalidDates));
+    for(const {key,test} of filters) {
+      inputs[key].disabled=disabled;
+      if(test) inputs[key].setAttribute('aria-invalid',String(invalidDates));
     }
-    chips.hidden=disabled||!keys.some(key=>state[key]);
-    chips.replaceChildren(...keys.filter(key=>state[key]).map(key=>
-      button((isDate(key)?capital(filterNames[key])+' ':'')+state[key]+' ×',()=>{
+    const active=filters.filter(({key})=>state[key]);
+    chips.hidden=disabled||!active.length;
+    // Custom dimensions can share values such as Yes and No, so their chips also show the label.
+    chips.replaceChildren(...active.map(({key,label,name,test})=>
+      button((test||!name?label+' ':'')+state[key]+' ×',()=>{
         inputs[key].value='';change(key,'');inputs[key].focus();
-      },{'aria-label':'Clear '+filterNames[key]+' '+state[key]})));
+      },{'aria-label':'Clear '+(name??label)+' '+state[key]})));
   }
   return {controls,chips,sync};
 }
 
-const matching=(rows,s)=>rows.filter(r=>(!s.region||r.region===s.region)&&(!s.channel||r.channel===s.channel)
-  &&(!s.from||r.date>=s.from)&&(!s.to||r.date<=s.to));
+const matching=(rows,filters,state)=>rows.filter(row=>filters.every(({key,test})=>
+  !state[key]||(test?test(row,state[key]):row[key]===state[key])));
 const noMatches='No matching orders. Clear a filter or choose different dates.';
 
 export function filtered(root,doc,api) {
   if(doc.id==='linked-dashboard') return dashboard(root,doc,api);
-  const {rows}=doc.data,keys=['region','channel'];
-  const state=filterState(rows,keys,api.state,rows[0]);
+  const {rows}=doc.data,{custom,dimensions,measure,total,bars}=measureView(doc.data);
+  const filters=custom?dimensions:[orderFilters.region,orderFilters.channel];
+  // The sample opens on its first row to show the chips. Other data starts unfiltered.
+  const state=filterState(rows,filters,api.state,custom?{}:rows[0]);
   const panel=div('stack');
-  const bar=filterBar(rows,keys,state,(key,value)=>{state[key]=value;render();api.save(state);});
+  const bar=filterBar(rows,filters,state,(key,value)=>{state[key]=value;render();api.save(state);});
   function render() {
-    const visible=matching(rows,state);
+    const visible=matching(rows,filters,state);
     bar.sync();
     api.summary(visible.length+' matching rows of '+rows.length+'.');
     panel.replaceChildren(...visible.length?[
-      div('grid',stat('Orders',numeric(sum(visible,'orders'))),stat('All orders · unfiltered',numeric(sum(rows,'orders')))),
-      breakdown(visible,'region'),
-    ]:[el('p',{role:'status'},noMatches)]);
+      div('grid',stat(measure.label,numeric(sum(visible,measure.key))),stat(total+' · unfiltered',numeric(sum(rows,measure.key)))),
+      bars(visible,dimensions[0].key),
+    ]:[el('p',{role:'status'},custom?'No matching rows. Clear a filter.':noMatches)]);
   }
   root.append(bar.controls,bar.chips,panel);
   render();
 }
 
+const dashboardFilters=[orderFilters.region,orderFilters.from,orderFilters.to];
 const measures={orders:'Orders',revenue:'Revenue · USD'};
 const columns={date:'Date',region:'Region',channel:'Channel',...measures};
 const blockDefaults=[{type:'Total',width:4},{type:'Breakdown',width:8},{type:'Records',width:12}];
@@ -116,7 +133,7 @@ function dashboardState(rows,saved) {
   const arranged=Array.isArray(saved.blocks)&&saved.blocks.length===blockDefaults.length&&blockDefaults.every(({type})=>
     saved.blocks.some(b=>b?.type===type&&[4,6,8,10,12].includes(b.width)));
   return {
-    ...filterState(rows,['region','from','to'],saved),
+    ...filterState(rows,dashboardFilters,saved),
     metric:pick(saved.metric,Object.keys(measures)),
     group:pick(saved.group,['channel','region','']),
     sort:pick(saved.sort,Object.keys(columns)),direction:saved.direction===-1?-1:1,
@@ -132,7 +149,7 @@ function dashboard(root,{data:{rows}},api) {
   let service='ready';
   const notice=div('stack'),grid=div('report-grid'),list=div('stack'),facts=div('stack');
   const status=el('p',{role:'status'},'Embedded extract · cached locally');
-  const bar=filterBar(rows,['region','from','to'],state,(key,value)=>{state[key]=value;commit();});
+  const bar=filterBar(rows,dashboardFilters,state,(key,value)=>{state[key]=value;commit();});
   const grouping=select('Break down by',[['region','Region'],['channel','Channel'],['','No breakdown']],state.group,v=>{
     state.group=v;commit();
   });
@@ -181,7 +198,7 @@ function dashboard(root,{data:{rows}},api) {
   function render() {
     const {metric,group}=state,{blocked,text,role}=services[service];
     const invalidDates=!!state.from&&!!state.to&&state.from>state.to;
-    const visible=blocked||invalidDates?[]:matching(rows,state);
+    const visible=blocked||invalidDates?[]:matching(rows,dashboardFilters,state);
     const total=amount(sum(visible,metric),metric);
     const messages=service==='ready'?[]:[text];
     if(!blocked&&invalidDates) messages.push('Choose a From date on or before Through.');

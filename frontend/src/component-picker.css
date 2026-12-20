@@ -1,8 +1,16 @@
 .component-detail-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem);
+  grid-template-columns: minmax(0, 1fr) minmax(12.5rem, 15.5rem);
   align-items: start;
-  gap: 1rem;
+  column-gap: clamp(1rem, 3vw, 2rem);
+}
+.component-detail-preview { grid-area: 1 / 1; min-inline-size: 0; }
+.component-detail-description {
+  max-inline-size: 70ch;
+  margin-block-start: 0.875rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 .component-preview {
   position: relative;
@@ -15,8 +23,6 @@
   border: 1px solid var(--line);
   border-radius: 0.875rem;
   background-color: var(--frame);
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--muted) 24%, transparent) 1px, transparent 1px);
-  background-size: 15px 15px;
 }
 .component-preview iframe, .component-svg {
   display: block;
@@ -24,7 +30,6 @@
   border: 1px solid var(--line);
   border-radius: 0.625rem;
   background: var(--canvas);
-  box-shadow: 0 3px 10px rgb(0 0 0 / 5%);
 }
 .component-preview[data-compact] iframe { max-inline-size: min(100%, 26rem); }
 .component-preview:has(.component-preview-loading) iframe { position: absolute; inset: 0; margin-inline: auto; }
@@ -46,19 +51,18 @@
 .deck-controls .studio-button { flex: none; inline-size: var(--ui-control-size); padding: 0; }
 .deck-controls .studio-button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 .component-detail-actions {
+  grid-area: 1 / 2;
   display: grid;
+  min-inline-size: 0;
   align-content: start;
   gap: 0.625rem;
-  padding: 1.125rem;
-  border: 1px solid var(--line);
-  border-radius: 0.875rem;
-  background: var(--frame);
 }
-.component-detail-actions h3 { font-weight: 650; }
-.component-detail-actions > p { color: var(--muted); font-size: 0.875rem; }
-.component-detail-actions > button { justify-content: flex-start; }
+.component-detail-buttons { display: flex; flex-direction: column; gap: 0.5rem; }
+.component-detail-buttons .studio-button { min-inline-size: 0; justify-content: flex-start; text-align: start; }
+.component-detail-buttons .studio-button svg { flex: none; }
+.component-detail-actions > p, .block-json > p { color: var(--muted); font-size: 0.8125rem; }
 .component-detail-actions [role="status"] { overflow-wrap: anywhere; }
-.block-json { min-inline-size: 0; }
+.block-json { min-inline-size: 0; border-block-start: 1px solid var(--line); }
 .block-json summary {
   display: flex;
   justify-content: space-between;
@@ -71,6 +75,7 @@
   cursor: pointer;
 }
 .block-json summary::-webkit-details-marker { display: none; }
+.block-json summary:hover { color: var(--text); }
 .block-json[open] svg { transform: rotate(180deg); }
 .block-json textarea {
   display: block;
@@ -86,8 +91,14 @@
 }
 
 @media (max-width: 44em) {
-  .component-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .component-detail-grid { grid-template-columns: minmax(0, 1fr); row-gap: 0.875rem; }
+  .component-detail-actions, .component-detail-preview { grid-area: auto; }
+  .component-detail-buttons { flex-direction: row; flex-wrap: wrap; }
+  .component-detail-buttons .studio-button { flex: 1 1 auto; justify-content: center; }
+  .block-json { border: 0; }
+  .block-json summary { justify-content: flex-start; gap: 0.5rem; }
 }
 @media (pointer: coarse) {
   .deck-controls .studio-button { inline-size: var(--ui-touch-size); }
+  .block-json summary { min-block-size: var(--ui-touch-size); }
 }

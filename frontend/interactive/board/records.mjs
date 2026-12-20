@@ -41,17 +41,19 @@ export function metrics(root,{data},api) {
   },api.scope));
 }
 
-function recordTable(root,columns,rows,api) {
+/** `key` is the column that identifies a record. Without one, records keep their position in the source. */
+function recordTable(root,columns,rows,api,key=-1) {
   const stored=api.state;
   const s={
     query:typeof stored.query==='string'?stored.query.slice(0,240):'',
     col:Number.isInteger(stored.col)&&stored.col>=0&&stored.col<columns.length?stored.col:0,
     direction:stored.direction===-1?-1:1,
-    selected:Number.isInteger(stored.selected)&&stored.selected>=0?stored.selected:null,
+    selected:key>=0?typeof stored.selected==='string'?stored.selected:null:
+      Number.isInteger(stored.selected)&&stored.selected>=0?stored.selected:null,
   };
   const search=el('input',{type:'search',value:s.query,maxlength:240});
   const content=div('stack');
-  const indexed=rows.map((cells,id)=>({cells,id}));
+  const indexed=rows.map((cells,i)=>key<0?{cells,id:i,name:i+1}:{cells,id:String(cells[key]),name:cells[key]});
   const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
   function render(save=true) {
     const visible=indexed.filter(r=>r.cells.join(' ').toLowerCase().includes(s.query.toLowerCase()))
@@ -64,9 +66,9 @@ function recordTable(root,columns,rows,api) {
     const headers=columns.map((name,i)=>button(name+(i===s.col?s.direction===1?' ↑':' ↓':''),()=>{
       s.direction=i===s.col?-s.direction:1;s.col=i;render();content.querySelectorAll('th button')[i].focus();
     }));
-    const grid=table([...headers,'Details'],visible.map(({cells,id})=>[...cells.map(v=>String(v??'—')),
+    const grid=table([...headers,'Details'],visible.map(({cells,id,name})=>[...cells.map(v=>String(v??'—')),
       button('View',()=>{s.selected=id;render();content.querySelector('[aria-pressed=true]').focus();},
-        {'aria-label':'View record '+(id+1),'aria-pressed':String(s.selected===id)})]),visible.length+' matching records');
+        {'aria-label':'View record '+name,'aria-pressed':String(s.selected===id)})]),visible.length+' matching records');
     grid.querySelectorAll('th')[s.col]?.setAttribute('aria-sort',s.direction===1?'ascending':'descending');
     grid.classList.add('record-table');
     columns.forEach((_,i)=>{
@@ -74,7 +76,7 @@ function recordTable(root,columns,rows,api) {
       grid.querySelectorAll('tr').forEach(row=>row.children[i].classList.add('record-number'));
     });
     content.replaceChildren(grid);
-    if(active) content.prepend(div('card record-detail',el('strong',{},'Record '+(active.id+1)),
+    if(active) content.prepend(div('card record-detail',el('strong',{},'Record '+active.name),
       ...columns.map((c,i)=>div('between',el('span',{class:'muted'},c),el('span',{},String(active.cells[i]??'—'))))));
     if(!visible.length) content.append('No matching records.');
     if(save) api.save(s);
@@ -84,7 +86,7 @@ function recordTable(root,columns,rows,api) {
   render(false);
 }
 
-export function worklist(root,{data},api){recordTable(root,data.columns,data.rows,api);}
+export function worklist(root,{data},api){recordTable(root,data.columns,data.rows,api,data.columns.indexOf(data.rowKey));}
 
 const reserved = new Set(['__proto__','constructor','prototype']);
 

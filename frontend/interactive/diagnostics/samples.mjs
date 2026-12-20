@@ -57,6 +57,9 @@ export const dateKey=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(
 const timestamp=value=>text(value,32)&&dateKey(value.slice(0,10))&&
   /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)&&
   Number.isFinite(Date.parse(value));
+const optional=(value,check)=>value===undefined||check(value);
+export const eventTones=['blue','green','red','orange','purple','yellow'];
+export const spanStatuses={ok:'OK',warning:'Warning',error:'Error'};
 
 function validateCalendar(data) {
   try { new Intl.DateTimeFormat('en',{timeZone:data.zone}); }
@@ -69,6 +72,12 @@ function validateCalendar(data) {
     seen.add(event.id);
     return true;
   })) throw new Error('Provide a date, zone and up to 200 events with unique IDs, timestamp offsets and a duration of up to 31 days.');
+  if (!optional(data.now,timestamp)) throw new Error('Use a timestamp with an offset for the current time.');
+  for (const event of data.events) {
+    if (!optional(event.detail,value=>text(value,500))) throw new Error('Event detail needs 1–500 characters: '+event.id);
+    if (!optional(event.video,value=>typeof value==='boolean')) throw new Error('Event video must be true or false: '+event.id);
+    if (!optional(event.tone,value=>eventTones.includes(value))) throw new Error('Event tone must be '+eventTones.join(', ')+': '+event.id);
+  }
 }
 
 function validateWaterfall({spans}) {
@@ -83,6 +92,12 @@ function validateWaterfall({spans}) {
     return true;
   });
   if (!valid||!spans.length) throw new Error('Provide 1–20,000 distinct spans, bounded attributes, and nonnegative start and end times.');
+  for (const span of spans) {
+    if (!optional(span.service,value=>text(value,80))) throw new Error('Span service needs 1–80 characters: '+span.id);
+    if (!optional(span.status,value=>typeof value==='string'&&Object.hasOwn(spanStatuses,value))) {
+      throw new Error('Span status must be '+Object.keys(spanStatuses).join(', ')+': '+span.id);
+    }
+  }
   const depths=new Map();
   for (const span of spans) {
     if (depths.has(span.id)) continue;
@@ -107,6 +122,10 @@ function validateFlame({frames,samples}) {
     ids.add(frame.id);
     return true;
   })) throw new Error('Provide up to 20,000 distinct frames with names.');
+  if (!frames.every(frame=>optional(frame.category,value=>text(value,80)))||
+    new Set(frames.map(frame=>frame.category).filter(Boolean)).size>24) {
+    throw new Error('Frame categories need 1–80 characters and up to 24 distinct names.');
+  }
   let entries=0;
   if (!list(samples,20000,sample=>sample&&time(sample.start)&&time(sample.duration)&&sample.duration>0&&
     list(sample.stack,128,id=>ids.has(id))&&(entries+=sample.stack.length)<=100000)||!samples.length) {

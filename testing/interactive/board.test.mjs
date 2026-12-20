@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { fragment } from '../../frontend/interactive/authoring.mjs';
 import { runner } from '../../frontend/interactive/build.mjs';
+import { samples, validate } from '../../frontend/interactive/board/samples.mjs';
 import { playback } from '../../frontend/interactive/player.mjs';
 import { example } from '../../frontend/interactive/profiles.mjs';
 
@@ -43,9 +44,10 @@ async function load(t, html, width, touch = false) {
   return page;
 }
 
-async function open(t, {id = 'linked-dashboard', rows, state = {}, width = 850, touch} = {}) {
+async function open(t, {id = 'linked-dashboard', rows, data, state = {}, width = 850, touch} = {}) {
   const doc = example(id);
   if (rows) doc.data.rows = rows;
+  if (data) doc.data = data;
   const page = await load(t, playback(doc, state, 'all', frame), width, touch);
   const inner = page.frameLocator('iframe');
   await inner.locator('#content > *').first().waitFor();
@@ -264,4 +266,135 @@ for (const touch of [false, true]) test('dashboard fits 320 px with long labels'
   const hidden = await sample.inner.locator('.scroll').evaluate(item =>
     item.querySelector('tfoot td:last-child').getBoundingClientRect().right - item.getBoundingClientRect().right);
   assert.ok(hidden <= 0, 'the unfiltered revenue total is clipped by ' + hidden + ' px');
+});
+
+const orderList = {...samples.worklist, rowKey: 'Order'};
+
+test('a row key keeps the selected record through reordering, sorting and filtering until it is removed', async t => {
+  const reordered = {...orderList, rows: orderList.rows.toReversed()};
+  const {inner} = await open(t, {id: 'worklist', data: reordered, state: {selected: 'OR-125', col: 2}});
+  const detail = inner.locator('.record-detail'), pressed = inner.locator('tbody [aria-pressed=true]');
+  const search = inner.getByRole('searchbox', {name: 'Find a record'});
+  assert.match(await detail.textContent(), /^Record OR-125.*Online/);
+  await inner.getByRole('button', {name: /^Units/}).click();
+  await search.fill('online');
+  assert.deepEqual(await names(pressed), ['View record OR-125']);
+  await search.fill('retail');
+  assert.equal(await detail.count(), 0);
+  await search.fill('');
+  assert.equal(await pressed.count(), 0);
+  await action(inner, 'View record OR-127').click();
+  assert.match(await detail.textContent(), /Returned/);
+
+  const numbered = {columns: ['Id', 'Team'], rows: [[7, 'Search'], [0, 'Billing']], rowKey: 'Id'};
+  for (const [data, selected, expected] of [
+    [numbered, '0', /^Record 0.*Billing/],
+    [numbered, 0, null], // A saved row position never matches a numeric key.
+    [orderList, 'OR-999', null],
+    [samples.worklist, 'OR-125', null],
+    [samples.worklist, 1, /^Record 2.*OR-125/],
+  ]) {
+    const view = (await open(t, {id: 'worklist', data, state: {selected}})).inner.locator('.record-detail');
+    assert.equal(await view.count(), expected ? 1 : 0);
+    if (expected) assert.match(await view.textContent(), expected);
+  }
+});
+
+test('a reporting window honors its earliest date, presets and saved fixed range', async t => {
+  const data = {latest: '2024-06-30', earliest: '2024-06-10', presets: [1, 14, 90], defaultDays: 14};
+  const {inner, summary} = await open(t, {id: 'date-range', data, state: {rolling: 30}});
+  const from = inner.getByLabel('From', {exact: true});
+  assert.match(await summary.textContent(), /^Rolling window · 2024-06-17 to 2024-06-30/);
+  await action(inner, 'Last 90 days').click();
+  assert.match(await summary.textContent(), /^Rolling window · 2024-06-10 to 2024-06-30/);
+  await action(inner, 'Last 1 day').click();
+  assert.equal(await from.inputValue(), '2024-06-30');
+  await from.fill('2024-06-09');
+  await action(inner, 'Apply dates').click();
+  assert.equal(await inner.getByRole('alert').textContent(), 'Use ordered dates from 2024-06-10 through 2024-06-30.');
+  await from.fill('2024-06-10');
+  await action(inner, 'Apply dates').click();
+  await action(inner, 'Refresh · add one day').click();
+  assert.equal(await summary.textContent(), 'Fixed dates · 2024-06-10 to 2024-06-30 · Latest 2024-07-01');
+  assert.equal(await inner.locator('[aria-pressed=true]').count(), 0);
+
+  const stale = await open(t, {id: 'date-range', data, state: {rolling: 0, from: '2024-06-01', to: '2024-06-12'}});
+  assert.match(await stale.summary.textContent(), /^Rolling window · 2024-06-17 to/);
+  const early = await open(t, {id: 'date-range', data: {latest: '0001-02-01', presets: [3660]}});
+  assert.match(await early.summary.textContent(), /^Rolling window · 0001-01-01 to 0001-02-01/);
+});
+
+// `from` and `revenue` are also names in the orders data. Here they are plain text and unformatted hours.
+const support = {
+  dimensions: [{key: 'from', label: 'Team'}, {key: 'urgent', label: 'Urgent'}, {key: 'billable', label: 'Billable'}],
+  measure: {key: 'revenue', label: 'Hours'},
+  rows: [
+    {from: 'Search', urgent: 'Yes', billable: 'No', revenue: 0.25},
+    {from: 'Search', urgent: 'No', billable: 'No', revenue: 0.5},
+    {from: 'Payments', urgent: 'Yes', billable: 'Yes', revenue: 0},
+  ],
+};
+
+test('filters and breakdowns accept other dimensions and measures without order wording or units', async t => {
+  const {inner, summary} = await open(t, {id: 'filters', data: support, state: {from: 'Search', urgent: 'Maybe', region: 'North'}});
+  const figures = () => inner.locator('.value').allTextContents();
+  assert.deepEqual(await names(chips(inner)), ['Clear Team Search']);
+  assert.deepEqual(await figures(), ['0.75', '0.75']);
+  await choose(inner, 'Urgent', 'Yes');
+  await choose(inner, 'Billable', 'Yes');
+  assert.deepEqual(await chips(inner).allTextContents(), ['Team Search ×', 'Urgent Yes ×', 'Billable Yes ×']);
+  assert.equal(await inner.getByText('No matching rows. Clear a filter.').count(), 1);
+  await action(inner, 'Clear Billable Yes').click();
+  assert.equal(await focused(dropdown(inner, 'Billable')), true);
+  assert.deepEqual(await figures(), ['0.25', '0.75']);
+  assert.equal(await summary.textContent(), '1 matching rows of 3.');
+  assert.doesNotMatch(await inner.locator('#content').textContent(), /order|\$/i);
+
+  const group = await open(t, {id: 'labeled-select', data: support, state: {group: 'region'}});
+  const bars = () => group.inner.locator('.order-row').allTextContents();
+  assert.equal(await dropdown(group.inner, 'Group by').inputValue(), 'from');
+  assert.deepEqual(await bars(), ['Payments0', 'Search0.75']);
+  assert.equal(await group.inner.locator('.order-bar').last().evaluate(bar => bar.style.width), '100%');
+  await choose(group.inner, 'Group by', '');
+  assert.deepEqual(await bars(), ['All rows0.75']);
+  assert.doesNotMatch(await group.inner.locator('#content').textContent(), /order|\$/i);
+
+  const sample = await open(t, {id: 'labeled-select', state: {group: 'missing'}});
+  assert.equal(await dropdown(sample.inner, 'Group orders by').inputValue(), 'region');
+  const starter = await open(t, {id: 'filters'});
+  assert.deepEqual(await chips(starter.inner).allTextContents(), ['North ×', 'Online ×']);
+});
+
+test('optional dashboard settings reject unusable values and leave the starters valid', () => {
+  for (const id of Object.keys(samples)) validate(id, samples[id]);
+  const list = {columns: ['Id', 'Name', 'Name'], rows: [[1, 'a', 'x'], [2, 'b', 'y']]};
+  validate('worklist', {...list, rowKey: 'Id'});
+  for (const rowKey of ['Missing', 'Name', null, 0]) assert.throws(() => validate('worklist', {...list, rowKey}), /rowKey/);
+  for (const key of ['1', null, '', true]) {
+    assert.throws(() => validate('worklist', {...list, rows: [[1, 'a', 'x'], [key, 'b', 'y']], rowKey: 'Id'}), /Id column/);
+  }
+
+  const latest = '2024-06-30';
+  validate('date-range', {latest, earliest: latest, presets: [14, 7], defaultDays: 7});
+  for (const earliest of ['2024-07-01', '2024-02-31', '0000-01-01', null]) {
+    assert.throws(() => validate('date-range', {latest, earliest}), /earliest/);
+  }
+  for (const presets of [[], [7, 7], [0], [1.5], ['7'], [3661], [1, 2, 3, 4, 5, 6, 7], null]) {
+    assert.throws(() => validate('date-range', {latest, presets}), /presets/);
+  }
+  for (const defaultDays of [14, '7', null]) assert.throws(() => validate('date-range', {latest, defaultDays}), /defaultDays/);
+
+  const {dimensions: [team, urgent], measure, rows} = support;
+  for (const id of ['filters', 'labeled-select']) {
+    validate(id, support);
+    validate(id, {rows: samples.filters.rows, measure: {key: 'revenue', label: 'Revenue · USD'}});
+    for (const dimensions of [[], [team, team], [team, {...urgent, label: 'Team'}], [{key: 'from'}], [null], null]) {
+      assert.throws(() => validate(id, {...support, dimensions}), /dimensions/);
+    }
+    for (const value of [null, {key: 'revenue'}, 'revenue']) assert.throws(() => validate(id, {...support, measure: value}), /measure/);
+    for (const row of [null, {...rows[0], from: ''}, {...rows[0], urgent: 1}, {...rows[0], revenue: -1}, {...rows[0], revenue: '4'}]) {
+      assert.throws(() => validate(id, {...support, rows: [row]}), /rows/);
+    }
+    assert.throws(() => validate(id, {...support, measure: {...measure, key: 'toString'}}), /rows/);
+  }
 });

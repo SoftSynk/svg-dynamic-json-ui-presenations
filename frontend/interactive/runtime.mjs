@@ -1,3 +1,5 @@
+import {byteLength, maxStateBytes} from './source-json.mjs';
+
 /** Runs inside the opaque presentation frame. Only build-time modules can render. */
 export function start(mount,validate) {
   const root = document.getElementById('content');
@@ -11,6 +13,7 @@ export function start(mount,validate) {
     output.textContent = String(error?.message || error).slice(0,500);
     send('error',output.textContent);
   };
+  const failMount = error => { if (!controller.signal.aborted) fail(error); };
   window.addEventListener('error',event => {
     // Browsers report a deferred resize measurement as an error event. Nothing has failed.
     if (!event.error && /^ResizeObserver loop/.test(event.message)) return;
@@ -19,6 +22,7 @@ export function start(mount,validate) {
   window.addEventListener('unhandledrejection',event => fail(event.reason));
 
   async function display({doc,theme,state,hideTitle}) {
+    if (controller.signal.aborted) return;
     if (theme === 'dark' || theme === 'light') document.documentElement.style.colorScheme=theme;
     validate(doc.id,doc.data);
     const title = document.getElementById('title');
@@ -31,7 +35,7 @@ export function start(mount,validate) {
         state:view,
         summary(text) { if (!signal.aborted) output.textContent = text; },
         save(next) {
-          if (!signal.aborted && new TextEncoder().encode(JSON.stringify(next)).length < 16384) send('state',next);
+          if (!signal.aborted && byteLength(JSON.stringify(next)) < maxStateBytes) send('state',next);
         },
       });
       if (typeof dispose !== 'function') return;
@@ -40,14 +44,16 @@ export function start(mount,validate) {
     };
     try { await attempt(state || {}); }
     catch(error) {
+      if (controller.signal.aborted) return;
       if(!Object.keys(state || {}).length)throw error;
       // Release whatever the failed view registered before starting from the defaults.
       controller.abort();
       controller=new AbortController();
       root.replaceChildren();
       await attempt({});
-      send('state',{});
+      if (!controller.signal.aborted) send('state',{});
     }
+    if (controller.signal.aborted) return;
     send('ready');
     if (port) {
       let last;
@@ -67,7 +73,7 @@ export function start(mount,validate) {
     port?.close();
   });
   if (standalone) {
-    display(JSON.parse(standalone.textContent)).catch(fail);
+    display(JSON.parse(standalone.textContent)).catch(failMount);
     return;
   }
   function initialize(event) {
@@ -77,7 +83,7 @@ export function start(mount,validate) {
     port=event.ports[0];
     port.onmessage=e=>{
       port.onmessage=null;
-      display(e.data).catch(fail);
+      display(e.data).catch(failMount);
     };
     send('connected');
   }

@@ -1,5 +1,7 @@
 # Agent implementation contract
 
+For **authoring visuals**, follow [the Visual Studio skill](skills/visual-studio/SKILL.md). Start with `node scripts/visual.mjs search <term> --limit 3`. The [CLI and HTTP guide](docs/agent-interface.md) covers file output and the loopback service. The engineering instructions below apply when changing the implementation.
+
 ## Goal
 Maintain a deterministic JSON-to-native-SVG engine shared by the React/Tailwind studio, offline editor, export CLI and project-scoped Claude Code adapter. Rendering and playback work locally. Model-assisted authoring is optional and happens outside the engine. Keep the reference engine as a testable pure JS core independent of the UI. Do not replace SVG with canvas/HTML for presentation content; PNG is an export only.
 

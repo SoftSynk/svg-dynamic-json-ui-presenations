@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createDraftStore, download } from '../../playground/shared.mjs';
 import { editDelay, errorMessage } from '../../studio/session.mjs';
+import { byteLength, maxSourceBytes, maxStateBytes } from '../interactive/source-json.mjs';
 import { createUnfinishedSlot, readStored, recoverySource, watchSavedDraft, writeStored } from './draftStorage.js';
 
 /** @typedef {typeof import('../interactive/studio.mjs')} InteractiveApi */
@@ -21,8 +22,6 @@ const draftKey = 'visual-html-draft-v1';
 const previousKey = 'visual-html-draft-previous-v1';
 const viewKey = 'visual-html-view-v1';
 const unfinishedKey = 'visual-html-unfinished-v1';
-const byteLimit = 1_000_000;
-const maxViewLength = 16_384;
 const htmlWarning = 'Browser storage could not save this edit. Download the source to keep a copy.';
 const unfinishedWarning = 'An earlier unfinished edit is waiting for recovery, so this edit is not saved. Download the source to keep a copy.';
 export const interactiveApi = () => import('../interactive/studio.mjs');
@@ -32,7 +31,8 @@ function readDraft(value) {
   if (value === null) return null;
   try {
     const record = JSON.parse(value);
-    if (record?.version === 1 && typeof record.raw === 'string' && record.raw.length <= byteLimit
+    // Keep text from older recovery records editable even if its UTF-8 size exceeds the parser limit.
+    if (record?.version === 1 && typeof record.raw === 'string' && record.raw.length <= maxSourceBytes
       && typeof record.revision === 'string' && record.revision.length <= 100) return record;
   } catch { /* Obsolete or damaged recovery slot. */ }
   return null;
@@ -47,11 +47,11 @@ function draftText(value) {
 /** @param {string} revision @returns {object | null} */
 function restoredView(revision) {
   const raw = readStored('localStorage', viewKey);
-  if (raw === null || raw.length > maxViewLength + 120) return null;
+  if (raw === null || raw.length > maxStateBytes + 120) return null;
   try {
     const view = JSON.parse(raw);
-    if (view?.version === 1 && view.revision === revision && view.state
-      && typeof view.state === 'object' && !Array.isArray(view.state)) return view.state;
+    if (view?.version === 1 && view.revision === revision && view.state && typeof view.state === 'object'
+      && !Array.isArray(view.state) && byteLength(JSON.stringify(view.state)) < maxStateBytes) return view.state;
   } catch { /* Optional view state. */ }
   return null;
 }
@@ -98,8 +98,10 @@ export function useHtmlStudio(confirmReplace) {
   const viewState = useRef(/** @type {object | null} */ (null));
   const checkTimer = useRef(/** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined));
 
-  const save = useCallback(/** @param {StoredDraft} record */ (record) => {
-    if (saved.current?.revision === record.revision) return true;
+  const save = useCallback(/** @param {StoredDraft} record @param {StoredDraft | null} [current] */ (
+    record, current = saved.current,
+  ) => {
+    if (current?.revision === record.revision) return true;
     if (!drafts.save(JSON.stringify(record))) return false;
     saved.current = record;
     setSavedDraft(record);
@@ -246,9 +248,9 @@ export function useHtmlStudio(confirmReplace) {
   /** @param {File} file */
   function importFile(file) {
     return replace(async () => {
-      if (file.size > byteLimit) throw new Error('HTML exceeds 1,000,000 bytes.');
+      if (file.size > maxSourceBytes) throw new Error('HTML exceeds 1,000,000 bytes.');
       const bytes = await file.arrayBuffer();
-      if (bytes.byteLength > byteLimit) throw new Error('HTML exceeds 1,000,000 bytes.');
+      if (bytes.byteLength > maxSourceBytes) throw new Error('HTML exceeds 1,000,000 bytes.');
       let source;
       try { source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes); }
       catch { throw new Error('HTML files must use UTF-8 text encoding.'); }
@@ -297,13 +299,14 @@ export function useHtmlStudio(confirmReplace) {
     if (currentPreview.current !== active) return;
     try {
       const rawState = JSON.stringify(state);
-      if (!rawState || rawState.length > maxViewLength || !state || Array.isArray(state)) return;
+      if (!rawState || byteLength(rawState) >= maxStateBytes || !state || Array.isArray(state)) return;
       viewState.current = JSON.parse(rawState);
       setState(viewState.current);
-      // Changing a view must not replace a different draft, including one saved by another tab.
-      const slot = saved.current;
+      if (!persist || buffer.current.raw !== active.record.raw) return;
+      // A storage notification may still be pending. Check the stored revision before persisting a view.
+      const slot = readDraft(readStored('localStorage', draftKey));
       const available = !slot || slot.pristine || slot.revision === active.record.revision;
-      if (persist && available && buffer.current.raw === active.record.raw && save(active.record)) {
+      if (available && save(active.record, slot)) {
         writeStored('localStorage', viewKey, JSON.stringify({ version: 1, revision: active.record.revision, state: viewState.current }));
       }
     } catch { /* Keep the last compatible view. */ }
@@ -350,7 +353,8 @@ export function useHtmlStudio(confirmReplace) {
   function resetView() {
     const active = currentPreview.current;
     if (active) {
-      if (saved.current?.revision === active.record.revision) writeStored('localStorage', viewKey, null);
+      const slot = readDraft(readStored('localStorage', draftKey));
+      if (slot?.revision === active.record.revision) writeStored('localStorage', viewKey, null);
       show(active.record, active.doc, null);
     }
   }

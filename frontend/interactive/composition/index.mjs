@@ -1,12 +1,14 @@
 import {button,div,el,field} from '../dom.mjs';
 import {componentFor} from '../components.mjs';
 import * as board from '../board/index.mjs';
+import {tabset} from '../board/controls.mjs';
 import * as lab from '../lab/index.mjs';
 import * as product from '../product/index.mjs';
 import * as diagnostics from '../diagnostics/index.mjs';
 import * as analytics from '../analytics/index.mjs';
 import * as maps from '../maps/index.mjs';
 import {mountPrimitive} from './primitive-view.mjs';
+import {dashboard} from './dashboard.mjs';
 
 const modules={board,lab,product,diagnostics,analytics,maps};
 // The frame and inline hosts accept views below 16,384 bytes, including the host's own envelope.
@@ -102,6 +104,23 @@ export async function mount(root,{data},api) {
     return [div('between composition-switch',picker,ids.length>1?field('Compare views',toggle):null),frame,notice];
   }
 
+  function tabGroup(block,headingLevel) {
+    const ids=block.children.map(child=>child.id);
+    const notice=el('p',{class:'composition-notice',role:'status'});
+    const panes=children(block,headingLevel);
+    // Save the child ID, so reordering the tabs keeps the same one selected.
+    const [tabs,panel]=tabset(block.children.map(({title})=>title),ids.indexOf(store.read(block).selected),(_,index,save)=>{
+      panes.forEach((pane,i)=>{pane.hidden=i!==index;});
+      if(!save)return;
+      remember(block,{selected:ids[index]},notice);
+      announce(block.title,block.children[index].title);
+    },block.id+':');
+    tabs.setAttribute('aria-label',block.title??'Views');
+    panel.className='composition-panes';
+    panel.append(...panes);
+    return [div('composition-switch',tabs),panel,notice];
+  }
+
   const children=(block,headingLevel)=>block.children.map(child=>build(child,headingLevel));
 
   function build(block,headingLevel) {
@@ -123,7 +142,13 @@ export async function mount(root,{data},api) {
     }
     if(!container)leaves.push({block,component,section,headingLevel:childHeadingLevel});
     else if(type==='switcher')section.append(...switcher(block,childHeadingLevel));
-    else section.append(div(type==='grid'?'composition-grid':'composition-stack',children(block,childHeadingLevel)));
+    else if(type==='tab-group')section.append(...tabGroup(block,childHeadingLevel));
+    else if(type==='dashboard') {
+      const notice=el('p',{class:'composition-notice',role:'status'});
+      section.append(dashboard({block,panes:children(block,childHeadingLevel),saved:store.read(block),
+        save:view=>remember(block,view,notice),announce}),notice);
+    }
+    else section.append(div('composition-'+(['grid','row','controls'].includes(type)?type:'stack'),children(block,childHeadingLevel)));
     return section;
   }
 
@@ -135,7 +160,11 @@ export async function mount(root,{data},api) {
     if(template)view.dataset.group=group;
     const summary=el('p',{class:'composition-summary muted'});
     const notice=el('p',{class:'composition-notice',role:'status'});
-    section.append(view,...template?[summary]:[],notice);
+    // Keep the keyboard order in sync with the card, with editing controls last.
+    const editor=section.querySelector(':scope > .composition-dashboard-edit');
+    const content=template?[view,summary,notice]:[view,notice];
+    if(editor)editor.before(...content);
+    else section.append(...content);
     const name=block.title??(template?component.title:null);
     const render=template?modules[group].mount:mountPrimitive;
 

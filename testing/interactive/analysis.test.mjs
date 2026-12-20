@@ -78,6 +78,31 @@ test('analytics and maps cover the registry and validate distinct supported sour
     backdrop: 'https://example.test/illustration.svg'}), /backdrop/);
 });
 
+test('difference regions meet at the interpolated crossing and stay open across a missing value', async t => {
+  const rows = [['01', 10, 20], ['05', 40, 10], ['06', 30, 15], ['07', null, 18], ['08', 12, 22], ['09', 15, 15], ['10', 24, 18]]
+    .map(([day, A, B]) => ({date: '2026-05-' + day, A, B}));
+  const {inner, summary} = await open(t, 'difference', {data: {unit: 'Orders', series: ['A', 'B'], rows}, width: 360});
+  const regions = inner.locator('path[data-leader]');
+  assert.equal(await inner.getByText('B by 10', {exact: true}).count(), 1);
+  assert.deepEqual(await regions.evaluateAll(items => items.map(item => item.dataset.leader)), ['B', 'A', 'B', 'A']);
+  const fills = await regions.evaluateAll(items => items.map(item => item.getAttribute('fill')));
+  assert.match(fills[0], /^url\(#/);
+  assert.notEqual(fills[0], fills[1]);
+  // A − B moves from −10 to +30 over four days, so the first crossing falls one quarter of the way, at 17.5.
+  const circles = await inner.locator('g.ana-mark circle').evaluateAll(items => items.map(item => [+item.getAttribute('cx'), +item.getAttribute('cy')]));
+  const crossings = await inner.locator('.ana-crossing').evaluateAll(items => items.map(item => [+item.getAttribute('cx'), +item.getAttribute('cy')]));
+  assert.equal(crossings.length, 2);
+  for (const axis of [0, 1]) {
+    assert.ok(Math.abs(crossings[0][axis] - (circles[0][axis] * 0.75 + circles[1][axis] * 0.25)) < 1e-6);
+    assert.ok(Math.abs(crossings[1][axis] - circles[4][axis]) < 1e-6);
+  }
+  await entry(inner, 'Paired values', '2026-05-01').press('Enter');
+  assert.match(await summary.textContent(), /A 10 · B 20 · Gap −10 orders/);
+  await inner.getByRole('button', {name: 'May 7, A Unmeasured, B 18, gap Unavailable', exact: true}).press('Enter');
+  assert.match(await summary.textContent(), /A Unmeasured · B 18 · Gap Unavailable/);
+  assert.throws(() => validateAnalytics('difference', {series: ['A', 'B', 'C'], rows: [{date: '2026-05-01', A: 1, B: 2, C: 3}]}), /exactly two/);
+});
+
 test('stacked allocation reports both denominators after excluding a component', async t => {
   const {inner, summary} = await open(t, 'stacked-allocation');
   await inner.getByRole('checkbox', {name: 'Support'}).uncheck();
@@ -128,6 +153,14 @@ test('scatter keyboard selection and linked row survive a phone resize', async t
   assert.equal(await entry(inner, 'Observations', 'O-28').getAttribute('aria-pressed'), 'true');
   assert.equal(await point.getAttribute('aria-pressed'), 'true');
   assert.equal(await point.evaluate(item => item === item.ownerDocument.activeElement), true);
+});
+
+test('grouped comparisons use neutral controls for custom series', async t => {
+  const data = {unit:'Tickets', series:['Open','Resolved'], rows:[
+    {label:'East', Open:8, Resolved:6}, {label:'West', Open:3, Resolved:4},
+  ]};
+  const {inner} = await open(t, 'grouped-bars', {data});
+  assert.equal(await inner.locator('option:checked').first().textContent(), 'All series');
 });
 
 test('density regions keep their count in dot, hexagon and contour modes', async t => {

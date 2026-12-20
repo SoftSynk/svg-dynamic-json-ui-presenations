@@ -1,5 +1,5 @@
 import { area as areaPath, line, sum } from 'd3';
-import { axes, band, color, date, guide, html, measured, number, point, range, rect, rule, signed, svg, timeScale, unit, utcDate } from './plot.mjs';
+import { axes, band, color, date, guide, html, label, measured, number, point, range, rect, rule, signed, svg, timeScale, unit, utcDate } from './plot.mjs';
 
 const byDate = rows => rows.map(row => ({...row, instant: utcDate(row.date)})).sort((a, b) => a.instant - b.instant);
 const stepDay = 86400000;
@@ -86,6 +86,106 @@ export function area(view, data) {
     view.table('Period totals', ['Date', ...keys, 'Visible total'], rows.map(row => [
       row.date, row.date, ...keys.map(key => number(row[key])), number(total(row)),
     ]), selected.date, choose);
+  });
+}
+
+/** Split two series into runs with one leader. Crossings use the same linear interpolation as the drawn lines. */
+function leadRuns(rows, gap) {
+  const runs = [], crossings = [];
+  let last;
+  for (let index = 1; index < rows.length; index++) {
+    const from = rows[index - 1], to = rows[index];
+    const before = gap(from), after = gap(to);
+    if (before === null || after === null) {
+      last = undefined;
+      continue;
+    }
+    const steps = [from, to];
+    if (before * after < 0) {
+      const share = before / (before - after);
+      const value = from.a + (to.a - from.a) * share;
+      steps.splice(1, 0, {instant: new Date(+from.instant + (to.instant - from.instant) * share), a: value, b: value});
+    }
+    for (let step = 1; step < steps.length; step++) {
+      const start = steps[step - 1], end = steps[step];
+      const sign = Math.sign(gap(start) || gap(end));
+      if (!sign) continue;
+      if (last?.sign === sign && last.points.at(-1) === start) last.points.push(end);
+      else {
+        if (last && last.sign !== sign) crossings.push(start);
+        runs.push(last = {sign, points: [start, end]});
+      }
+    }
+  }
+  return {runs, crossings};
+}
+
+let hatches = 0;
+
+export function difference(view, data) {
+  const [first, second] = data.series;
+  const rows = byDate(data.rows.map(row => ({date: row.date, a: row[first], b: row[second]})));
+  const gap = row => row.a === null || row.b === null ? null : row.a - row.b;
+  const gapText = row => gap(row) === null ? 'Unavailable' : signed(gap(row));
+  const leader = row => gap(row) === null ? 'Unavailable' : gap(row) > 0 ? first : gap(row) < 0 ? second : 'Equal';
+  const {runs, crossings} = leadRuns(rows, gap);
+  const hatch = 'ana-hatch-' + ++hatches;
+  return view.draw(() => {
+    const selected = rows.find(row => row.date === view.get('selected')) ?? rows.findLast(row => gap(row) !== null) ?? rows.at(-1);
+    const choose = key => view.set('selected', key);
+    const chart = view.chart(first + ' and ' + second + ' with the gap between them', 300);
+    const x = timeScale(rows.map(row => row.instant)).range([chart.left, chart.right]);
+    const y = range(rows.flatMap(row => [row.a, row.b]).filter(value => value !== null), {zero: false}).range([chart.bottom, chart.top]);
+    const pattern = svg('pattern', svg('defs', chart.root), {id: hatch, width: 6, height: 6,
+      patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)'});
+    rect(pattern, 0, 0, 6, 6, {fill: color(1), 'fill-opacity': 0.12});
+    rule(pattern, 1, 0, 1, 6, {stroke: color(1), 'stroke-width': 1.5, 'stroke-opacity': 0.7});
+    axes(chart.root, x, y, chart, {yText: unit(data), xTick: date});
+    for (const {sign, points} of runs) {
+      svg('path', chart.root, {
+        d: areaPath().x(row => x(row.instant)).y0(row => y(row.b)).y1(row => y(row.a))(points),
+        class: 'ana-plot-layer', 'data-leader': sign > 0 ? first : second,
+        ...(sign > 0 ? {fill: color(0), 'fill-opacity': 0.2} : {fill: 'url(#' + hatch + ')'}),
+      });
+    }
+    guide(chart.root, x(selected.instant), chart.top, chart.bottom);
+    trace(chart.root, rows, x, y, row => row.b, {stroke: color(1), 'stroke-dasharray': '5 5'});
+    trace(chart.root, rows, x, y, row => row.a, {stroke: color(0)});
+    for (const row of rows) {
+      const mark = svg('g', chart.root), left = x(row.instant);
+      if (row === selected && gap(row) !== null) rule(mark, left, y(row.a), left, y(row.b), {stroke: 'var(--ink)', 'stroke-width': 2});
+      if (row.a !== null) point(mark, left, y(row.a), {fill: color(0), r: 4});
+      if (row.b !== null) rect(mark, left - 4, y(row.b) - 4, 8, 8, {fill: color(1), rx: 1});
+      if (gap(row) === null) rect(mark, left - 4, chart.bottom - 4, 8, 8, {class: 'ana-missing'});
+      view.mark(mark, row.date, date(row.instant) + ', ' + first + ' ' + measured(row.a) + ', ' + second + ' ' + measured(row.b) +
+        ', gap ' + gapText(row), selected.date, choose);
+    }
+    for (const row of crossings) point(chart.root, x(row.instant), y(row.a),
+      {class: 'ana-hollow ana-crossing', stroke: 'var(--ink)', r: 3.5, 'pointer-events': 'none'});
+    // Name each leader once, at its widest gap: the first above the pair of lines, the second below.
+    for (const sign of [1, -1]) {
+      const led = rows.filter(row => gap(row) * sign > 0);
+      if (!led.length) continue;
+      const widest = led.reduce((best, row) => Math.abs(gap(row)) > Math.abs(gap(best)) ? row : best);
+      const caption = label(sign > 0 ? first : second, 94) + ' by ' + number(Math.abs(gap(widest)));
+      const half = caption.length * 3.4;
+      svg('text', chart.root, {
+        x: Math.max(chart.left + half, Math.min(chart.right - half, x(widest.instant))),
+        y: sign > 0 ? Math.max(chart.top + 2, y(widest.a) - 11) : Math.min(chart.bottom - 6, y(widest.a) + 20),
+        'text-anchor': 'middle', class: 'ana-label ana-outlined ana-strong ana-node-text',
+      }, caption);
+    }
+    const stripes = 'repeating-linear-gradient(135deg, ' + color(1) + ' 0 2px, var(--surface) 2px 4px)';
+    view.legend([[first, color(0), 'line'], [second, color(1), 'dash'],
+      ...(runs.some(run => run.sign > 0) ? [[first + ' higher', color(0)]] : []),
+      ...(runs.some(run => run.sign < 0) ? [[second + ' higher', stripes]] : []),
+      ...(crossings.length ? [['Crossing', 'var(--ink)', 'ring']] : []),
+      ...(rows.some(row => gap(row) === null) ? [['Gap unavailable', 'var(--surface)', 'missing']] : [])]);
+    view.detail(date(selected.instant) + ' · ' + first + ' ' + measured(selected.a) + ' · ' + second + ' ' + measured(selected.b) +
+      ' · Gap ' + gapText(selected) + (gap(selected) === null ? '' : ' ' + unit(data).toLowerCase()));
+    view.note('Gap is ' + first + ' minus ' + second + '. ' + (crossings.length ? 'Crossings are interpolated between recorded dates.' : 'No crossing appears between recorded dates.'));
+    view.table('Paired values', ['Date', first, second, 'Gap', 'Higher'], rows.map(row =>
+      [row.date, row.date, measured(row.a), measured(row.b), gapText(row), leader(row)]), selected.date, choose);
   });
 }
 

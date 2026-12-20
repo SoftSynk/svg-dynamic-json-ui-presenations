@@ -74,12 +74,14 @@ export default function App({ example }) {
   const [initial] = useState(locationTarget);
   const [home, setHome] = useState(initial.home);
   const [scope, setScope] = useState(initial.scope);
+  // Keep the reader's place across editor visits without storing their search on disk.
+  const [browsing, setBrowsing] = useState({ query: '', category: '', list: false });
   const shownHome = useRef(home);
   const root = useRef(/** @type {HTMLDivElement | null} */ (null));
   const [mode, setMode] = useState(initial.mode);
   const activeMode = useRef(mode);
   const route = useRef(initial.href);
-  const editorRoute = useRef(initial.home ? editorHref('json') : initial.href);
+  const editorRoute = useRef(initial.home ? '' : initial.href);
   // The example address each workspace answers to. Returning to it keeps the buffer, including any edits.
   const loaded = useRef({ json: initial.mode === 'json' ? exampleKey(initial.id, initial.slideIndex) : '', html: '' });
   const navigation = useRef(0);
@@ -238,6 +240,7 @@ export default function App({ example }) {
     const request = beginNavigation();
     if (target.home) {
       settleStudios();
+      if (target.scope !== scope) setBrowsing(previous => ({ ...previous, category: '' }));
       setScope(target.scope);
       setHome(true);
       return true;
@@ -351,7 +354,8 @@ export default function App({ example }) {
         <>
           {routeError && <p className="workspace-notice message" role="alert" data-kind="error">{routeError}</p>}
           <LibraryHome scope={scope} onScope={next => void navigate(homeHref(next))}
-            onEditor={() => void navigate(editorRoute.current.split('#')[0])}
+            browsing={browsing} onBrowse={setBrowsing}
+            onEditor={() => void navigate(editorRoute.current.split('#')[0] || editorHref(scope.startsWith('html') ? 'html' : 'json'))}
             onPick={pick} dark={dark} toggleTheme={toggleTheme} />
         </>
       ) : (

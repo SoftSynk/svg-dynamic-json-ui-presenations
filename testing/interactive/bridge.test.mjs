@@ -271,6 +271,25 @@ for (const [name, engine] of Object.entries({chromium, firefox, webkit})) descri
     assert.deepEqual([await summary.getAttribute('role'), await summary.textContent()], ['alert', 'Real failure']);
   });
 
+  scenario('a mount rejected after pagehide cannot restart the frame runtime', async ({page, documents}) => {
+    documents.set('runtime.html', '<!doctype html><main><h1 id="title"></h1><div id="content"></div><p id="summary" role="status"></p></main>' +
+      '<script type="application/json" id="snapshot">' + JSON.stringify({doc: {id: 'x', title: 'X', data: {}}, state: {bad: true}}) + '</script>');
+    await page.goto(origin + 'runtime.html');
+    await page.addScriptTag({content: code.runtime});
+    const states = await page.evaluate(async () => {
+      const mounts = [];
+      Runtime.start(async (root, doc, api) => {
+        mounts.push(api.state);
+        if (!api.state.bad) return;
+        dispatchEvent(new PageTransitionEvent('pagehide', {persisted: false}));
+        throw new Error('Mount failed after pagehide');
+      }, () => {});
+      await new Promise(done => setTimeout(done, 0));
+      return mounts;
+    });
+    assert.deepEqual(states, [{bad: true}]);
+  });
+
   scenario('offline playback and the inline fragment run under their own policy', async ({page, documents, problems}) => {
     const frame = await runner('analytics');
     const doc = example('trend');
@@ -401,11 +420,17 @@ for (const [name, engine] of Object.entries({chromium, firefox, webkit})) descri
       const [{api}] = mounts;
       api.save({index: 1});
       api.save({index: 2});
+      api.save({index: 1});
+      api.save({index: 2});
+      // One write of each view has settled, but a subsequent write of each is still pending.
+      replies[0]();
+      replies[1]();
+      await turn();
       push({index: 1});
       push({index: 2});
       await turn();
       const echoed = mounts.length;
-      replies.forEach(done => done());
+      replies.slice(2).forEach(done => done());
       await turn();
       push({index: 1});
       await turn();
@@ -419,10 +444,14 @@ for (const [name, engine] of Object.entries({chromium, firefox, webkit})) descri
       dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true}));
       const alive = !mounts.at(-1).api.signal.aborted;
       const summary = document.querySelector('section').shadowRoot.querySelector('#summary').textContent;
+      const last = mounts.at(-1).name;
+      push({slow: true});
       dispatchEvent(new PageTransitionEvent('pagehide', {persisted: false}));
-      return {echoed, restored, last: mounts.at(-1).name, summary, alive, disposed};
+      fail(new Error('Page was hidden'));
+      await turn();
+      return {echoed, restored, last, afterHide: mounts.at(-1).name, summary, alive, disposed};
     });
-    assert.deepEqual(result, {echoed: 1, restored: ['{"index":0}', '{"index":1}'], last: '{"index":0}', summary: '{"index":0}', alive: true,
+    assert.deepEqual(result, {echoed: 1, restored: ['{"index":0}', '{"index":1}'], last: '{"index":0}', afterHide: '{"slow":true}', summary: '{"index":0}', alive: true,
       disposed: ['{"index":0}', '{"index":1}', '{"late":true}', '{"index":0}']});
   });
 });

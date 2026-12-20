@@ -2,11 +2,16 @@ import {expect,test} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import {componentExample} from '../../frontend/interactive/components.mjs';
-import {sourceFor} from '../../frontend/interactive/profiles.mjs';
+import {componentExample,componentList} from '../../frontend/interactive/components.mjs';
+import {visualizeRows} from '../../frontend/interactive/visualize.mjs';
+import {contracts} from '../../rendering-engine/contract.generated.mjs';
+import {example as interactiveExample, maxSourceBytes, maxStateBytes, sourceFor} from '../../frontend/interactive/profiles.mjs';
 
 const button=(page,name)=>page.getByRole('button',{name:name==='Library'?/^Library(?! home)/:name,exact:true});
 const example='./?mode=html&example=request-volume';
+const jsonComponents=Object.keys(contracts).length;
+const htmlComponents=componentList.length;
+const allComponents=jsonComponents+htmlComponents;
 const source=page=>page.locator('#html-source');
 const frame=page=>page.frameLocator('iframe.interactive-frame');
 const total=(page,value)=>expect(frame(page).locator('.value')).toHaveText(value);
@@ -100,8 +105,8 @@ test('library separates templates from components and restores keyboard focus',a
   await components.click();
   await expect(components).toHaveAttribute('aria-pressed','true');
   await expect(templates).toHaveAttribute('aria-pressed','false');
-  await count(page,'122 components');
-  await expect(cards).toHaveCount(122);
+  await count(page,allComponents+' components');
+  await expect(cards).toHaveCount(allComponents);
   for(const id of ['product-review','learning-guide','composition']){
     await expect(card(page,'html:'+id)).toHaveCount(0);
   }
@@ -111,15 +116,28 @@ test('library separates templates from components and restores keyboard focus',a
   await search.fill('incoming and outgoing amounts');
   await count(page,'1 component');
   await expect(card(page,'html:sankey')).toBeVisible();
+  await search.fill('Visualize');
+  await expect(cards).toHaveCount(visualizeRows.length);
+  expect((await cards.evaluateAll(items=>items.map(item=>item.dataset.entry))).sort())
+    .toEqual(visualizeRows.map(({id})=>'html:'+id).sort());
+  for(const [name,id] of [
+    ['dash-table','worklist'],
+    ['viz-waterfall','request-waterfall'],
+    ['Plot.waterfall','waterfall'],
+  ]){
+    await search.fill(name);
+    await expect(cards).toHaveCount(1);
+    await expect(card(page,'html:'+id)).toBeVisible();
+  }
   await search.clear();
   await choose(page,'Category','Time and diagnostics');
   await expect(card(page,'html:calendar')).toBeVisible();
   await expect(card(page,'html:date-range')).toHaveCount(0);
   await choose(page,'Category','All categories');
   await choose(page,'Format','JSON');
-  await count(page,'27 components');
+  await count(page,jsonComponents+' components');
   await choose(page,'Format','HTML');
-  await count(page,'95 components');
+  await count(page,htmlComponents+' components');
   await choose(page,'Format','With companions');
   await count(page,'14 components');
   await expect(card(page,'html:worklist')).toBeVisible();
@@ -130,7 +148,7 @@ test('every library card has a thumbnail that loads',async({page})=>{
   await page.goto(example);
   await button(page,'Library').click();
   const images=library(page).locator('[data-entry] img');
-  for(const [name,size] of [['Templates',22],['Components',122]]){
+  for(const [name,size] of [['Templates',22],['Components',allComponents]]){
     await button(library(page),name).click();
     await expect(images).toHaveCount(size);
     // Offscreen cards load lazily, so request their files directly.
@@ -219,7 +237,7 @@ test('component previews copy the matching block without changing the draft',asy
   await expect(search).toBeFocused();
   await expect(button(dialog,'Components')).toHaveAttribute('aria-pressed','true');
   await expect(dialog.getByRole('combobox',{name:'Format',exact:true}).locator('option:checked')).toHaveText('HTML');
-  await count(page,'95 components');
+  await count(page,htmlComponents+' components');
 
   // A primitive has a block preview but no standalone example to open.
   await search.fill('metric');
@@ -268,7 +286,7 @@ test('component previews copy the matching block without changing the draft',asy
   await count(page,'0 components');
   await expect(dialog.getByText(/No components match/)).toBeVisible();
   await button(dialog,'Clear search and filters').click();
-  await count(page,'122 components');
+  await count(page,allComponents+' components');
   await expect(search).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
@@ -277,7 +295,7 @@ test('component previews copy the matching block without changing the draft',asy
   await expect(page.getByRole('dialog',{name:'Replace draft?'})).not.toBeVisible();
   await expect(source(page)).toHaveValue(edited);
   expect(page.url()).toBe(url);
-  for(const width of [320,1280]){
+  for(const width of [320,390,1280,1440]){
     await page.setViewportSize({width,height:780});
     const toolbar=page.getByRole('group',{name:'HTML actions'});
     await expect.poll(()=>toolbar.locator(':scope > button').evaluateAll(controls=>
@@ -307,6 +325,22 @@ test('standalone component examples open in their own workspace',async({page})=>
   await expect(library(page)).not.toBeVisible();
   await expect(frame(page).locator('h1')).toHaveText('Reporting window');
   await expect(page).toHaveURL(/example=date-range/);
+});
+
+test('an incomplete reporting week still allows full-data export',async({page},info)=>{
+  await page.goto(example);
+  await total(page,'12,240');
+  const rows=[{date:'2024-06-01',requests:100}];
+  await source(page).fill(sourceFor({id:'request-volume',title:'Partial week',data:{rows}}));
+  await button(page,'Run preview').click();
+  await expect(frame(page).getByRole('alert')).toContainText('Missing days');
+  await expect(button(page,'Export selected player')).toBeDisabled();
+  await button(page,'More exports').click();
+  await expect(button(page,'Create JSON snapshot')).toBeDisabled();
+  const [file]=await Promise.all([page.waitForEvent('download'),button(page,'Export full-data player').click()]);
+  const path=info.outputPath('partial-week.html');
+  await file.saveAs(path);
+  expect(await readFile(path,'utf8')).toContain('2024-06-01');
 });
 
 test('mixed components keep independent state across draft restore and offline export at 360 px',async({page,browser},info)=>{
@@ -482,7 +516,7 @@ isolatedAxeTest('interactive shell and library pass automated accessibility chec
     ()=>button(page,'Library').click(),
     async()=>{
       await button(library(page),'Components').click();
-      await count(page,'122 components');
+      await count(page,allComponents+' components');
     },
     async()=>{
       await card(page,'html:metric').click();
@@ -550,4 +584,71 @@ test('opening an HTML companion keeps a draft saved in an earlier visit',async({
   await button(page,'Recover previous draft').click();
   await button(page.getByRole('dialog',{name:'Replace draft?'}),'Replace').click();
   await expect(source(page)).toHaveValue(work);
+});
+
+for (const reset of [false, true]) {
+  test(`HTML ${reset ? 'resetting' : 'changing'} the view preserves a newer stored draft and view`, async ({ page }) => {
+    await page.goto(example);
+    await total(page, '12,240');
+    if (reset) {
+      await button(frame(page), '30 days').click();
+      await total(page, '43,140');
+    }
+    const raw = (await source(page).inputValue()).replace('Request volume', 'Newer draft');
+    const draft = { version: 1, raw, revision: 'another-tab' };
+    const savedView = { version: 1, revision: draft.revision, state: { version: 1, days: 30 } };
+    const readSlots = () => page.evaluate(() => [
+      JSON.parse(localStorage.getItem('visual-html-draft-v1')),
+      JSON.parse(localStorage.getItem('visual-html-view-v1')),
+    ]);
+    if (reset) await expect.poll(readSlots).toEqual([expect.any(Object), expect.any(Object)]);
+    // The writing document receives no storage event. This isolates the gap before a tab observes the update.
+    await page.evaluate(({ draft, savedView }) => {
+      localStorage.setItem('visual-html-draft-v1', JSON.stringify(draft));
+      localStorage.setItem('visual-html-view-v1', JSON.stringify(savedView));
+    }, { draft, savedView });
+
+    if (reset) {
+      await button(page, 'View').click();
+      await button(page, 'Reset view').click();
+      await total(page, '12,240');
+    } else {
+      await button(frame(page), '30 days').click();
+      await total(page, '43,140');
+      await expect(page.locator('.export-scope')).toContainText('Selected player 30 rows');
+    }
+    expect(await readSlots()).toEqual([draft, savedView]);
+  });
+}
+
+for (const offset of [-1, 0, 1]) {
+  const size = maxStateBytes + offset;
+  test(`HTML restores a Unicode view of ${size} UTF-8 bytes consistently`, async ({ page }) => {
+    const draft = { version: 1, raw: sourceFor(interactiveExample('request-volume')), revision: 'saved-view' };
+    const state = { days: 30, padding: '' };
+    const paddingBytes = size - Buffer.byteLength(JSON.stringify(state));
+    state.padding = 'é'.repeat(Math.floor(paddingBytes / 2)) + 'a'.repeat(paddingBytes % 2);
+    expect(Buffer.byteLength(JSON.stringify(state))).toBe(size);
+    await page.addInitScript(({ draft, state }) => {
+      if (window !== window.top) return;
+      localStorage.setItem('visual-html-draft-v1', JSON.stringify(draft));
+      localStorage.setItem('visual-html-view-v1', JSON.stringify({ version: 1, revision: draft.revision, state }));
+    }, { draft, state });
+    await page.goto('./?mode=html');
+
+    await total(page, offset < 0 ? '43,140' : '12,240');
+    await expect(page.locator('.export-scope')).toContainText(offset < 0 ? 'Selected player 30 rows' : 'Selected player 7 rows');
+  });
+}
+
+test('HTML keeps an oversized Unicode recovery record available as source text', async ({ page }) => {
+  const raw = 'é'.repeat(maxSourceBytes / 2) + 'a';
+  await page.addInitScript(raw => {
+    localStorage.setItem('visual-html-draft-v1', JSON.stringify({ version: 1, revision: 'older-draft', raw }));
+  }, raw);
+  await page.goto('./?mode=html');
+
+  await expect(page.locator('#html-source-error')).toContainText('HTML input exceeds 1,000,000 UTF-8 bytes.');
+  expect(await source(page).inputValue()).toBe(raw);
+  await expect(button(page, 'Download HTML source')).toBeEnabled();
 });

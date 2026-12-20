@@ -62,7 +62,7 @@ function withImageFont(svg) {
 /** @param {LibraryEntry} entry */
 const isCompact = entry => entry.collection === 'components' && (entry.mode === 'json'
   ? ['badge', 'icon', 'arrow'].includes(entry.type)
-  : !entry.standalone);
+  : !entry.standalone && entry.family !== 'Layout');
 
 /** @param {{
  *  entry: LibraryEntry, stage?: import('react').Ref<HTMLDivElement>, ready: boolean, error: string,
@@ -114,17 +114,14 @@ function HtmlEntryPreview({ entry, theme, onBlock }) {
         template ? null : import('../interactive/components.mjs'), interactiveApi(),
       ]);
       if (signal.aborted || !element) return;
-      const block = components?.componentExample(entry.type);
-      if (block) onBlock?.(JSON.stringify(block, null, 2));
-      const doc = entry.standalone
-        ? api.parseHtml(await api.htmlSource(entry.id))
-        : { id: 'composition', title: entry.title, data: { blocks: [block] } };
+      const component = components?.componentDocument(entry.type);
+      if (component) onBlock?.(JSON.stringify(component.doc.data.blocks[0], null, 2));
+      const doc = !entry.standalone && component
+        ? component.doc
+        : api.parseHtml(await api.htmlSource(entry.id));
       if (signal.aborted) return;
-      const state = entry.type === 'disclosure'
-        ? { blocks: { disclosure: { type: 'disclosure', view: { open: true } } } }
-        : {};
       await api.mountPreview(element, doc, {
-        signal, theme, state, hideTitle: !template,
+        signal, theme, state: component?.state ?? {}, hideTitle: !template,
         onReady: () => { if (!signal.aborted) setReady(true); },
         onHeight: (/** @type {number} */ value) => { if (!signal.aborted) setHeight(value); },
         onState: () => {},
@@ -266,25 +263,29 @@ export function ComponentDetail({ entry, dark, busy, onOpen }) {
 
   return (
     <div className="component-detail-grid">
-      <EntryPreview entry={entry} dark={dark} onBlock={setJson} />
       <div className="component-detail-actions">
-        <h3>Get this block</h3>
-        <p>{entry.mode === 'html'
-          ? 'Add a copy to the blocks array in an interactive composition.'
-          : 'Use this block as a slide root or as a child in a presentation.'}</p>
-        <Button variant="primary" disabled={!json || busy} onClick={() => void copy()}><Copy size={16} aria-hidden="true" />Copy block JSON</Button>
-        {entry.standalone && (
-          <Button aria-disabled={busy} aria-busy={busy} onClick={onOpen}>
-            <ArrowUpRight size={16} aria-hidden="true" />{busy ? 'Opening…' : 'Open example in editor'}
-          </Button>
-        )}
+        <div className="component-detail-buttons">
+          <Button variant="primary" disabled={!json || busy} onClick={() => void copy()}><Copy size={16} aria-hidden="true" />Copy block JSON</Button>
+          {entry.standalone && (
+            <Button aria-disabled={busy} aria-busy={busy} onClick={onOpen}>
+              <ArrowUpRight size={16} aria-hidden="true" />{busy ? 'Opening…' : 'Open example in editor'}
+            </Button>
+          )}
+        </div>
         {notice && <p role="status">{notice}</p>}
         {json && (
           <details ref={disclosure} className="block-json">
             <summary>Block JSON<ChevronDown size={15} aria-hidden="true" /></summary>
+            <p>{entry.mode === 'html'
+              ? 'Paste into the blocks array of an interactive composition.'
+              : 'Use as a slide root or a child in a presentation.'}</p>
             <textarea ref={code} value={json} readOnly aria-label="Block JSON" spellCheck={false} rows={11} />
           </details>
         )}
+      </div>
+      <div className="component-detail-preview">
+        <EntryPreview entry={entry} dark={dark} onBlock={setJson} />
+        <p className="component-detail-description">{entry.description}</p>
       </div>
     </div>
   );

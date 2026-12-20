@@ -1,5 +1,9 @@
 # System architecture
 
+The Studio library and the [agent interface](../docs/agent-interface.md) expose two document formats. JSON presentations use the native SVG pipeline below. Editable HTML sections use the [interactive runtime](../docs/interactive-studio.md). Each format has its own registry, validator and player.
+
+## Presentation pipeline
+
 ```mermaid
 flowchart TD
   A[JSON editor or local import] --> B[Parse and resource preflight]
@@ -33,13 +37,23 @@ flowchart TD
 | `studio/session.mjs` | Preview options, source validation and last successful render state shared by both studios |
 | `studio/catalog.mjs` | Catalog groups, component entry generation, and reference asset naming |
 | `studio/deck-file.mjs`, `studio/preview-html.mjs` | Node-side rendering and standalone HTML playback shared by the presentation CLI and Claude Code adapter |
+| `studio/cli-files.mjs` | Node-only file reads and publication for the presentation, interactive and agent commands |
+| `agent/service.mjs` | Command dispatch for the CLI and loopback API. The service accepts bytes and returns content. File paths stay in the CLI. |
+| `frontend/interactive/authoring.mjs` | Compose an editable section and retain its validated document for diagnostics and playback |
+| `frontend/interactive/components.mjs` | Create reusable blocks and the single-block documents shared by previews, thumbnail generation and offline checks |
 | `design-system/studio.css` | Shared interface tokens and styles for controls, panels, focus and syntax |
 | `playground/shared.mjs` | Browser file IO, bounded raster export, syntax tokens and draft storage |
 | `playground/source.mjs` | Literal-preserving JSON formatting and localized theme edits |
 | `frontend` | React state and Tailwind/HTML control shell; uses pure engine |
 | `playground` | Native HTML reference shell and generated offline harness |
 
-## Runtime sequence
+## Interactive HTML
+
+The agent service expands compact input before passing a draft to `composeDocument`. The returned document comes from parsing the generated section. Both the CLI and the agent service use that document for unused-field warnings. `compose` remains the source-only API.
+
+View state is separate from the editable source. The Studio compares the stored revision with the active preview before changing a saved view. The editor, frame and inline adapter share UTF-8 size limits in `source-json.mjs`. The inline adapter counts outstanding writes per view so a delayed host echo cannot replace a more recent selection while its save is pending.
+
+## Presentation editor sequence
 Each shell keeps the editor text, its most recent validated document, the requested viewport and the last successful SVG render. Source edits are debounced for 160 ms. View changes reuse the validated document. The slide picker and theme controls follow that document even if layout fails. The SVG, inspector, transcript and image exports describe the last successfully rendered slide. JSON export preserves the current editor text.
 
 The browser stores one validated recovery draft per origin. A pending source edit is validated and saved when the page is hidden. Other open tabs update the availability of **Restore draft** while keeping the text the user is editing. When two tabs save, the last write owns the recovery slot. Recovery is best effort when browser storage is restricted. **Reset example** reloads the selected catalog source. The React studio compares screenshot decks with their original PNGs. Other React examples and all portable comparisons use the checked-in desktop light SVGs.

@@ -4,7 +4,22 @@
 
 **[Open the local Studio library](https://presentation.test/)** · [Set up with Herd](deployment/README.md#local-studio-with-herd)
 
+**For AI agents** · [Portable skill](skills/visual-studio/SKILL.md) · [CLI and local HTTP API](docs/agent-interface.md) · [Interactive report](skills/visual-studio/examples/dashboard.json) · [Two-slide deck](skills/visual-studio/examples/deck.json)
+
 [Public GitHub Pages demo](https://softsynk.github.io/svg-dynamic-json-ui-presenations/) · [Download the offline editor](https://github.com/softsynk/svg-dynamic-json-ui-presenations/releases/latest/download/offline.html) · [Create a playable deck](#create-an-illustrated-presentation-from-a-brief) · [Render from JavaScript](#render-a-slide-from-code) · [Use in Claude Code](#using-with-claude)
+
+## Build with an agent
+
+With Node 22.12+ in this checkout, use one command for HTML reports and native SVG presentations. The interactive renderer needs the locked frontend dependencies.
+
+```sh
+npm --prefix frontend ci
+node scripts/visual.mjs search waterfall --limit 3
+node scripts/visual.mjs build skills/visual-studio/examples/dashboard.json -o review.html
+node scripts/visual.mjs serve
+```
+
+The last command starts a foreground service at [127.0.0.1:4780/v1](http://127.0.0.1:4780/v1) with an [OpenAPI description](http://127.0.0.1:4780/v1/openapi.json). The CLI also works on its own. Use `get` for one component, `start` to save a complete sample and `check` for a short validation result.
 
 ## Try it
 

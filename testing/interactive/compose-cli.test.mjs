@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {htmlEntries} from '../../frontend/interactive/catalog.mjs';
 import {example,parseHtml,sourceFor} from '../../frontend/interactive/profiles.mjs';
 import {compose} from '../../frontend/interactive/authoring.mjs';
-import {unknownFields} from '../../frontend/scripts/unknown-fields.mjs';
+import {unknownFields} from '../../frontend/interactive/unknown-fields.mjs';
 
 const script=fileURLToPath(new URL('../../frontend/scripts/interactive.mjs',import.meta.url));
 const cli=(...args)=>execFileSync(process.execPath,[script,...args],{encoding:'utf8',stdio:'pipe'});
@@ -169,6 +169,11 @@ test('compose and check warn about unused component fields on stderr only',async
 test('field warnings accept every starter, optional setting and author-named field',()=>{
   for(const {id} of htmlEntries) assert.deepEqual(unknownFields(example(id)),[],id);
   const legitimate=[
+    ['date-range',data=>Object.assign(data,{earliest:'2024-06-01',presets:[7,14],defaultDays:14})],
+    ['worklist',data=>{data.rowKey='Order';}],
+    ['calendar',data=>{data.now=data.events[0].start;Object.assign(data.events[0],{tone:'blue',video:true,detail:'Call'});}],
+    ['request-waterfall',data=>Object.assign(data.spans[0],{service:'warehouse',status:'ok'})],
+    ['flame-chart',data=>{data.frames[0].category='Rendering';}],
     ['pie',data=>{data.options={innerRadius:0.4,startAngle:-90,sweep:180,center:[0.5,0.6]};}],
     ['technical-illustration',data=>{data.backdrop={src:'data:image/svg+xml;base64,PHN2Zy8+',alt:'System'};}],
     ['technical-illustration',data=>{data.backdrop='data:image/svg+xml;base64,PHN2Zy8+';}],
@@ -181,6 +186,13 @@ test('field warnings accept every starter, optional setting and author-named fie
   for(const [id,change] of legitimate){
     const doc=parseHtml(sourceFor({id,title,data:changed(id,change)}));
     assert.deepEqual(unknownFields(doc),[],id);
+  }
+  for(const id of ['filters','labeled-select']){
+    const data={dimensions:[{key:'team',label:'Team'}],measure:{key:'bugs',label:'Open bugs'},rows:[{team:'Search',bugs:5}]};
+    const doc=parseHtml(sourceFor({id,title,data}));
+    assert.deepEqual(unknownFields(doc),[]);
+    doc.data.rows[0].bugz=1;
+    assert.match(unknownFields(doc)[0],/rows\[0\] has an unused field "bugz"/);
   }
   assert.equal(unknownFields({id:'trend',data:changed('trend',data=>{data.blocks=1;})}).length,1);
   const many=changed('trend',data=>{for(let i=0;i<25;i++)data['extra-'+i]=i;});

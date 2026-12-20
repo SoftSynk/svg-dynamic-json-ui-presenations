@@ -34,7 +34,7 @@ export default function Editor({ studio }) {
 
       <div className="source-frame">
         <div className="source-toolbar" role="group" aria-label="JSON actions">
-          <Button aria-label="Import JSON" onClick={() => fileInput.current?.click()}><Upload aria-hidden="true" size={14} />Import</Button>
+          <Button aria-label="Import JSON" title="Import JSON" onClick={() => fileInput.current?.click()}><Upload aria-hidden="true" size={14} />Import</Button>
           <input
             ref={fileInput}
             type="file"
@@ -47,10 +47,10 @@ export default function Editor({ studio }) {
               if (file) void studio.importFile(file);
             }}
           />
-          <Button aria-label="Export JSON" onClick={() => void run(() => download(raw, 'presentation.json', 'application/json'))}>
-            <Download aria-hidden="true" size={14} />Export
+          <Button aria-label="Export JSON" title="Download editable JSON" onClick={() => void run(() => download(raw, 'presentation.json', 'application/json'))}>
+            <Download aria-hidden="true" size={14} />Export JSON
           </Button>
-          <Button onClick={() => void run(() => edit(formatJson(raw)))}>
+          <Button className="format-source" title="Format JSON" onClick={() => void run(() => edit(formatJson(raw)))}>
             <Braces aria-hidden="true" size={14} />Format
           </Button>
         </div>

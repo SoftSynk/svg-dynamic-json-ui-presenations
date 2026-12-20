@@ -31,13 +31,22 @@ function checkJSON(key,value,ancestors) {
  * @returns {string}
  */
 export function compose(draft) {
+  return composeDocument(draft).source;
+}
+
+/** Keep the document validated during the round trip for diagnostics and playback.
+ * @param {{title: string, blocks: object[]}} draft
+ * @returns {{source: string, doc: ReturnType<typeof parseHtml>}}
+ */
+export function composeDocument(draft) {
   checkJSON('',draft,new Set());
   if(!draft||typeof draft!=='object'||Object.keys(draft).length!==2||
     typeof draft.title!=='string'||!Array.isArray(draft.blocks)) throw new Error('Use a JSON object with only title and blocks.');
   const source=sourceFor({id:'composition',title:draft.title,data:{blocks:draft.blocks}});
-  if(!draft.title.isWellFormed()||parseHtml(source).title!==draft.title)
+  const doc=parseHtml(source);
+  if(!draft.title.isWellFormed()||doc.title!==draft.title)
     throw new Error('Use a title that can be preserved as plain UTF-8 text.');
-  return source;
+  return {source,doc};
 }
 
 /** The shadow root has no body, shows its title as an h2 and follows the color scheme of its page. */
@@ -73,8 +82,11 @@ export function fragment(doc,frame) {
 /** Compare against trusted local bytes, current or from the previous inline format, before discarding the compiled program.
  * Unrecognized imports remain available as text in the editor. */
 export async function editableSource(raw,loadRunner) {
-  if(byteLength(raw)>maxSourceBytes||!raw.includes(inlineMark))return raw;
-  const source=raw.slice(0,raw.indexOf(inlineMark))+'</section>\n';
+  if(byteLength(raw)>maxSourceBytes)return raw;
+  // A literal marker in the JSON data is ordinary text.
+  const marker=raw.indexOf(inlineMark,raw.indexOf('</script>'));
+  if(marker<0)return raw;
+  const source=raw.slice(0,marker)+'</section>\n';
   const doc=parseHtml(source);
   const frame=await loadRunner(doc);
   // The previous format is smaller, so an older export near the size limit still matches.

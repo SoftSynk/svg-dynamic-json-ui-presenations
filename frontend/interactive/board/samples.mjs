@@ -33,6 +33,19 @@ export const samples = {
   },
 };
 
+const configured=(data,...keys)=>keys.some(key=>Object.hasOwn(data,key));
+
+/** Rolling presets and the first selectable date. Absent options keep the 7 and 30 day window. */
+export function windowFor({earliest='0001-01-01',presets=[7,30],defaultDays=presets?.[0]}) {
+  return {earliest,presets,defaultDays};
+}
+
+/** Categorical dimensions and the measure summed over them. Absent options describe the orders data. */
+export function viewFor(data) {
+  const {dimensions=[{key:'region',label:'Region'},{key:'channel',label:'Channel'}],measure={key:'orders',label:'Orders'}}=data;
+  return {dimensions,measure,custom:configured(data,'dimensions','measure')};
+}
+
 const words=value=>typeof value==='string' && value.trim() && value.length<=240;
 const amount=value=>Number.isFinite(value) && Math.abs(value)<=1e12;
 const list=(value,max=1000)=>Array.isArray(value)&&value.length>0&&value.length<=max;
@@ -45,9 +58,26 @@ export function validate(id, data) {
   if (id==='input-lab') require(amount(data.hours)&&data.hours>=0&&amount(data.rate)&&data.rate>=0&&data.rate<=100,'hours and rate (0–100)');
   if (id==='form-controls') require(words(data.name)&&dateOK(data.date)&&/^#[0-9a-f]{6}$/i.test(data.color),'report name, date and hex color');
   if (id==='date-range') require(dateOK(data.latest)&&data.latest>'0001-01-31'&&data.latest<'9999-01-01','the reporting date');
+  if (id==='date-range'&&configured(data,'earliest','presets','defaultDays')) {
+    const {earliest,presets,defaultDays}=windowFor(data);
+    require(dateOK(earliest)&&earliest>='0001-01-01'&&earliest<=data.latest,'the earliest date. Use YYYY-MM-DD on or before latest');
+    require(list(presets,6)&&presets.every(n=>Number.isInteger(n)&&n>0&&n<=3660)&&new Set(presets).size===presets.length,
+      'presets. Use 1–6 unique whole numbers of days up to 3,660');
+    require(presets.includes(defaultDays),'defaultDays. Use one of the presets');
+  }
   if (id==='surface-kit') require(list(data.projects,12)&&data.projects.every(words)&&list(data.progress,12)
     &&data.progress.length===data.projects.length&&data.progress.every(n=>amount(n)&&n>=0&&n<=100),'project names and percentages');
-  if (['filters','labeled-select','tabs','editable-block','dashboard-layout','linked-dashboard'].includes(id)) {
+  const view=['filters','labeled-select'].includes(id)&&viewFor(data);
+  if (view.custom) {
+    const {dimensions,measure}=view;
+    const named=item=>words(item?.key)&&words(item.label);
+    require(list(dimensions,8)&&dimensions.every(named)&&['key','label'].every(name=>
+      new Set(dimensions.map(item=>item[name])).size===dimensions.length),'dimensions. Use 1–8 with a unique key and label');
+    require(named(measure),'the measure key and label');
+    require(list(data.rows)&&data.rows.every(r=>r&&[...dimensions,measure].every(({key})=>Object.hasOwn(r,key))
+      &&dimensions.every(({key})=>words(r[key]))&&amount(r[measure.key])&&r[measure.key]>=0),
+    'rows. Each needs text for every dimension key and a nonnegative number for the measure key');
+  } else if (['filters','labeled-select','tabs','editable-block','dashboard-layout','linked-dashboard'].includes(id)) {
     require(list(data.rows)&&data.rows.every(r=>dateOK(r?.date)&&words(r.region)&&words(r.channel)
       &&[r.orders,r.revenue].every(n=>amount(n)&&n>=0)),'dates, region, channel, orders and revenue');
     if(id==='editable-block') require([data.heading,data.updated,data.source].every(words),'heading and provenance');
@@ -57,6 +87,13 @@ export function validate(id, data) {
       &&m.values.length===data.labels.length&&m.values.every(v=>v===null||amount(v))),'periods and metric series');
   if(id==='worklist') require(list(data.columns,32)&&data.columns.every(words)&&list(data.rows)
     &&data.rows.every(r=>list(r,32)&&r.length===data.columns.length&&r.every(cell)),'column labels and table cells');
+  if(id==='worklist'&&configured(data,'rowKey')) {
+    const index=data.columns.indexOf(data.rowKey);
+    require(index>=0&&index===data.columns.lastIndexOf(data.rowKey),'rowKey. Name exactly one column');
+    const keys=data.rows.map(r=>r[index]);
+    require(keys.every(key=>words(key)||amount(key))&&new Set(keys.map(String)).size===keys.length,
+      'the '+data.rowKey+' column. Row keys must be unique text or numbers');
+  }
   if(id==='data-explorer') require(list(data.records)&&data.records.every(r=>r&&typeof r==='object'&&!Array.isArray(r)
     &&list(Object.keys(r),32)&&Object.keys(r).every(words)&&Object.values(r).every(cell)),'up to 1,000 flat records with 1–32 fields each');
   if (id === 'request-volume') {
